@@ -2,6 +2,8 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 
 const fontFace = (family, file, weight) => `@font-face{font-family:'${family}';src:url(data:font/woff2;base64,${readFileSync(`docs/assets/fonts/${file}`).toString('base64')}) format('woff2');font-weight:${weight}}`;
 
+const mark = readFileSync('public/icons/mark.svg', 'utf8').replace('<svg ', '<svg x="0" y="-4" width="44" height="44" ');
+
 // Decorative workflow illustration; not a recording or evidence of a live sync.
 const render = animated => `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="600" viewBox="0 0 1200 600" role="img" aria-labelledby="title desc">
 <title id="title">GitCat — your grind, committed.</title><desc id="desc">Your grind. Your repo. Your arc. An illustrative solve, review, commit workflow. You approve every push.</desc>
@@ -13,7 +15,7 @@ ${animated ? '.trace{stroke-dasharray:600;stroke-dashoffset:600;animation:trace 
 </style>
 <rect width="1200" height="600" rx="18" fill="#0C0C0C"/>
 <rect x="1" y="1" width="1198" height="598" rx="17" fill="none" stroke="#343434"/>
-<g transform="translate(46 36)"><path d="M0 12 8 0l12 8L32 0l8 12v22H0Z" fill="#C4F82A"/><path d="m8 20 5 4-5 4m24-8-5 4 5 4" fill="none" stroke="#0C0C0C" stroke-width="3"/><text x="54" y="30" font-size="40" class="display">gitcat<tspan class="lime">.</tspan></text></g>
+<g transform="translate(46 36)">${mark}<text x="54" y="30" font-size="40" class="display">gitcat<tspan class="lime">.</tspan></text></g>
 <text x="1154" y="62" text-anchor="end" font-size="14" class="muted">SOLVE. SYNC. COMMIT.</text>
 <text x="46" y="178" class="display" font-size="84">Your grind.</text>
 <text x="46" y="268" class="display" font-size="84">Your repo.</text>

@@ -43,6 +43,7 @@ test('Pages subpath assets, local fonts, reduced motion and responsive layout', 
     expect(await page.evaluate(() => [...document.querySelectorAll('body *')].filter(e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.right > innerWidth + 1; }).map(e => ({ tag: e.tagName, class: e.className, right: e.getBoundingClientRect().right }))), `overflow at ${width}px`).toEqual([]);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   }
+  await page.screenshot({ path: 'test-results-site/website-desktop.png' });
   await page.getByRole('button', { name: 'Copy GitCat clone command' }).click();
   await expect(page.locator('#copy-status')).toContainText(/copied|Copy this command/);
   expect(await page.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior)).toBe('auto');

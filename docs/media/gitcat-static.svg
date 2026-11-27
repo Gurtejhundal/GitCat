@@ -8,7 +8,7 @@ text{font-family:'IBM Plex Mono',ui-monospace,monospace;fill:#F2F2F0}.display{fo
 </style>
 <rect width="1200" height="600" rx="18" fill="#0C0C0C"/>
 <rect x="1" y="1" width="1198" height="598" rx="17" fill="none" stroke="#343434"/>
-<g transform="translate(46 36)"><path d="M0 12 8 0l12 8L32 0l8 12v22H0Z" fill="#C4F82A"/><path d="m8 20 5 4-5 4m24-8-5 4 5 4" fill="none" stroke="#0C0C0C" stroke-width="3"/><text x="54" y="30" font-size="40" class="display">gitcat<tspan class="lime">.</tspan></text></g>
+<g transform="translate(46 36)"><svg x="0" y="-4" width="44" height="44" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#0C0C0C"/><g fill="none" stroke="#F2F2F0" stroke-linejoin="round"><path d="M12 46C3 36 7 24 10 19L15 6L27 16C34 14 39 15 43 16L54 7L58 25" stroke-width="5"/><path d="m27 26-6 6 6 6m10-12 6 6-6 6M20 53l15-7" stroke-width="4" stroke-linecap="round"/></g><g fill="#F2F2F0"><circle cx="19" cy="53" r="4"/><circle cx="36" cy="45" r="4"/></g><path d="M37 57c11 1 17-8 19-16" fill="none" stroke="#C4F82A" stroke-width="5" stroke-linecap="round"/><circle cx="56" cy="35" r="6" fill="none" stroke="#C4F82A" stroke-width="4"/></svg><text x="54" y="30" font-size="40" class="display">gitcat<tspan class="lime">.</tspan></text></g>
 <text x="1154" y="62" text-anchor="end" font-size="14" class="muted">SOLVE. SYNC. COMMIT.</text>
 <text x="46" y="178" class="display" font-size="84">Your grind.</text>
 <text x="46" y="268" class="display" font-size="84">Your repo.</text>

@@ -30,6 +30,10 @@
       ],
       "basePath": "/GitCat/",
       "requests": "zero non-GET requests in consent simulation"
+    },
+    "githubActions": {
+      "conclusion": "success",
+      "run": "https://github.com/Gurtejhundal/GitCat/actions/runs/46031406569"
     }
   },
   "artifact": "dist/gitcat-0.1.0-local-evaluation.zip",
@@ -49,6 +53,6 @@
   "artifactPublication": "local-only ignored archive; not a published release",
   "publicCatalogueRecords": 104,
   "localOnlySnapshotRecords": 3511,
-  "sourcePublication": "requested to Gurtejhundal/GitCat; verify branch separately",
-  "pagesActivation": "pending repository setting"
+  "sourcePublication": "published to Gurtejhundal/GitCat main; fetched branch and exact tree verified",
+  "pagesActivation": "user reports main /docs source saved; first live response pending"
 }
