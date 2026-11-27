@@ -1,0 +1,12 @@
+node_modules/
+.wxt/
+.output/
+test-results/
+test-results-site/
+playwright-report/
+dist/
+registry/*.local.json
+__pycache__/
+*.pyc
+.env*
+!\.env.example

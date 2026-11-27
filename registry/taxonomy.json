@@ -1,0 +1,343 @@
+{
+  "schemaVersion": 1,
+  "topics": [
+    {
+      "id": "arrays",
+      "folder": "Arrays",
+      "tagAliases": [
+        "array",
+        "matrix",
+        "simulation"
+      ],
+      "commonApproaches": [
+        "traversal",
+        "brute-force",
+        "extra-array",
+        "compaction",
+        "reversal",
+        "cyclic-replacement"
+      ]
+    },
+    {
+      "id": "strings",
+      "folder": "Strings",
+      "tagAliases": [
+        "string",
+        "string-matching",
+        "rolling-hash"
+      ],
+      "commonApproaches": [
+        "scan",
+        "pattern-matching",
+        "kmp"
+      ]
+    },
+    {
+      "id": "hashing",
+      "folder": "Hashing",
+      "tagAliases": [
+        "hash-table",
+        "hash-function",
+        "counting"
+      ],
+      "commonApproaches": [
+        "hash-map",
+        "hash-set",
+        "frequency-map"
+      ]
+    },
+    {
+      "id": "two-pointers",
+      "folder": "Two-Pointers",
+      "tagAliases": [
+        "two-pointers"
+      ],
+      "commonApproaches": [
+        "opposing-pointers",
+        "fast-slow",
+        "compaction",
+        "sort-two-pointers"
+      ]
+    },
+    {
+      "id": "sliding-window",
+      "folder": "Sliding-Window",
+      "tagAliases": [
+        "sliding-window"
+      ],
+      "commonApproaches": [
+        "fixed-window",
+        "variable-window"
+      ]
+    },
+    {
+      "id": "prefix-sum",
+      "folder": "Prefix-Sum",
+      "tagAliases": [
+        "prefix-sum"
+      ],
+      "commonApproaches": [
+        "prefix-sum",
+        "suffix-sum",
+        "difference-array"
+      ]
+    },
+    {
+      "id": "sorting",
+      "folder": "Sorting",
+      "tagAliases": [
+        "sorting",
+        "merge-sort",
+        "counting-sort",
+        "bucket-sort",
+        "radix-sort"
+      ],
+      "commonApproaches": [
+        "sort-scan",
+        "merge-sort",
+        "counting-sort"
+      ]
+    },
+    {
+      "id": "searching",
+      "folder": "Searching",
+      "tagAliases": [
+        "binary-search"
+      ],
+      "commonApproaches": [
+        "linear-search",
+        "binary-search",
+        "binary-search-answer"
+      ]
+    },
+    {
+      "id": "linked-lists",
+      "folder": "Linked-Lists",
+      "tagAliases": [
+        "linked-list",
+        "doubly-linked-list"
+      ],
+      "commonApproaches": [
+        "iterative-reversal",
+        "merge-lists",
+        "recursive-reversal"
+      ]
+    },
+    {
+      "id": "stack",
+      "folder": "Stack",
+      "tagAliases": [
+        "stack",
+        "monotonic-stack"
+      ],
+      "commonApproaches": [
+        "stack",
+        "monotonic-stack",
+        "iterative-inorder"
+      ]
+    },
+    {
+      "id": "queue",
+      "folder": "Queue",
+      "tagAliases": [
+        "queue",
+        "monotonic-queue"
+      ],
+      "commonApproaches": [
+        "queue",
+        "deque",
+        "monotonic-queue"
+      ]
+    },
+    {
+      "id": "trees",
+      "folder": "Trees",
+      "tagAliases": [
+        "tree",
+        "binary-tree",
+        "binary-search-tree",
+        "trie",
+        "segment-tree",
+        "binary-indexed-tree"
+      ],
+      "commonApproaches": [
+        "recursive-inorder",
+        "morris-inorder",
+        "tree-dfs",
+        "tree-bfs",
+        "trie",
+        "segment-tree",
+        "fenwick-tree"
+      ]
+    },
+    {
+      "id": "heap",
+      "folder": "Heap",
+      "tagAliases": [
+        "heap-priority-queue",
+        "heap",
+        "priority-queue"
+      ],
+      "commonApproaches": [
+        "heap",
+        "top-k"
+      ]
+    },
+    {
+      "id": "graphs",
+      "folder": "Graphs",
+      "tagAliases": [
+        "graph",
+        "depth-first-search",
+        "breadth-first-search",
+        "union-find",
+        "topological-sort",
+        "shortest-path",
+        "strongly-connected-component",
+        "eulerian-circuit",
+        "biconnected-component"
+      ],
+      "commonApproaches": [
+        "bfs",
+        "dfs",
+        "dijkstra",
+        "union-find",
+        "topological-sort"
+      ]
+    },
+    {
+      "id": "recursion",
+      "folder": "Recursion",
+      "tagAliases": [
+        "recursion"
+      ],
+      "commonApproaches": [
+        "recursive"
+      ]
+    },
+    {
+      "id": "backtracking",
+      "folder": "Backtracking",
+      "tagAliases": [
+        "backtracking"
+      ],
+      "commonApproaches": [
+        "backtracking",
+        "subset-enumeration"
+      ]
+    },
+    {
+      "id": "dynamic-programming",
+      "folder": "Dynamic-Programming",
+      "tagAliases": [
+        "dynamic-programming",
+        "memoization",
+        "bitmask"
+      ],
+      "commonApproaches": [
+        "memoization",
+        "tabulation",
+        "space-optimized-dp"
+      ]
+    },
+    {
+      "id": "greedy",
+      "folder": "Greedy",
+      "tagAliases": [
+        "greedy"
+      ],
+      "commonApproaches": [
+        "greedy",
+        "interval-greedy"
+      ]
+    },
+    {
+      "id": "mathematics",
+      "folder": "Mathematics",
+      "tagAliases": [
+        "math",
+        "number-theory",
+        "geometry",
+        "combinatorics",
+        "probability-and-statistics",
+        "game-theory"
+      ],
+      "commonApproaches": [
+        "arithmetic",
+        "parity",
+        "gcd",
+        "sieve"
+      ]
+    },
+    {
+      "id": "bit-manipulation",
+      "folder": "Bit-Manipulation",
+      "tagAliases": [
+        "bit-manipulation"
+      ],
+      "commonApproaches": [
+        "xor",
+        "bitmask",
+        "bit-count"
+      ]
+    },
+    {
+      "id": "divide-and-conquer",
+      "folder": "Divide-and-Conquer",
+      "tagAliases": [
+        "divide-and-conquer"
+      ],
+      "commonApproaches": [
+        "divide-and-conquer"
+      ]
+    },
+    {
+      "id": "implementation",
+      "folder": "Implementation",
+      "tagAliases": [
+        "design",
+        "enumeration",
+        "iterator",
+        "data-stream",
+        "interactive",
+        "randomized",
+        "rejection-sampling",
+        "reservoir-sampling",
+        "hash-function",
+        "concurrency"
+      ],
+      "commonApproaches": [
+        "simulation",
+        "design"
+      ]
+    },
+    {
+      "id": "database",
+      "folder": "Database",
+      "tagAliases": [
+        "database"
+      ],
+      "commonApproaches": [
+        "sql"
+      ]
+    },
+    {
+      "id": "shell",
+      "folder": "Shell",
+      "tagAliases": [
+        "shell"
+      ],
+      "commonApproaches": [
+        "shell"
+      ]
+    },
+    {
+      "id": "uncategorized",
+      "folder": "Uncategorized",
+      "tagAliases": [],
+      "commonApproaches": [
+        "manual-review"
+      ]
+    }
+  ]
+}

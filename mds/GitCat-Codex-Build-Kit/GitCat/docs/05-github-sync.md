@@ -1,0 +1,14 @@
+# GitHub sync and consent
+
+MVP: fine-grained PAT restricted to selected repo, Contents read/write, metadata read. Session storage by default, user opt-in persistent local storage with clear warning (not an encrypted vault). Restrict trusted contexts; no sync storage. No client secret in extension. Later GitHub App/device flow only after checking actual GitHub requirements. Test repo access using read-only requests; owner/repo/branch/visibility shown. Never assume contribution credit or mutate authorship to manufacture streaks.
+
+Review panel: Accepted, problem title, platform, language, immutable source preview, native difficulty, runtime/memory with percentile if available, suggested topic and approach, secondary tags, TC/SC with assumptions and estimate label, destination repo visibility/path/branch, planned files, diff and commit message. Buttons Skip, Later, Push. Skip and close are not consent. Push issues one approval bound to hash, destination, path, metadata and proposed write set. If classification, path, target or material diff changes, require new approval. Batch review later with explicit item list. No auto-push mode in MVP.
+
+## Transaction
+1. Read ref/head and base tree; load latest index and README with version validation. Replan and dedupe; detect unmanaged collision.
+2. Create blobs for exact code, updated problem README, index and root README. Create tree from current base tree; only managed path changes, no unrelated file removal.
+3. Create one commit with parent current head; update branch ref with force=false. On non-fast-forward, reread head, recompute and retry only if approved changes unchanged; otherwise present new preview. Never force push. Empty repository initialization requires explicit approval of initial README write; then normal transaction.
+4. Re-read ref/index and verify file hashes. If network fails after ref update, reconcile before retry (operation ID in index; do not blindly create another commit). Keep operation history local. Unreferenced objects from failed ref writes not visible on branch.
+5. Handle 401/403 auth, 404, 409/422, rate limits and offline separately. Retry only transient failures, with backoff and jitter. Respect Retry-After. Protected branch: show failure and offer approved alternate branch/PR. No automatic permissions escalation.
+
+Commit example: `solve(leetcode): 0001 Two Sum | hash-map | O(n) avg / O(n) | 0 ms | 12.4 MB` (illustrative). Missing metrics omitted, complexity estimates marked `est.` unless confirmed. Prefer concise title and detailed body; never imply judge runtime proves Big-O. Use exact platform unit, no fake performance. One logical commit per approved solution; README/index change same commit. No secrets in logs, commits or remote metadata. Repository writes use GitHub API version verified against official docs.

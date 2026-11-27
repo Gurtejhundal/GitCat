@@ -1,0 +1,2946 @@
+{
+  "schemaVersion": 1,
+  "source": "Supplied GitCat authored seed; titles are display labels derived from supplied slugs, not an official catalogue",
+  "snapshotDate": "2026-11-27",
+  "sourceSha256": "4113a4d8eb34f63c80ace7986152c6b247b4458aabea8d132730e0e0ecef3bdd",
+  "recordCount": 104,
+  "expectedCount": 104,
+  "unknownTags": [],
+  "problems": [
+    {
+      "problemKey": "leetcode:1",
+      "frontendId": "1",
+      "slug": "two-sum",
+      "title": "Two Sum",
+      "difficulty": "Easy",
+      "sourceTags": [],
+      "candidateTopicIds": [
+        "arrays",
+        "hashing",
+        "two-pointers"
+      ],
+      "curatedApproaches": [
+        {
+          "topicId": "arrays",
+          "approachId": "brute-force",
+          "time": "O(n\u00b2)",
+          "space": "O(1)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        },
+        {
+          "topicId": "hashing",
+          "approachId": "hash-map",
+          "time": "O(n) average",
+          "space": "O(n)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        },
+        {
+          "topicId": "two-pointers",
+          "approachId": "sort-two-pointers",
+          "time": "O(n log n)",
+          "space": "O(n)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        }
+      ],
+      "classificationStatus": "metadata-candidates-only",
+      "needsSubmissionReview": true
+    },
+    {
+      "problemKey": "leetcode:2",
+      "frontendId": "2",
+      "slug": "add-two-numbers",
+      "title": "Add Two Numbers",
+      "difficulty": "Medium",
+      "sourceTags": [],
+      "candidateTopicIds": [
+        "linked-lists"
+      ],
+      "curatedApproaches": [
+        {
+          "topicId": "linked-lists",
+          "approachId": "digit-carry",
+          "time": "O(max(m,n))",
+          "space": "O(1)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        }
+      ],
+      "classificationStatus": "metadata-candidates-only",
+      "needsSubmissionReview": true
+    },
+    {
+      "problemKey": "leetcode:3",
+      "frontendId": "3",
+      "slug": "longest-substring-without-repeating-characters",
+      "title": "Longest Substring Without Repeating Characters",
+      "difficulty": "Medium",
+      "sourceTags": [],
+      "candidateTopicIds": [
+        "hashing",
+        "sliding-window"
+      ],
+      "curatedApproaches": [
+        {
+          "topicId": "sliding-window",
+          "approachId": "variable-window",
+          "time": "O(n) average",
+          "space": "O(min(n,k))",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        },
+        {
+          "topicId": "hashing",
+          "approachId": "brute-force",
+          "time": "O(n\u00b2) average",
+          "space": "O(min(n,k))",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        }
+      ],
+      "classificationStatus": "metadata-candidates-only",
+      "needsSubmissionReview": true
+    },
+    {
+      "problemKey": "leetcode:4",
+      "frontendId": "4",
+      "slug": "median-of-two-sorted-arrays",
+      "title": "Median Of Two Sorted Arrays",
+      "difficulty": "Hard",
+      "sourceTags": [],
+      "candidateTopicIds": [
+        "arrays",
+        "searching"
+      ],
+      "curatedApproaches": [
+        {
+          "topicId": "searching",
+          "approachId": "binary-partition",
+          "time": "O(log min(m,n))",
+          "space": "O(1)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        },
+        {
+          "topicId": "arrays",
+          "approachId": "merge-scan",
+          "time": "O(m+n)",
+          "space": "O(1)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        }
+      ],
+      "classificationStatus": "metadata-candidates-only",
+      "needsSubmissionReview": true
+    },
+    {
+      "problemKey": "leetcode:5",
+      "frontendId": "5",
+      "slug": "longest-palindromic-substring",
+      "title": "Longest Palindromic Substring",
+      "difficulty": "Medium",
+      "sourceTags": [],
+      "candidateTopicIds": [
+        "dynamic-programming",
+        "two-pointers"
+      ],
+      "curatedApproaches": [
+        {
+          "topicId": "two-pointers",
+          "approachId": "expand-center",
+          "time": "O(n\u00b2)",
+          "space": "O(1)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        },
+        {
+          "topicId": "dynamic-programming",
+          "approachId": "tabulation",
+          "time": "O(n\u00b2)",
+          "space": "O(n\u00b2)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        }
+      ],
+      "classificationStatus": "metadata-candidates-only",
+      "needsSubmissionReview": true
+    },
+    {
+      "problemKey": "leetcode:6",
+      "frontendId": "6",
+      "slug": "zigzag-conversion",
+      "title": "Zigzag Conversion",
+      "difficulty": "Medium",
+      "sourceTags": [],
+      "candidateTopicIds": [
+        "strings"
+      ],
+      "curatedApproaches": [
+        {
+          "topicId": "strings",
+          "approachId": "row-simulation",
+          "time": "O(n)",
+          "space": "O(n)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        }
+      ],
+      "classificationStatus": "metadata-candidates-only",
+      "needsSubmissionReview": true
+    },
+    {
+      "problemKey": "leetcode:7",
+      "frontendId": "7",
+      "slug": "reverse-integer",
+      "title": "Reverse Integer",
+      "difficulty": "Medium",
+      "sourceTags": [],
+      "candidateTopicIds": [
+        "mathematics"
+      ],
+      "curatedApproaches": [
+        {
+          "topicId": "mathematics",
+          "approachId": "digit-reversal",
+          "time": "O(log abs(x))",
+          "space": "O(1)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        }
+      ],
+      "classificationStatus": "metadata-candidates-only",
+      "needsSubmissionReview": true
+    },
+    {
+      "problemKey": "leetcode:8",
+      "frontendId": "8",
+      "slug": "string-to-integer-atoi",
+      "title": "String To Integer Atoi",
+      "difficulty": "Medium",
+      "sourceTags": [],
+      "candidateTopicIds": [
+        "strings"
+      ],
+      "curatedApproaches": [
+        {
+          "topicId": "strings",
+          "approachId": "scan",
+          "time": "O(n)",
+          "space": "O(1)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        }
+      ],
+      "classificationStatus": "metadata-candidates-only",
+      "needsSubmissionReview": true
+    },
+    {
+      "problemKey": "leetcode:9",
+      "frontendId": "9",
+      "slug": "palindrome-number",
+      "title": "Palindrome Number",
+      "difficulty": "Easy",
+      "sourceTags": [],
+      "candidateTopicIds": [
+        "mathematics",
+        "strings"
+      ],
+      "curatedApproaches": [
+        {
+          "topicId": "mathematics",
+          "approachId": "half-reversal",
+          "time": "O(log x)",
+          "space": "O(1)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        },
+        {
+          "topicId": "strings",
+          "approachId": "string-reversal",
+          "time": "O(log x)",
+          "space": "O(log x)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        }
+      ],
+      "classificationStatus": "metadata-candidates-only",
+      "needsSubmissionReview": true
+    },
+    {
+      "problemKey": "leetcode:11",
+      "frontendId": "11",
+      "slug": "container-with-most-water",
+      "title": "Container With Most Water",
+      "difficulty": "Medium",
+      "sourceTags": [],
+      "candidateTopicIds": [
+        "arrays",
+        "two-pointers"
+      ],
+      "curatedApproaches": [
+        {
+          "topicId": "two-pointers",
+          "approachId": "opposing-pointers",
+          "time": "O(n)",
+          "space": "O(1)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        },
+        {
+          "topicId": "arrays",
+          "approachId": "brute-force",
+          "time": "O(n\u00b2)",
+          "space": "O(1)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        }
+      ],
+      "classificationStatus": "metadata-candidates-only",
+      "needsSubmissionReview": true
+    },
+    {
+      "problemKey": "leetcode:13",
+      "frontendId": "13",
+      "slug": "roman-to-integer",
+      "title": "Roman To Integer",
+      "difficulty": "Easy",
+      "sourceTags": [],
+      "candidateTopicIds": [
+        "hashing",
+        "strings"
+      ],
+      "curatedApproaches": [
+        {
+          "topicId": "strings",
+          "approachId": "subtractive-scan",
+          "time": "O(n)",
+          "space": "O(1)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        },
+        {
+          "topicId": "hashing",
+          "approachId": "symbol-map",
+          "time": "O(n)",
+          "space": "O(1)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        }
+      ],
+      "classificationStatus": "metadata-candidates-only",
+      "needsSubmissionReview": true
+    },
+    {
+      "problemKey": "leetcode:14",
+      "frontendId": "14",
+      "slug": "longest-common-prefix",
+      "title": "Longest Common Prefix",
+      "difficulty": "Easy",
+      "sourceTags": [],
+      "candidateTopicIds": [
+        "strings"
+      ],
+      "curatedApproaches": [
+        {
+          "topicId": "strings",
+          "approachId": "vertical-scan",
+          "time": "O(nm)",
+          "space": "O(1)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        }
+      ],
+      "classificationStatus": "metadata-candidates-only",
+      "needsSubmissionReview": true
+    },
+    {
+      "problemKey": "leetcode:15",
+      "frontendId": "15",
+      "slug": "3sum",
+      "title": "3Sum",
+      "difficulty": "Medium",
+      "sourceTags": [],
+      "candidateTopicIds": [
+        "hashing",
+        "two-pointers"
+      ],
+      "curatedApproaches": [
+        {
+          "topicId": "two-pointers",
+          "approachId": "sort-two-pointers",
+          "time": "O(n\u00b2)",
+          "space": "implementation-dependent",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        },
+        {
+          "topicId": "hashing",
+          "approachId": "pair-complement",
+          "time": "O(n\u00b2) average",
+          "space": "O(n)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        }
+      ],
+      "classificationStatus": "metadata-candidates-only",
+      "needsSubmissionReview": true
+    },
+    {
+      "problemKey": "leetcode:17",
+      "frontendId": "17",
+      "slug": "letter-combinations-of-a-phone-number",
+      "title": "Letter Combinations Of A Phone Number",
+      "difficulty": "Medium",
+      "sourceTags": [],
+      "candidateTopicIds": [
+        "backtracking"
+      ],
+      "curatedApproaches": [
+        {
+          "topicId": "backtracking",
+          "approachId": "backtracking",
+          "time": "O(n\u00b74^n)",
+          "space": "O(n)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        }
+      ],
+      "classificationStatus": "metadata-candidates-only",
+      "needsSubmissionReview": true
+    },
+    {
+      "problemKey": "leetcode:19",
+      "frontendId": "19",
+      "slug": "remove-nth-node-from-end-of-list",
+      "title": "Remove Nth Node From End Of List",
+      "difficulty": "Medium",
+      "sourceTags": [],
+      "candidateTopicIds": [
+        "linked-lists",
+        "two-pointers"
+      ],
+      "curatedApproaches": [
+        {
+          "topicId": "two-pointers",
+          "approachId": "fast-slow",
+          "time": "O(n)",
+          "space": "O(1)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        },
+        {
+          "topicId": "linked-lists",
+          "approachId": "two-pass",
+          "time": "O(n)",
+          "space": "O(1)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        }
+      ],
+      "classificationStatus": "metadata-candidates-only",
+      "needsSubmissionReview": true
+    },
+    {
+      "problemKey": "leetcode:20",
+      "frontendId": "20",
+      "slug": "valid-parentheses",
+      "title": "Valid Parentheses",
+      "difficulty": "Easy",
+      "sourceTags": [],
+      "candidateTopicIds": [
+        "stack"
+      ],
+      "curatedApproaches": [
+        {
+          "topicId": "stack",
+          "approachId": "stack",
+          "time": "O(n)",
+          "space": "O(n)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        }
+      ],
+      "classificationStatus": "metadata-candidates-only",
+      "needsSubmissionReview": true
+    },
+    {
+      "problemKey": "leetcode:21",
+      "frontendId": "21",
+      "slug": "merge-two-sorted-lists",
+      "title": "Merge Two Sorted Lists",
+      "difficulty": "Easy",
+      "sourceTags": [],
+      "candidateTopicIds": [
+        "linked-lists",
+        "recursion"
+      ],
+      "curatedApproaches": [
+        {
+          "topicId": "linked-lists",
+          "approachId": "merge-lists",
+          "time": "O(m+n)",
+          "space": "O(1)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        },
+        {
+          "topicId": "recursion",
+          "approachId": "recursive-merge",
+          "time": "O(m+n)",
+          "space": "O(m+n)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        }
+      ],
+      "classificationStatus": "metadata-candidates-only",
+      "needsSubmissionReview": true
+    },
+    {
+      "problemKey": "leetcode:22",
+      "frontendId": "22",
+      "slug": "generate-parentheses",
+      "title": "Generate Parentheses",
+      "difficulty": "Medium",
+      "sourceTags": [],
+      "candidateTopicIds": [
+        "backtracking"
+      ],
+      "curatedApproaches": [
+        {
+          "topicId": "backtracking",
+          "approachId": "backtracking",
+          "time": "O(n\u00b7Catalan(n))",
+          "space": "O(n)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        }
+      ],
+      "classificationStatus": "metadata-candidates-only",
+      "needsSubmissionReview": true
+    },
+    {
+      "problemKey": "leetcode:23",
+      "frontendId": "23",
+      "slug": "merge-k-sorted-lists",
+      "title": "Merge K Sorted Lists",
+      "difficulty": "Hard",
+      "sourceTags": [],
+      "candidateTopicIds": [
+        "divide-and-conquer",
+        "heap"
+      ],
+      "curatedApproaches": [
+        {
+          "topicId": "heap",
+          "approachId": "heap",
+          "time": "O(N log k)",
+          "space": "O(k)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        },
+        {
+          "topicId": "divide-and-conquer",
+          "approachId": "pairwise-merge",
+          "time": "O(N log k)",
+          "space": "O(log k)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        }
+      ],
+      "classificationStatus": "metadata-candidates-only",
+      "needsSubmissionReview": true
+    },
+    {
+      "problemKey": "leetcode:26",
+      "frontendId": "26",
+      "slug": "remove-duplicates-from-sorted-array",
+      "title": "Remove Duplicates From Sorted Array",
+      "difficulty": "Easy",
+      "sourceTags": [],
+      "candidateTopicIds": [
+        "two-pointers"
+      ],
+      "curatedApproaches": [
+        {
+          "topicId": "two-pointers",
+          "approachId": "compaction",
+          "time": "O(n)",
+          "space": "O(1)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        }
+      ],
+      "classificationStatus": "metadata-candidates-only",
+      "needsSubmissionReview": true
+    },
+    {
+      "problemKey": "leetcode:27",
+      "frontendId": "27",
+      "slug": "remove-element",
+      "title": "Remove Element",
+      "difficulty": "Easy",
+      "sourceTags": [],
+      "candidateTopicIds": [
+        "two-pointers"
+      ],
+      "curatedApproaches": [
+        {
+          "topicId": "two-pointers",
+          "approachId": "compaction",
+          "time": "O(n)",
+          "space": "O(1)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        }
+      ],
+      "classificationStatus": "metadata-candidates-only",
+      "needsSubmissionReview": true
+    },
+    {
+      "problemKey": "leetcode:28",
+      "frontendId": "28",
+      "slug": "find-the-index-of-the-first-occurrence-in-a-string",
+      "title": "Find The Index Of The First Occurrence In A String",
+      "difficulty": "Easy",
+      "sourceTags": [],
+      "candidateTopicIds": [
+        "strings"
+      ],
+      "curatedApproaches": [
+        {
+          "topicId": "strings",
+          "approachId": "naive-match",
+          "time": "O(nm)",
+          "space": "O(1)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        },
+        {
+          "topicId": "strings",
+          "approachId": "kmp",
+          "time": "O(n+m)",
+          "space": "O(m)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        }
+      ],
+      "classificationStatus": "metadata-candidates-only",
+      "needsSubmissionReview": true
+    },
+    {
+      "problemKey": "leetcode:33",
+      "frontendId": "33",
+      "slug": "search-in-rotated-sorted-array",
+      "title": "Search In Rotated Sorted Array",
+      "difficulty": "Medium",
+      "sourceTags": [],
+      "candidateTopicIds": [
+        "searching"
+      ],
+      "curatedApproaches": [
+        {
+          "topicId": "searching",
+          "approachId": "binary-search",
+          "time": "O(log n)",
+          "space": "O(1)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        }
+      ],
+      "classificationStatus": "metadata-candidates-only",
+      "needsSubmissionReview": true
+    },
+    {
+      "problemKey": "leetcode:35",
+      "frontendId": "35",
+      "slug": "search-insert-position",
+      "title": "Search Insert Position",
+      "difficulty": "Easy",
+      "sourceTags": [],
+      "candidateTopicIds": [
+        "arrays",
+        "searching"
+      ],
+      "curatedApproaches": [
+        {
+          "topicId": "searching",
+          "approachId": "binary-search",
+          "time": "O(log n)",
+          "space": "O(1)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        },
+        {
+          "topicId": "arrays",
+          "approachId": "linear-search",
+          "time": "O(n)",
+          "space": "O(1)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        }
+      ],
+      "classificationStatus": "metadata-candidates-only",
+      "needsSubmissionReview": true
+    },
+    {
+      "problemKey": "leetcode:36",
+      "frontendId": "36",
+      "slug": "valid-sudoku",
+      "title": "Valid Sudoku",
+      "difficulty": "Medium",
+      "sourceTags": [],
+      "candidateTopicIds": [
+        "hashing"
+      ],
+      "curatedApproaches": [
+        {
+          "topicId": "hashing",
+          "approachId": "hash-set",
+          "time": "O(1) fixed board",
+          "space": "O(1) fixed board",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        }
+      ],
+      "classificationStatus": "metadata-candidates-only",
+      "needsSubmissionReview": true
+    },
+    {
+      "problemKey": "leetcode:39",
+      "frontendId": "39",
+      "slug": "combination-sum",
+      "title": "Combination Sum",
+      "difficulty": "Medium",
+      "sourceTags": [],
+      "candidateTopicIds": [
+        "backtracking"
+      ],
+      "curatedApproaches": [
+        {
+          "topicId": "backtracking",
+          "approachId": "backtracking",
+          "time": "unknown",
+          "space": "unknown",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        }
+      ],
+      "classificationStatus": "metadata-candidates-only",
+      "needsSubmissionReview": true
+    },
+    {
+      "problemKey": "leetcode:42",
+      "frontendId": "42",
+      "slug": "trapping-rain-water",
+      "title": "Trapping Rain Water",
+      "difficulty": "Hard",
+      "sourceTags": [],
+      "candidateTopicIds": [
+        "prefix-sum",
+        "stack",
+        "two-pointers"
+      ],
+      "curatedApproaches": [
+        {
+          "topicId": "two-pointers",
+          "approachId": "opposing-pointers",
+          "time": "O(n)",
+          "space": "O(1)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        },
+        {
+          "topicId": "prefix-sum",
+          "approachId": "prefix-suffix-max",
+          "time": "O(n)",
+          "space": "O(n)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        },
+        {
+          "topicId": "stack",
+          "approachId": "monotonic-stack",
+          "time": "O(n)",
+          "space": "O(n)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        }
+      ],
+      "classificationStatus": "metadata-candidates-only",
+      "needsSubmissionReview": true
+    },
+    {
+      "problemKey": "leetcode:46",
+      "frontendId": "46",
+      "slug": "permutations",
+      "title": "Permutations",
+      "difficulty": "Medium",
+      "sourceTags": [],
+      "candidateTopicIds": [
+        "backtracking"
+      ],
+      "curatedApproaches": [
+        {
+          "topicId": "backtracking",
+          "approachId": "backtracking",
+          "time": "O(n\u00b7n!)",
+          "space": "O(n)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        }
+      ],
+      "classificationStatus": "metadata-candidates-only",
+      "needsSubmissionReview": true
+    },
+    {
+      "problemKey": "leetcode:48",
+      "frontendId": "48",
+      "slug": "rotate-image",
+      "title": "Rotate Image",
+      "difficulty": "Medium",
+      "sourceTags": [],
+      "candidateTopicIds": [
+        "arrays"
+      ],
+      "curatedApproaches": [
+        {
+          "topicId": "arrays",
+          "approachId": "transpose-reverse",
+          "time": "O(n\u00b2)",
+          "space": "O(1)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        }
+      ],
+      "classificationStatus": "metadata-candidates-only",
+      "needsSubmissionReview": true
+    },
+    {
+      "problemKey": "leetcode:49",
+      "frontendId": "49",
+      "slug": "group-anagrams",
+      "title": "Group Anagrams",
+      "difficulty": "Medium",
+      "sourceTags": [],
+      "candidateTopicIds": [
+        "hashing"
+      ],
+      "curatedApproaches": [
+        {
+          "topicId": "hashing",
+          "approachId": "frequency-key",
+          "time": "O(Nk) average",
+          "space": "O(Nk)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        },
+        {
+          "topicId": "hashing",
+          "approachId": "sorted-key",
+          "time": "O(Nk log k) average",
+          "space": "O(Nk)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        }
+      ],
+      "classificationStatus": "metadata-candidates-only",
+      "needsSubmissionReview": true
+    },
+    {
+      "problemKey": "leetcode:53",
+      "frontendId": "53",
+      "slug": "maximum-subarray",
+      "title": "Maximum Subarray",
+      "difficulty": "Medium",
+      "sourceTags": [],
+      "candidateTopicIds": [
+        "arrays",
+        "dynamic-programming"
+      ],
+      "curatedApproaches": [
+        {
+          "topicId": "dynamic-programming",
+          "approachId": "kadane",
+          "time": "O(n)",
+          "space": "O(1)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        },
+        {
+          "topicId": "arrays",
+          "approachId": "brute-force",
+          "time": "O(n\u00b2)",
+          "space": "O(1)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        }
+      ],
+      "classificationStatus": "metadata-candidates-only",
+      "needsSubmissionReview": true
+    },
+    {
+      "problemKey": "leetcode:54",
+      "frontendId": "54",
+      "slug": "spiral-matrix",
+      "title": "Spiral Matrix",
+      "difficulty": "Medium",
+      "sourceTags": [],
+      "candidateTopicIds": [
+        "arrays"
+      ],
+      "curatedApproaches": [
+        {
+          "topicId": "arrays",
+          "approachId": "boundary-simulation",
+          "time": "O(mn)",
+          "space": "O(1)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        }
+      ],
+      "classificationStatus": "metadata-candidates-only",
+      "needsSubmissionReview": true
+    },
+    {
+      "problemKey": "leetcode:55",
+      "frontendId": "55",
+      "slug": "jump-game",
+      "title": "Jump Game",
+      "difficulty": "Medium",
+      "sourceTags": [],
+      "candidateTopicIds": [
+        "dynamic-programming",
+        "greedy"
+      ],
+      "curatedApproaches": [
+        {
+          "topicId": "greedy",
+          "approachId": "farthest-reach",
+          "time": "O(n)",
+          "space": "O(1)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        },
+        {
+          "topicId": "dynamic-programming",
+          "approachId": "tabulation",
+          "time": "O(n\u00b2)",
+          "space": "O(n)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        }
+      ],
+      "classificationStatus": "metadata-candidates-only",
+      "needsSubmissionReview": true
+    },
+    {
+      "problemKey": "leetcode:56",
+      "frontendId": "56",
+      "slug": "merge-intervals",
+      "title": "Merge Intervals",
+      "difficulty": "Medium",
+      "sourceTags": [],
+      "candidateTopicIds": [
+        "sorting"
+      ],
+      "curatedApproaches": [
+        {
+          "topicId": "sorting",
+          "approachId": "sort-merge",
+          "time": "O(n log n)",
+          "space": "implementation-dependent",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        }
+      ],
+      "classificationStatus": "metadata-candidates-only",
+      "needsSubmissionReview": true
+    },
+    {
+      "problemKey": "leetcode:62",
+      "frontendId": "62",
+      "slug": "unique-paths",
+      "title": "Unique Paths",
+      "difficulty": "Medium",
+      "sourceTags": [],
+      "candidateTopicIds": [
+        "dynamic-programming"
+      ],
+      "curatedApproaches": [
+        {
+          "topicId": "dynamic-programming",
+          "approachId": "tabulation",
+          "time": "O(mn)",
+          "space": "O(mn)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        },
+        {
+          "topicId": "dynamic-programming",
+          "approachId": "space-optimized-dp",
+          "time": "O(mn)",
+          "space": "O(n)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        }
+      ],
+      "classificationStatus": "metadata-candidates-only",
+      "needsSubmissionReview": true
+    },
+    {
+      "problemKey": "leetcode:66",
+      "frontendId": "66",
+      "slug": "plus-one",
+      "title": "Plus One",
+      "difficulty": "Easy",
+      "sourceTags": [],
+      "candidateTopicIds": [
+        "arrays"
+      ],
+      "curatedApproaches": [
+        {
+          "topicId": "arrays",
+          "approachId": "digit-carry",
+          "time": "O(n)",
+          "space": "O(1)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        }
+      ],
+      "classificationStatus": "metadata-candidates-only",
+      "needsSubmissionReview": true
+    },
+    {
+      "problemKey": "leetcode:69",
+      "frontendId": "69",
+      "slug": "sqrtx",
+      "title": "Sqrtx",
+      "difficulty": "Easy",
+      "sourceTags": [],
+      "candidateTopicIds": [
+        "searching"
+      ],
+      "curatedApproaches": [
+        {
+          "topicId": "searching",
+          "approachId": "binary-search",
+          "time": "O(log x)",
+          "space": "O(1)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        }
+      ],
+      "classificationStatus": "metadata-candidates-only",
+      "needsSubmissionReview": true
+    },
+    {
+      "problemKey": "leetcode:70",
+      "frontendId": "70",
+      "slug": "climbing-stairs",
+      "title": "Climbing Stairs",
+      "difficulty": "Easy",
+      "sourceTags": [],
+      "candidateTopicIds": [
+        "dynamic-programming"
+      ],
+      "curatedApproaches": [
+        {
+          "topicId": "dynamic-programming",
+          "approachId": "space-optimized-dp",
+          "time": "O(n)",
+          "space": "O(1)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        },
+        {
+          "topicId": "dynamic-programming",
+          "approachId": "memoization",
+          "time": "O(n)",
+          "space": "O(n)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        }
+      ],
+      "classificationStatus": "metadata-candidates-only",
+      "needsSubmissionReview": true
+    },
+    {
+      "problemKey": "leetcode:73",
+      "frontendId": "73",
+      "slug": "set-matrix-zeroes",
+      "title": "Set Matrix Zeroes",
+      "difficulty": "Medium",
+      "sourceTags": [],
+      "candidateTopicIds": [
+        "arrays",
+        "hashing"
+      ],
+      "curatedApproaches": [
+        {
+          "topicId": "arrays",
+          "approachId": "in-place-markers",
+          "time": "O(mn)",
+          "space": "O(1)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        },
+        {
+          "topicId": "hashing",
+          "approachId": "row-column-sets",
+          "time": "O(mn)",
+          "space": "O(m+n)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        }
+      ],
+      "classificationStatus": "metadata-candidates-only",
+      "needsSubmissionReview": true
+    },
+    {
+      "problemKey": "leetcode:75",
+      "frontendId": "75",
+      "slug": "sort-colors",
+      "title": "Sort Colors",
+      "difficulty": "Medium",
+      "sourceTags": [],
+      "candidateTopicIds": [
+        "sorting",
+        "two-pointers"
+      ],
+      "curatedApproaches": [
+        {
+          "topicId": "two-pointers",
+          "approachId": "dutch-national-flag",
+          "time": "O(n)",
+          "space": "O(1)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        },
+        {
+          "topicId": "sorting",
+          "approachId": "counting-sort",
+          "time": "O(n)",
+          "space": "O(1)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        }
+      ],
+      "classificationStatus": "metadata-candidates-only",
+      "needsSubmissionReview": true
+    },
+    {
+      "problemKey": "leetcode:78",
+      "frontendId": "78",
+      "slug": "subsets",
+      "title": "Subsets",
+      "difficulty": "Medium",
+      "sourceTags": [],
+      "candidateTopicIds": [
+        "backtracking",
+        "bit-manipulation"
+      ],
+      "curatedApproaches": [
+        {
+          "topicId": "backtracking",
+          "approachId": "backtracking",
+          "time": "O(n\u00b72^n)",
+          "space": "O(n)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        },
+        {
+          "topicId": "bit-manipulation",
+          "approachId": "bitmask",
+          "time": "O(n\u00b72^n)",
+          "space": "O(n)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        }
+      ],
+      "classificationStatus": "metadata-candidates-only",
+      "needsSubmissionReview": true
+    },
+    {
+      "problemKey": "leetcode:83",
+      "frontendId": "83",
+      "slug": "remove-duplicates-from-sorted-list",
+      "title": "Remove Duplicates From Sorted List",
+      "difficulty": "Easy",
+      "sourceTags": [],
+      "candidateTopicIds": [
+        "linked-lists"
+      ],
+      "curatedApproaches": [
+        {
+          "topicId": "linked-lists",
+          "approachId": "scan",
+          "time": "O(n)",
+          "space": "O(1)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        }
+      ],
+      "classificationStatus": "metadata-candidates-only",
+      "needsSubmissionReview": true
+    },
+    {
+      "problemKey": "leetcode:88",
+      "frontendId": "88",
+      "slug": "merge-sorted-array",
+      "title": "Merge Sorted Array",
+      "difficulty": "Easy",
+      "sourceTags": [],
+      "candidateTopicIds": [
+        "sorting",
+        "two-pointers"
+      ],
+      "curatedApproaches": [
+        {
+          "topicId": "two-pointers",
+          "approachId": "reverse-merge",
+          "time": "O(m+n)",
+          "space": "O(1)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        },
+        {
+          "topicId": "sorting",
+          "approachId": "sort-all",
+          "time": "O((m+n) log(m+n))",
+          "space": "implementation-dependent",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        }
+      ],
+      "classificationStatus": "metadata-candidates-only",
+      "needsSubmissionReview": true
+    },
+    {
+      "problemKey": "leetcode:94",
+      "frontendId": "94",
+      "slug": "binary-tree-inorder-traversal",
+      "title": "Binary Tree Inorder Traversal",
+      "difficulty": "Easy",
+      "sourceTags": [],
+      "candidateTopicIds": [
+        "stack",
+        "trees"
+      ],
+      "curatedApproaches": [
+        {
+          "topicId": "trees",
+          "approachId": "recursive-inorder",
+          "time": "O(n)",
+          "space": "O(h)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        },
+        {
+          "topicId": "stack",
+          "approachId": "iterative-inorder",
+          "time": "O(n)",
+          "space": "O(h)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        },
+        {
+          "topicId": "trees",
+          "approachId": "morris-inorder",
+          "time": "O(n)",
+          "space": "O(1)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        }
+      ],
+      "classificationStatus": "metadata-candidates-only",
+      "needsSubmissionReview": true
+    },
+    {
+      "problemKey": "leetcode:98",
+      "frontendId": "98",
+      "slug": "validate-binary-search-tree",
+      "title": "Validate Binary Search Tree",
+      "difficulty": "Medium",
+      "sourceTags": [],
+      "candidateTopicIds": [
+        "stack",
+        "trees"
+      ],
+      "curatedApproaches": [
+        {
+          "topicId": "trees",
+          "approachId": "bound-dfs",
+          "time": "O(n)",
+          "space": "O(h)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        },
+        {
+          "topicId": "stack",
+          "approachId": "iterative-inorder",
+          "time": "O(n)",
+          "space": "O(h)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        }
+      ],
+      "classificationStatus": "metadata-candidates-only",
+      "needsSubmissionReview": true
+    },
+    {
+      "problemKey": "leetcode:100",
+      "frontendId": "100",
+      "slug": "same-tree",
+      "title": "Same Tree",
+      "difficulty": "Easy",
+      "sourceTags": [],
+      "candidateTopicIds": [
+        "trees"
+      ],
+      "curatedApproaches": [
+        {
+          "topicId": "trees",
+          "approachId": "tree-dfs",
+          "time": "O(n)",
+          "space": "O(h)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        }
+      ],
+      "classificationStatus": "metadata-candidates-only",
+      "needsSubmissionReview": true
+    },
+    {
+      "problemKey": "leetcode:101",
+      "frontendId": "101",
+      "slug": "symmetric-tree",
+      "title": "Symmetric Tree",
+      "difficulty": "Easy",
+      "sourceTags": [],
+      "candidateTopicIds": [
+        "queue",
+        "trees"
+      ],
+      "curatedApproaches": [
+        {
+          "topicId": "trees",
+          "approachId": "mirror-dfs",
+          "time": "O(n)",
+          "space": "O(h)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        },
+        {
+          "topicId": "queue",
+          "approachId": "mirror-bfs",
+          "time": "O(n)",
+          "space": "O(w)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        }
+      ],
+      "classificationStatus": "metadata-candidates-only",
+      "needsSubmissionReview": true
+    },
+    {
+      "problemKey": "leetcode:102",
+      "frontendId": "102",
+      "slug": "binary-tree-level-order-traversal",
+      "title": "Binary Tree Level Order Traversal",
+      "difficulty": "Medium",
+      "sourceTags": [],
+      "candidateTopicIds": [
+        "trees"
+      ],
+      "curatedApproaches": [
+        {
+          "topicId": "trees",
+          "approachId": "tree-bfs",
+          "time": "O(n)",
+          "space": "O(w)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        }
+      ],
+      "classificationStatus": "metadata-candidates-only",
+      "needsSubmissionReview": true
+    },
+    {
+      "problemKey": "leetcode:104",
+      "frontendId": "104",
+      "slug": "maximum-depth-of-binary-tree",
+      "title": "Maximum Depth Of Binary Tree",
+      "difficulty": "Easy",
+      "sourceTags": [],
+      "candidateTopicIds": [
+        "trees"
+      ],
+      "curatedApproaches": [
+        {
+          "topicId": "trees",
+          "approachId": "tree-dfs",
+          "time": "O(n)",
+          "space": "O(h)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        },
+        {
+          "topicId": "trees",
+          "approachId": "tree-bfs",
+          "time": "O(n)",
+          "space": "O(w)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        }
+      ],
+      "classificationStatus": "metadata-candidates-only",
+      "needsSubmissionReview": true
+    },
+    {
+      "problemKey": "leetcode:110",
+      "frontendId": "110",
+      "slug": "balanced-binary-tree",
+      "title": "Balanced Binary Tree",
+      "difficulty": "Easy",
+      "sourceTags": [],
+      "candidateTopicIds": [
+        "trees"
+      ],
+      "curatedApproaches": [
+        {
+          "topicId": "trees",
+          "approachId": "bottom-up-height",
+          "time": "O(n)",
+          "space": "O(h)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        }
+      ],
+      "classificationStatus": "metadata-candidates-only",
+      "needsSubmissionReview": true
+    },
+    {
+      "problemKey": "leetcode:112",
+      "frontendId": "112",
+      "slug": "path-sum",
+      "title": "Path Sum",
+      "difficulty": "Easy",
+      "sourceTags": [],
+      "candidateTopicIds": [
+        "trees"
+      ],
+      "curatedApproaches": [
+        {
+          "topicId": "trees",
+          "approachId": "tree-dfs",
+          "time": "O(n)",
+          "space": "O(h)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        }
+      ],
+      "classificationStatus": "metadata-candidates-only",
+      "needsSubmissionReview": true
+    },
+    {
+      "problemKey": "leetcode:118",
+      "frontendId": "118",
+      "slug": "pascals-triangle",
+      "title": "Pascals Triangle",
+      "difficulty": "Easy",
+      "sourceTags": [],
+      "candidateTopicIds": [
+        "dynamic-programming"
+      ],
+      "curatedApproaches": [
+        {
+          "topicId": "dynamic-programming",
+          "approachId": "tabulation",
+          "time": "O(n\u00b2)",
+          "space": "O(1)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        }
+      ],
+      "classificationStatus": "metadata-candidates-only",
+      "needsSubmissionReview": true
+    },
+    {
+      "problemKey": "leetcode:121",
+      "frontendId": "121",
+      "slug": "best-time-to-buy-and-sell-stock",
+      "title": "Best Time To Buy And Sell Stock",
+      "difficulty": "Easy",
+      "sourceTags": [],
+      "candidateTopicIds": [
+        "arrays"
+      ],
+      "curatedApproaches": [
+        {
+          "topicId": "arrays",
+          "approachId": "running-minimum",
+          "time": "O(n)",
+          "space": "O(1)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        },
+        {
+          "topicId": "arrays",
+          "approachId": "brute-force",
+          "time": "O(n\u00b2)",
+          "space": "O(1)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        }
+      ],
+      "classificationStatus": "metadata-candidates-only",
+      "needsSubmissionReview": true
+    },
+    {
+      "problemKey": "leetcode:125",
+      "frontendId": "125",
+      "slug": "valid-palindrome",
+      "title": "Valid Palindrome",
+      "difficulty": "Easy",
+      "sourceTags": [],
+      "candidateTopicIds": [
+        "strings",
+        "two-pointers"
+      ],
+      "curatedApproaches": [
+        {
+          "topicId": "two-pointers",
+          "approachId": "opposing-pointers",
+          "time": "O(n)",
+          "space": "O(1)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        },
+        {
+          "topicId": "strings",
+          "approachId": "filtered-copy",
+          "time": "O(n)",
+          "space": "O(n)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        }
+      ],
+      "classificationStatus": "metadata-candidates-only",
+      "needsSubmissionReview": true
+    },
+    {
+      "problemKey": "leetcode:136",
+      "frontendId": "136",
+      "slug": "single-number",
+      "title": "Single Number",
+      "difficulty": "Easy",
+      "sourceTags": [],
+      "candidateTopicIds": [
+        "bit-manipulation",
+        "hashing",
+        "sorting"
+      ],
+      "curatedApproaches": [
+        {
+          "topicId": "bit-manipulation",
+          "approachId": "xor",
+          "time": "O(n)",
+          "space": "O(1)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        },
+        {
+          "topicId": "hashing",
+          "approachId": "frequency-map",
+          "time": "O(n) average",
+          "space": "O(n)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        },
+        {
+          "topicId": "sorting",
+          "approachId": "sort-scan",
+          "time": "O(n log n)",
+          "space": "implementation-dependent",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        }
+      ],
+      "classificationStatus": "metadata-candidates-only",
+      "needsSubmissionReview": true
+    },
+    {
+      "problemKey": "leetcode:141",
+      "frontendId": "141",
+      "slug": "linked-list-cycle",
+      "title": "Linked List Cycle",
+      "difficulty": "Easy",
+      "sourceTags": [],
+      "candidateTopicIds": [
+        "hashing",
+        "two-pointers"
+      ],
+      "curatedApproaches": [
+        {
+          "topicId": "two-pointers",
+          "approachId": "fast-slow",
+          "time": "O(n)",
+          "space": "O(1)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        },
+        {
+          "topicId": "hashing",
+          "approachId": "hash-set",
+          "time": "O(n) average",
+          "space": "O(n)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        }
+      ],
+      "classificationStatus": "metadata-candidates-only",
+      "needsSubmissionReview": true
+    },
+    {
+      "problemKey": "leetcode:144",
+      "frontendId": "144",
+      "slug": "binary-tree-preorder-traversal",
+      "title": "Binary Tree Preorder Traversal",
+      "difficulty": "Easy",
+      "sourceTags": [],
+      "candidateTopicIds": [
+        "stack",
+        "trees"
+      ],
+      "curatedApproaches": [
+        {
+          "topicId": "trees",
+          "approachId": "recursive-preorder",
+          "time": "O(n)",
+          "space": "O(h)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        },
+        {
+          "topicId": "stack",
+          "approachId": "iterative-preorder",
+          "time": "O(n)",
+          "space": "O(h)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        }
+      ],
+      "classificationStatus": "metadata-candidates-only",
+      "needsSubmissionReview": true
+    },
+    {
+      "problemKey": "leetcode:145",
+      "frontendId": "145",
+      "slug": "binary-tree-postorder-traversal",
+      "title": "Binary Tree Postorder Traversal",
+      "difficulty": "Easy",
+      "sourceTags": [],
+      "candidateTopicIds": [
+        "stack",
+        "trees"
+      ],
+      "curatedApproaches": [
+        {
+          "topicId": "trees",
+          "approachId": "recursive-postorder",
+          "time": "O(n)",
+          "space": "O(h)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        },
+        {
+          "topicId": "stack",
+          "approachId": "iterative-postorder",
+          "time": "O(n)",
+          "space": "O(h)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        }
+      ],
+      "classificationStatus": "metadata-candidates-only",
+      "needsSubmissionReview": true
+    },
+    {
+      "problemKey": "leetcode:146",
+      "frontendId": "146",
+      "slug": "lru-cache",
+      "title": "Lru Cache",
+      "difficulty": "Medium",
+      "sourceTags": [],
+      "candidateTopicIds": [
+        "implementation"
+      ],
+      "curatedApproaches": [
+        {
+          "topicId": "implementation",
+          "approachId": "hash-list-design",
+          "time": "O(1) average per operation",
+          "space": "O(capacity)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        }
+      ],
+      "classificationStatus": "metadata-candidates-only",
+      "needsSubmissionReview": true
+    },
+    {
+      "problemKey": "leetcode:150",
+      "frontendId": "150",
+      "slug": "evaluate-reverse-polish-notation",
+      "title": "Evaluate Reverse Polish Notation",
+      "difficulty": "Medium",
+      "sourceTags": [],
+      "candidateTopicIds": [
+        "stack"
+      ],
+      "curatedApproaches": [
+        {
+          "topicId": "stack",
+          "approachId": "stack",
+          "time": "O(n)",
+          "space": "O(n)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        }
+      ],
+      "classificationStatus": "metadata-candidates-only",
+      "needsSubmissionReview": true
+    },
+    {
+      "problemKey": "leetcode:155",
+      "frontendId": "155",
+      "slug": "min-stack",
+      "title": "Min Stack",
+      "difficulty": "Medium",
+      "sourceTags": [],
+      "candidateTopicIds": [
+        "stack"
+      ],
+      "curatedApproaches": [
+        {
+          "topicId": "stack",
+          "approachId": "auxiliary-min-stack",
+          "time": "O(1) per operation",
+          "space": "O(n)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        }
+      ],
+      "classificationStatus": "metadata-candidates-only",
+      "needsSubmissionReview": true
+    },
+    {
+      "problemKey": "leetcode:167",
+      "frontendId": "167",
+      "slug": "two-sum-ii-input-array-is-sorted",
+      "title": "Two Sum Ii Input Array Is Sorted",
+      "difficulty": "Medium",
+      "sourceTags": [],
+      "candidateTopicIds": [
+        "two-pointers"
+      ],
+      "curatedApproaches": [
+        {
+          "topicId": "two-pointers",
+          "approachId": "opposing-pointers",
+          "time": "O(n)",
+          "space": "O(1)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        }
+      ],
+      "classificationStatus": "metadata-candidates-only",
+      "needsSubmissionReview": true
+    },
+    {
+      "problemKey": "leetcode:169",
+      "frontendId": "169",
+      "slug": "majority-element",
+      "title": "Majority Element",
+      "difficulty": "Easy",
+      "sourceTags": [],
+      "candidateTopicIds": [
+        "arrays",
+        "hashing",
+        "sorting"
+      ],
+      "curatedApproaches": [
+        {
+          "topicId": "arrays",
+          "approachId": "boyer-moore",
+          "time": "O(n)",
+          "space": "O(1)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        },
+        {
+          "topicId": "hashing",
+          "approachId": "frequency-map",
+          "time": "O(n) average",
+          "space": "O(n)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        },
+        {
+          "topicId": "sorting",
+          "approachId": "sort-scan",
+          "time": "O(n log n)",
+          "space": "implementation-dependent",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        }
+      ],
+      "classificationStatus": "metadata-candidates-only",
+      "needsSubmissionReview": true
+    },
+    {
+      "problemKey": "leetcode:189",
+      "frontendId": "189",
+      "slug": "rotate-array",
+      "title": "Rotate Array",
+      "difficulty": "Medium",
+      "sourceTags": [],
+      "candidateTopicIds": [
+        "arrays"
+      ],
+      "curatedApproaches": [
+        {
+          "topicId": "arrays",
+          "approachId": "reversal",
+          "time": "O(n)",
+          "space": "O(1)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        },
+        {
+          "topicId": "arrays",
+          "approachId": "extra-array",
+          "time": "O(n)",
+          "space": "O(n)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        },
+        {
+          "topicId": "arrays",
+          "approachId": "cyclic-replacement",
+          "time": "O(n)",
+          "space": "O(1)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        }
+      ],
+      "classificationStatus": "metadata-candidates-only",
+      "needsSubmissionReview": true
+    },
+    {
+      "problemKey": "leetcode:198",
+      "frontendId": "198",
+      "slug": "house-robber",
+      "title": "House Robber",
+      "difficulty": "Medium",
+      "sourceTags": [],
+      "candidateTopicIds": [
+        "dynamic-programming"
+      ],
+      "curatedApproaches": [
+        {
+          "topicId": "dynamic-programming",
+          "approachId": "space-optimized-dp",
+          "time": "O(n)",
+          "space": "O(1)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        }
+      ],
+      "classificationStatus": "metadata-candidates-only",
+      "needsSubmissionReview": true
+    },
+    {
+      "problemKey": "leetcode:200",
+      "frontendId": "200",
+      "slug": "number-of-islands",
+      "title": "Number Of Islands",
+      "difficulty": "Medium",
+      "sourceTags": [],
+      "candidateTopicIds": [
+        "graphs"
+      ],
+      "curatedApproaches": [
+        {
+          "topicId": "graphs",
+          "approachId": "dfs",
+          "time": "O(mn)",
+          "space": "O(mn)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        },
+        {
+          "topicId": "graphs",
+          "approachId": "bfs",
+          "time": "O(mn)",
+          "space": "O(mn)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        },
+        {
+          "topicId": "graphs",
+          "approachId": "union-find",
+          "time": "O(mn \u03b1(mn))",
+          "space": "O(mn)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        }
+      ],
+      "classificationStatus": "metadata-candidates-only",
+      "needsSubmissionReview": true
+    },
+    {
+      "problemKey": "leetcode:206",
+      "frontendId": "206",
+      "slug": "reverse-linked-list",
+      "title": "Reverse Linked List",
+      "difficulty": "Easy",
+      "sourceTags": [],
+      "candidateTopicIds": [
+        "linked-lists",
+        "recursion"
+      ],
+      "curatedApproaches": [
+        {
+          "topicId": "linked-lists",
+          "approachId": "iterative-reversal",
+          "time": "O(n)",
+          "space": "O(1)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        },
+        {
+          "topicId": "recursion",
+          "approachId": "recursive-reversal",
+          "time": "O(n)",
+          "space": "O(n)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        }
+      ],
+      "classificationStatus": "metadata-candidates-only",
+      "needsSubmissionReview": true
+    },
+    {
+      "problemKey": "leetcode:207",
+      "frontendId": "207",
+      "slug": "course-schedule",
+      "title": "Course Schedule",
+      "difficulty": "Medium",
+      "sourceTags": [],
+      "candidateTopicIds": [
+        "graphs"
+      ],
+      "curatedApproaches": [
+        {
+          "topicId": "graphs",
+          "approachId": "topological-sort",
+          "time": "O(V+E)",
+          "space": "O(V+E)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        },
+        {
+          "topicId": "graphs",
+          "approachId": "dfs-cycle",
+          "time": "O(V+E)",
+          "space": "O(V+E)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        }
+      ],
+      "classificationStatus": "metadata-candidates-only",
+      "needsSubmissionReview": true
+    },
+    {
+      "problemKey": "leetcode:208",
+      "frontendId": "208",
+      "slug": "implement-trie-prefix-tree",
+      "title": "Implement Trie Prefix Tree",
+      "difficulty": "Medium",
+      "sourceTags": [],
+      "candidateTopicIds": [
+        "trees"
+      ],
+      "curatedApproaches": [
+        {
+          "topicId": "trees",
+          "approachId": "trie",
+          "time": "O(L) per operation",
+          "space": "O(total characters\u00b7alphabet size)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        }
+      ],
+      "classificationStatus": "metadata-candidates-only",
+      "needsSubmissionReview": true
+    },
+    {
+      "problemKey": "leetcode:217",
+      "frontendId": "217",
+      "slug": "contains-duplicate",
+      "title": "Contains Duplicate",
+      "difficulty": "Easy",
+      "sourceTags": [],
+      "candidateTopicIds": [
+        "arrays",
+        "hashing",
+        "sorting"
+      ],
+      "curatedApproaches": [
+        {
+          "topicId": "hashing",
+          "approachId": "hash-set",
+          "time": "O(n) average",
+          "space": "O(n)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        },
+        {
+          "topicId": "sorting",
+          "approachId": "sort-scan",
+          "time": "O(n log n)",
+          "space": "implementation-dependent",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        },
+        {
+          "topicId": "arrays",
+          "approachId": "brute-force",
+          "time": "O(n\u00b2)",
+          "space": "O(1)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        }
+      ],
+      "classificationStatus": "metadata-candidates-only",
+      "needsSubmissionReview": true
+    },
+    {
+      "problemKey": "leetcode:225",
+      "frontendId": "225",
+      "slug": "implement-stack-using-queues",
+      "title": "Implement Stack Using Queues",
+      "difficulty": "Easy",
+      "sourceTags": [],
+      "candidateTopicIds": [
+        "queue"
+      ],
+      "curatedApproaches": [
+        {
+          "topicId": "queue",
+          "approachId": "single-queue-rotation",
+          "time": "O(n) push, O(1) pop",
+          "space": "O(n)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        }
+      ],
+      "classificationStatus": "metadata-candidates-only",
+      "needsSubmissionReview": true
+    },
+    {
+      "problemKey": "leetcode:226",
+      "frontendId": "226",
+      "slug": "invert-binary-tree",
+      "title": "Invert Binary Tree",
+      "difficulty": "Easy",
+      "sourceTags": [],
+      "candidateTopicIds": [
+        "trees"
+      ],
+      "curatedApproaches": [
+        {
+          "topicId": "trees",
+          "approachId": "tree-dfs",
+          "time": "O(n)",
+          "space": "O(h)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        },
+        {
+          "topicId": "trees",
+          "approachId": "tree-bfs",
+          "time": "O(n)",
+          "space": "O(w)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        }
+      ],
+      "classificationStatus": "metadata-candidates-only",
+      "needsSubmissionReview": true
+    },
+    {
+      "problemKey": "leetcode:232",
+      "frontendId": "232",
+      "slug": "implement-queue-using-stacks",
+      "title": "Implement Queue Using Stacks",
+      "difficulty": "Easy",
+      "sourceTags": [],
+      "candidateTopicIds": [
+        "stack"
+      ],
+      "curatedApproaches": [
+        {
+          "topicId": "stack",
+          "approachId": "two-stacks",
+          "time": "O(1) amortized",
+          "space": "O(n)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        }
+      ],
+      "classificationStatus": "metadata-candidates-only",
+      "needsSubmissionReview": true
+    },
+    {
+      "problemKey": "leetcode:242",
+      "frontendId": "242",
+      "slug": "valid-anagram",
+      "title": "Valid Anagram",
+      "difficulty": "Easy",
+      "sourceTags": [],
+      "candidateTopicIds": [
+        "hashing",
+        "sorting"
+      ],
+      "curatedApproaches": [
+        {
+          "topicId": "hashing",
+          "approachId": "frequency-map",
+          "time": "O(n) average",
+          "space": "O(k)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        },
+        {
+          "topicId": "sorting",
+          "approachId": "sort-compare",
+          "time": "O(n log n)",
+          "space": "implementation-dependent",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        }
+      ],
+      "classificationStatus": "metadata-candidates-only",
+      "needsSubmissionReview": true
+    },
+    {
+      "problemKey": "leetcode:268",
+      "frontendId": "268",
+      "slug": "missing-number",
+      "title": "Missing Number",
+      "difficulty": "Easy",
+      "sourceTags": [],
+      "candidateTopicIds": [
+        "bit-manipulation",
+        "hashing",
+        "mathematics"
+      ],
+      "curatedApproaches": [
+        {
+          "topicId": "bit-manipulation",
+          "approachId": "xor",
+          "time": "O(n)",
+          "space": "O(1)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        },
+        {
+          "topicId": "mathematics",
+          "approachId": "arithmetic-sum",
+          "time": "O(n)",
+          "space": "O(1)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        },
+        {
+          "topicId": "hashing",
+          "approachId": "hash-set",
+          "time": "O(n) average",
+          "space": "O(n)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        }
+      ],
+      "classificationStatus": "metadata-candidates-only",
+      "needsSubmissionReview": true
+    },
+    {
+      "problemKey": "leetcode:283",
+      "frontendId": "283",
+      "slug": "move-zeroes",
+      "title": "Move Zeroes",
+      "difficulty": "Easy",
+      "sourceTags": [],
+      "candidateTopicIds": [
+        "arrays",
+        "two-pointers"
+      ],
+      "curatedApproaches": [
+        {
+          "topicId": "two-pointers",
+          "approachId": "compaction",
+          "time": "O(n)",
+          "space": "O(1)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        },
+        {
+          "topicId": "arrays",
+          "approachId": "extra-array",
+          "time": "O(n)",
+          "space": "O(n)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        }
+      ],
+      "classificationStatus": "metadata-candidates-only",
+      "needsSubmissionReview": true
+    },
+    {
+      "problemKey": "leetcode:300",
+      "frontendId": "300",
+      "slug": "longest-increasing-subsequence",
+      "title": "Longest Increasing Subsequence",
+      "difficulty": "Medium",
+      "sourceTags": [],
+      "candidateTopicIds": [
+        "dynamic-programming",
+        "searching"
+      ],
+      "curatedApproaches": [
+        {
+          "topicId": "dynamic-programming",
+          "approachId": "tabulation",
+          "time": "O(n\u00b2)",
+          "space": "O(n)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        },
+        {
+          "topicId": "searching",
+          "approachId": "patience-binary-search",
+          "time": "O(n log n)",
+          "space": "O(n)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        }
+      ],
+      "classificationStatus": "metadata-candidates-only",
+      "needsSubmissionReview": true
+    },
+    {
+      "problemKey": "leetcode:322",
+      "frontendId": "322",
+      "slug": "coin-change",
+      "title": "Coin Change",
+      "difficulty": "Medium",
+      "sourceTags": [],
+      "candidateTopicIds": [
+        "dynamic-programming"
+      ],
+      "curatedApproaches": [
+        {
+          "topicId": "dynamic-programming",
+          "approachId": "tabulation",
+          "time": "O(amount\u00b7k)",
+          "space": "O(amount)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        },
+        {
+          "topicId": "dynamic-programming",
+          "approachId": "memoization",
+          "time": "O(amount\u00b7k)",
+          "space": "O(amount)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        }
+      ],
+      "classificationStatus": "metadata-candidates-only",
+      "needsSubmissionReview": true
+    },
+    {
+      "problemKey": "leetcode:344",
+      "frontendId": "344",
+      "slug": "reverse-string",
+      "title": "Reverse String",
+      "difficulty": "Easy",
+      "sourceTags": [],
+      "candidateTopicIds": [
+        "two-pointers"
+      ],
+      "curatedApproaches": [
+        {
+          "topicId": "two-pointers",
+          "approachId": "opposing-pointers",
+          "time": "O(n)",
+          "space": "O(1)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        }
+      ],
+      "classificationStatus": "metadata-candidates-only",
+      "needsSubmissionReview": true
+    },
+    {
+      "problemKey": "leetcode:347",
+      "frontendId": "347",
+      "slug": "top-k-frequent-elements",
+      "title": "Top K Frequent Elements",
+      "difficulty": "Medium",
+      "sourceTags": [],
+      "candidateTopicIds": [
+        "heap",
+        "sorting"
+      ],
+      "curatedApproaches": [
+        {
+          "topicId": "heap",
+          "approachId": "frequency-heap",
+          "time": "O(n log k) average",
+          "space": "O(n)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        },
+        {
+          "topicId": "sorting",
+          "approachId": "bucket-frequency",
+          "time": "O(n) average",
+          "space": "O(n)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        }
+      ],
+      "classificationStatus": "metadata-candidates-only",
+      "needsSubmissionReview": true
+    },
+    {
+      "problemKey": "leetcode:383",
+      "frontendId": "383",
+      "slug": "ransom-note",
+      "title": "Ransom Note",
+      "difficulty": "Easy",
+      "sourceTags": [],
+      "candidateTopicIds": [
+        "hashing"
+      ],
+      "curatedApproaches": [
+        {
+          "topicId": "hashing",
+          "approachId": "frequency-map",
+          "time": "O(m+n) average",
+          "space": "O(k)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        }
+      ],
+      "classificationStatus": "metadata-candidates-only",
+      "needsSubmissionReview": true
+    },
+    {
+      "problemKey": "leetcode:392",
+      "frontendId": "392",
+      "slug": "is-subsequence",
+      "title": "Is Subsequence",
+      "difficulty": "Easy",
+      "sourceTags": [],
+      "candidateTopicIds": [
+        "two-pointers"
+      ],
+      "curatedApproaches": [
+        {
+          "topicId": "two-pointers",
+          "approachId": "linear-scan",
+          "time": "O(m+n)",
+          "space": "O(1)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        }
+      ],
+      "classificationStatus": "metadata-candidates-only",
+      "needsSubmissionReview": true
+    },
+    {
+      "problemKey": "leetcode:409",
+      "frontendId": "409",
+      "slug": "longest-palindrome",
+      "title": "Longest Palindrome",
+      "difficulty": "Easy",
+      "sourceTags": [],
+      "candidateTopicIds": [
+        "hashing"
+      ],
+      "curatedApproaches": [
+        {
+          "topicId": "hashing",
+          "approachId": "frequency-map",
+          "time": "O(n) average",
+          "space": "O(k)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        }
+      ],
+      "classificationStatus": "metadata-candidates-only",
+      "needsSubmissionReview": true
+    },
+    {
+      "problemKey": "leetcode:424",
+      "frontendId": "424",
+      "slug": "longest-repeating-character-replacement",
+      "title": "Longest Repeating Character Replacement",
+      "difficulty": "Medium",
+      "sourceTags": [],
+      "candidateTopicIds": [
+        "sliding-window"
+      ],
+      "curatedApproaches": [
+        {
+          "topicId": "sliding-window",
+          "approachId": "variable-window",
+          "time": "O(n)",
+          "space": "O(k)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        }
+      ],
+      "classificationStatus": "metadata-candidates-only",
+      "needsSubmissionReview": true
+    },
+    {
+      "problemKey": "leetcode:455",
+      "frontendId": "455",
+      "slug": "assign-cookies",
+      "title": "Assign Cookies",
+      "difficulty": "Easy",
+      "sourceTags": [],
+      "candidateTopicIds": [
+        "greedy"
+      ],
+      "curatedApproaches": [
+        {
+          "topicId": "greedy",
+          "approachId": "sort-greedy",
+          "time": "O(n log n+m log m)",
+          "space": "implementation-dependent",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        }
+      ],
+      "classificationStatus": "metadata-candidates-only",
+      "needsSubmissionReview": true
+    },
+    {
+      "problemKey": "leetcode:509",
+      "frontendId": "509",
+      "slug": "fibonacci-number",
+      "title": "Fibonacci Number",
+      "difficulty": "Easy",
+      "sourceTags": [],
+      "candidateTopicIds": [
+        "dynamic-programming",
+        "recursion"
+      ],
+      "curatedApproaches": [
+        {
+          "topicId": "dynamic-programming",
+          "approachId": "space-optimized-dp",
+          "time": "O(n)",
+          "space": "O(1)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        },
+        {
+          "topicId": "recursion",
+          "approachId": "recursive",
+          "time": "O(2^n) upper bound",
+          "space": "O(n)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        }
+      ],
+      "classificationStatus": "metadata-candidates-only",
+      "needsSubmissionReview": true
+    },
+    {
+      "problemKey": "leetcode:543",
+      "frontendId": "543",
+      "slug": "diameter-of-binary-tree",
+      "title": "Diameter Of Binary Tree",
+      "difficulty": "Easy",
+      "sourceTags": [],
+      "candidateTopicIds": [
+        "trees"
+      ],
+      "curatedApproaches": [
+        {
+          "topicId": "trees",
+          "approachId": "bottom-up-height",
+          "time": "O(n)",
+          "space": "O(h)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        }
+      ],
+      "classificationStatus": "metadata-candidates-only",
+      "needsSubmissionReview": true
+    },
+    {
+      "problemKey": "leetcode:560",
+      "frontendId": "560",
+      "slug": "subarray-sum-equals-k",
+      "title": "Subarray Sum Equals K",
+      "difficulty": "Medium",
+      "sourceTags": [],
+      "candidateTopicIds": [
+        "arrays",
+        "prefix-sum"
+      ],
+      "curatedApproaches": [
+        {
+          "topicId": "prefix-sum",
+          "approachId": "prefix-hash",
+          "time": "O(n) average",
+          "space": "O(n)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        },
+        {
+          "topicId": "arrays",
+          "approachId": "brute-force",
+          "time": "O(n\u00b2)",
+          "space": "O(1)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        }
+      ],
+      "classificationStatus": "metadata-candidates-only",
+      "needsSubmissionReview": true
+    },
+    {
+      "problemKey": "leetcode:704",
+      "frontendId": "704",
+      "slug": "binary-search",
+      "title": "Binary Search",
+      "difficulty": "Easy",
+      "sourceTags": [],
+      "candidateTopicIds": [
+        "searching"
+      ],
+      "curatedApproaches": [
+        {
+          "topicId": "searching",
+          "approachId": "binary-search",
+          "time": "O(log n)",
+          "space": "O(1)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        }
+      ],
+      "classificationStatus": "metadata-candidates-only",
+      "needsSubmissionReview": true
+    },
+    {
+      "problemKey": "leetcode:733",
+      "frontendId": "733",
+      "slug": "flood-fill",
+      "title": "Flood Fill",
+      "difficulty": "Easy",
+      "sourceTags": [],
+      "candidateTopicIds": [
+        "graphs"
+      ],
+      "curatedApproaches": [
+        {
+          "topicId": "graphs",
+          "approachId": "dfs",
+          "time": "O(mn)",
+          "space": "O(mn)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        },
+        {
+          "topicId": "graphs",
+          "approachId": "bfs",
+          "time": "O(mn)",
+          "space": "O(mn)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        }
+      ],
+      "classificationStatus": "metadata-candidates-only",
+      "needsSubmissionReview": true
+    },
+    {
+      "problemKey": "leetcode:739",
+      "frontendId": "739",
+      "slug": "daily-temperatures",
+      "title": "Daily Temperatures",
+      "difficulty": "Medium",
+      "sourceTags": [],
+      "candidateTopicIds": [
+        "stack"
+      ],
+      "curatedApproaches": [
+        {
+          "topicId": "stack",
+          "approachId": "monotonic-stack",
+          "time": "O(n)",
+          "space": "O(n)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        }
+      ],
+      "classificationStatus": "metadata-candidates-only",
+      "needsSubmissionReview": true
+    },
+    {
+      "problemKey": "leetcode:743",
+      "frontendId": "743",
+      "slug": "network-delay-time",
+      "title": "Network Delay Time",
+      "difficulty": "Medium",
+      "sourceTags": [],
+      "candidateTopicIds": [
+        "graphs"
+      ],
+      "curatedApproaches": [
+        {
+          "topicId": "graphs",
+          "approachId": "dijkstra",
+          "time": "O((V+E) log V) with decrease-key or bounded simple graph",
+          "space": "O(V+E)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        }
+      ],
+      "classificationStatus": "metadata-candidates-only",
+      "needsSubmissionReview": true
+    },
+    {
+      "problemKey": "leetcode:746",
+      "frontendId": "746",
+      "slug": "min-cost-climbing-stairs",
+      "title": "Min Cost Climbing Stairs",
+      "difficulty": "Easy",
+      "sourceTags": [],
+      "candidateTopicIds": [
+        "dynamic-programming"
+      ],
+      "curatedApproaches": [
+        {
+          "topicId": "dynamic-programming",
+          "approachId": "space-optimized-dp",
+          "time": "O(n)",
+          "space": "O(1)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        }
+      ],
+      "classificationStatus": "metadata-candidates-only",
+      "needsSubmissionReview": true
+    },
+    {
+      "problemKey": "leetcode:876",
+      "frontendId": "876",
+      "slug": "middle-of-the-linked-list",
+      "title": "Middle Of The Linked List",
+      "difficulty": "Easy",
+      "sourceTags": [],
+      "candidateTopicIds": [
+        "linked-lists",
+        "two-pointers"
+      ],
+      "curatedApproaches": [
+        {
+          "topicId": "two-pointers",
+          "approachId": "fast-slow",
+          "time": "O(n)",
+          "space": "O(1)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        },
+        {
+          "topicId": "linked-lists",
+          "approachId": "two-pass",
+          "time": "O(n)",
+          "space": "O(1)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        }
+      ],
+      "classificationStatus": "metadata-candidates-only",
+      "needsSubmissionReview": true
+    },
+    {
+      "problemKey": "leetcode:977",
+      "frontendId": "977",
+      "slug": "squares-of-a-sorted-array",
+      "title": "Squares Of A Sorted Array",
+      "difficulty": "Easy",
+      "sourceTags": [],
+      "candidateTopicIds": [
+        "sorting",
+        "two-pointers"
+      ],
+      "curatedApproaches": [
+        {
+          "topicId": "two-pointers",
+          "approachId": "opposing-pointers",
+          "time": "O(n)",
+          "space": "O(1)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        },
+        {
+          "topicId": "sorting",
+          "approachId": "sort-squares",
+          "time": "O(n log n)",
+          "space": "implementation-dependent",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        }
+      ],
+      "classificationStatus": "metadata-candidates-only",
+      "needsSubmissionReview": true
+    },
+    {
+      "problemKey": "leetcode:994",
+      "frontendId": "994",
+      "slug": "rotting-oranges",
+      "title": "Rotting Oranges",
+      "difficulty": "Medium",
+      "sourceTags": [],
+      "candidateTopicIds": [
+        "graphs"
+      ],
+      "curatedApproaches": [
+        {
+          "topicId": "graphs",
+          "approachId": "multi-source-bfs",
+          "time": "O(mn)",
+          "space": "O(mn)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        }
+      ],
+      "classificationStatus": "metadata-candidates-only",
+      "needsSubmissionReview": true
+    },
+    {
+      "problemKey": "leetcode:1365",
+      "frontendId": "1365",
+      "slug": "how-many-numbers-are-smaller-than-the-current-number",
+      "title": "How Many Numbers Are Smaller Than The Current Number",
+      "difficulty": "Easy",
+      "sourceTags": [],
+      "candidateTopicIds": [
+        "arrays",
+        "sorting"
+      ],
+      "curatedApproaches": [
+        {
+          "topicId": "arrays",
+          "approachId": "brute-force",
+          "time": "O(n\u00b2)",
+          "space": "O(1)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        },
+        {
+          "topicId": "sorting",
+          "approachId": "counting-sort",
+          "time": "O(n+k)",
+          "space": "O(k)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        }
+      ],
+      "classificationStatus": "metadata-candidates-only",
+      "needsSubmissionReview": true
+    },
+    {
+      "problemKey": "leetcode:1431",
+      "frontendId": "1431",
+      "slug": "kids-with-the-greatest-number-of-candies",
+      "title": "Kids With The Greatest Number Of Candies",
+      "difficulty": "Easy",
+      "sourceTags": [],
+      "candidateTopicIds": [
+        "arrays"
+      ],
+      "curatedApproaches": [
+        {
+          "topicId": "arrays",
+          "approachId": "max-then-scan",
+          "time": "O(n)",
+          "space": "O(1)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        }
+      ],
+      "classificationStatus": "metadata-candidates-only",
+      "needsSubmissionReview": true
+    },
+    {
+      "problemKey": "leetcode:1470",
+      "frontendId": "1470",
+      "slug": "shuffle-the-array",
+      "title": "Shuffle The Array",
+      "difficulty": "Easy",
+      "sourceTags": [],
+      "candidateTopicIds": [
+        "arrays"
+      ],
+      "curatedApproaches": [
+        {
+          "topicId": "arrays",
+          "approachId": "interleave",
+          "time": "O(n)",
+          "space": "O(1)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        }
+      ],
+      "classificationStatus": "metadata-candidates-only",
+      "needsSubmissionReview": true
+    },
+    {
+      "problemKey": "leetcode:1480",
+      "frontendId": "1480",
+      "slug": "running-sum-of-1d-array",
+      "title": "Running Sum Of 1D Array",
+      "difficulty": "Easy",
+      "sourceTags": [],
+      "candidateTopicIds": [
+        "prefix-sum"
+      ],
+      "curatedApproaches": [
+        {
+          "topicId": "prefix-sum",
+          "approachId": "in-place-prefix",
+          "time": "O(n)",
+          "space": "O(1)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        }
+      ],
+      "classificationStatus": "metadata-candidates-only",
+      "needsSubmissionReview": true
+    },
+    {
+      "problemKey": "leetcode:1512",
+      "frontendId": "1512",
+      "slug": "number-of-good-pairs",
+      "title": "Number Of Good Pairs",
+      "difficulty": "Easy",
+      "sourceTags": [],
+      "candidateTopicIds": [
+        "arrays",
+        "hashing"
+      ],
+      "curatedApproaches": [
+        {
+          "topicId": "arrays",
+          "approachId": "brute-force",
+          "time": "O(n\u00b2)",
+          "space": "O(1)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        },
+        {
+          "topicId": "hashing",
+          "approachId": "frequency-map",
+          "time": "O(n) average",
+          "space": "O(k)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        }
+      ],
+      "classificationStatus": "metadata-candidates-only",
+      "needsSubmissionReview": true
+    },
+    {
+      "problemKey": "leetcode:1672",
+      "frontendId": "1672",
+      "slug": "richest-customer-wealth",
+      "title": "Richest Customer Wealth",
+      "difficulty": "Easy",
+      "sourceTags": [],
+      "candidateTopicIds": [
+        "arrays"
+      ],
+      "curatedApproaches": [
+        {
+          "topicId": "arrays",
+          "approachId": "row-sum",
+          "time": "O(mn)",
+          "space": "O(1)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        }
+      ],
+      "classificationStatus": "metadata-candidates-only",
+      "needsSubmissionReview": true
+    },
+    {
+      "problemKey": "leetcode:1920",
+      "frontendId": "1920",
+      "slug": "build-array-from-permutation",
+      "title": "Build Array From Permutation",
+      "difficulty": "Easy",
+      "sourceTags": [],
+      "candidateTopicIds": [
+        "arrays"
+      ],
+      "curatedApproaches": [
+        {
+          "topicId": "arrays",
+          "approachId": "indexed-copy",
+          "time": "O(n)",
+          "space": "O(1)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        }
+      ],
+      "classificationStatus": "metadata-candidates-only",
+      "needsSubmissionReview": true
+    },
+    {
+      "problemKey": "leetcode:1929",
+      "frontendId": "1929",
+      "slug": "concatenation-of-array",
+      "title": "Concatenation Of Array",
+      "difficulty": "Easy",
+      "sourceTags": [],
+      "candidateTopicIds": [
+        "arrays"
+      ],
+      "curatedApproaches": [
+        {
+          "topicId": "arrays",
+          "approachId": "double-copy",
+          "time": "O(n)",
+          "space": "O(1)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        }
+      ],
+      "classificationStatus": "metadata-candidates-only",
+      "needsSubmissionReview": true
+    }
+  ]
+}

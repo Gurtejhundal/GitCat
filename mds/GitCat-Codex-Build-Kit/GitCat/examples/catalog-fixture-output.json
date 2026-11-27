@@ -1,0 +1,107 @@
+{
+  "schemaVersion": 1,
+  "source": "synthetic fixture, not real catalogue",
+  "snapshotDate": "2026-11-27",
+  "sourceSha256": "10ecc38ee7584afda9d4841b45fb61394f70afff853d1cd96f01445e2a74c4a9",
+  "recordCount": 3,
+  "expectedCount": 3,
+  "unknownTags": [
+    "unknown-fixture-tag"
+  ],
+  "problems": [
+    {
+      "problemKey": "leetcode:1",
+      "frontendId": "1",
+      "slug": "two-sum",
+      "title": "Two Sum",
+      "difficulty": "Easy",
+      "sourceTags": [
+        "array",
+        "hash-table"
+      ],
+      "candidateTopicIds": [
+        "arrays",
+        "hashing"
+      ],
+      "curatedApproaches": [
+        {
+          "topicId": "arrays",
+          "approachId": "brute-force",
+          "time": "O(n²)",
+          "space": "O(1)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        },
+        {
+          "topicId": "hashing",
+          "approachId": "hash-map",
+          "time": "O(n) average",
+          "space": "O(n)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        },
+        {
+          "topicId": "two-pointers",
+          "approachId": "sort-two-pointers",
+          "time": "O(n log n)",
+          "space": "O(n)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        }
+      ],
+      "classificationStatus": "metadata-candidates-only",
+      "needsSubmissionReview": true
+    },
+    {
+      "problemKey": "leetcode:283",
+      "frontendId": "283",
+      "slug": "move-zeroes",
+      "title": "Move Zeroes",
+      "difficulty": "Easy",
+      "sourceTags": [
+        "array",
+        "two-pointers"
+      ],
+      "candidateTopicIds": [
+        "arrays",
+        "two-pointers"
+      ],
+      "curatedApproaches": [
+        {
+          "topicId": "two-pointers",
+          "approachId": "compaction",
+          "time": "O(n)",
+          "space": "O(1)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        },
+        {
+          "topicId": "arrays",
+          "approachId": "extra-array",
+          "time": "O(n)",
+          "space": "O(n)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        }
+      ],
+      "classificationStatus": "metadata-candidates-only",
+      "needsSubmissionReview": true
+    },
+    {
+      "problemKey": "leetcode:999999",
+      "frontendId": "999999",
+      "slug": "illustrative-unknown",
+      "title": "Illustrative Unknown",
+      "difficulty": "Medium",
+      "sourceTags": [
+        "unknown-fixture-tag"
+      ],
+      "candidateTopicIds": [
+        "uncategorized"
+      ],
+      "curatedApproaches": [],
+      "classificationStatus": "metadata-candidates-only",
+      "needsSubmissionReview": true
+    }
+  ]
+}

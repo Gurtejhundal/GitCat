@@ -1,0 +1,17 @@
+# GitCat privacy and permissions
+
+GitCat stores accepted code, submission identity, metadata, classification, exact hashes and queue/review records in local IndexedDB. Config and the chosen repository live in Chrome local storage. The GitHub token is in session storage only, restricted to trusted extension contexts. The token is cleared on browser exit or Disconnect and is never included in exports, page messages, generated docs or logs. Local storage is not an encrypted vault.
+
+Permissions:
+
+- `storage`: local config and session token, restricted to trusted contexts.
+- `alarms`: resume bounded capture/sync jobs after service-worker suspension.
+- `scripting`: register isolated and MAIN-world observers only after platform enablement.
+- Optional `https://leetcode.com/*`: observe normal submission IDs and read your own immutable submission details after explicit account enablement.
+- Optional `https://api.github.com/*`: read selected repository metadata/tree and perform individually approved git-data transactions.
+
+There are no required host permissions, all-URL access, telemetry, analytics beacons, remote fonts, third-party AI requests, cookie extraction or judge automation. The worker queries the currently authenticated LeetCode account using the browser's ordinary authenticated request mechanism; it does not read authentication cookies. Source is treated only as text. Code is sent to GitHub only for an approved exact plan. Existing platform or GitHub network services have their own policies.
+
+Retention removes finished/synced or deliberately skipped local observations after the configured interval; drafts and unresolved jobs are retained. Export produces a local JSON file containing source and history, excluding the token. Delete local history removes IndexedDB records; it does not delete GitHub files. Wait for in-flight work to reconcile before deletion. Disable capture stops new processing. Disconnect cancels queued approvals and clears the token; an already sent ref update may finish and must be reconciled.
+
+Common secret patterns are flagged before Push. This is a limited heuristic, not a guarantee. Inspect the source and the repository's current public/private visibility yourself. Publishing a solution is subject to the platform's rules; every push requires that explicit acknowledgement. No automatic push option exists.

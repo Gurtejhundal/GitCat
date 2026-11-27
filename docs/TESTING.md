@@ -1,0 +1,40 @@
+# Test evidence and manual gates
+
+## Automated checks
+
+Latest completed verification: 46 Vitest tests and 5 Python importer tests passed; the browser suite is also required separately. Final browser counts are recorded in `verification.json`.
+
+Run `npm run check` for lint, strict typecheck, Vitest, Python importer tests, production build and packaged-output assertions. Run `npm run test:e2e` separately after installing Playwright Chromium. Development environment: Node 24.21.0, npm 11.19.0, Python 3.14.4, WXT 0.21.5, Chrome 155.0.8059.84. Exact dependency versions/integrities are in `package-lock.json`.
+
+Current suites cover:
+
+- Catalogue fixtures, numeric/non-numeric identities, malformed values, ID/slug duplicate and count rejection, safe refresh retention.
+- Full seed/taxonomy/catalogue reference validity; pair enumeration including triangular bounds, complement data flow, sorted original-index preservation and preprocessing cost; unsupported languages, misleading declarations/comments, helpers, extra mutations, macros and parser failures remain unknown.
+- Exact-byte/EOL distinctions, safe path grammar, reserved names, Unicode normalization, long numeric IDs, reversible nonnumeric display IDs and collision-extending variants.
+- Persisted event idempotence, immutable source mismatch, approval digest changes, concurrent/double approval and separation of account/platform/language/code identity.
+- Managed README preservation, malformed/duplicate/reversed markers, append consent, Markdown escaping and deterministic output; timezone midnight, DST and streak grace.
+- Mock GitHub zero-write preview, atomic visible commit, preserved unrelated files, ref success followed by connection loss, new-client reconciliation, concurrent head advancement, changed material before-images, source approval mismatch, cancellation before ref write, protected branch, rate limit and unknown schema.
+- Legacy migration ID padding, matching slug/internal-ID mismatch, distinct and identical source bytes, unknown identities and deterministic repeat scans. This verifies analysis only, not unimplemented migration writes.
+- Real browser MV3 unpacked loading, local fonts, dark/light/400px/no horizontal overflow, disabled future platforms, Skip/Escape/reload/no writes, worker termination with inbox persistence, exact preview/explicit Push/one mock ref update, duplicate suppression and two-tab rapid capture through the normal submit bridge.
+
+Browser tests substitute synthetic own-account detail payloads and mock GitHub git-data responses in the worker. API/capture tests use a test-only unpacked manifest copy with pre-granted host access; the production manifest is separately checked for optional hosts. This is not evidence that the native host-consent prompt or live platform endpoints work. Chrome was loaded via the supported DevTools Extensions debugging domain because the Playwright Chromium CDN download failed; production code has no test backdoor or mock endpoint.
+
+The build verifier checks MV3, exact permission allowlists, no manifest-registered content scripts, no required host permissions, no JS eval/new Function, no duplicate embedded runtime WASM and actual icon PNG dimensions. The parser CSP transform fails when pinned upstream source sites change. Source/asset license inventory is tracked separately; an audit with zero reported advisories is not a general security guarantee.
+
+## Manual release gate (not performed)
+
+Use only your own permitted account/submission and a private test repository. Do not publish live contest solutions against platform restrictions.
+
+1. Load the exact production build. Verify native optional-host prompts, access revocation and reload of existing tabs. Capture one accepted submission and verify ID/code/language/frontend ID against its immutable detail.
+2. Test wrong/rejected/partial verdicts, two rapid submissions, SPA navigation, current-account switch, editing after submit, session expiration, offline and rate-limit states. Record sanitized current response shapes, never credentials or other users' source.
+3. Confirm that Skip/Later/close and a page-forged approval write nothing. Inspect every file diff, visibility, TC/SC basis and secret warning. Deliberately approve one private-repo push; verify exactly one commit and exact bytes remotely.
+4. Repeat a submission and a same-code resubmission; verify no second commit. Preserve different languages and genuine variants. Test unmanaged collisions, user notes, malformed README markers and changed remote code/index.
+5. Suspend/restart the actual worker during capture and each commit stage. Simulate a lost response after ref update and verify reconciliation without another visible commit. Verify protected branch, expired token, 404/moved repo and changing visibility. Browser exit must clear the token; disconnect must revoke non-in-flight approvals.
+6. Inspect keyboard focus restoration, screen-reader names/status announcements, long titles/paths, reduced motion, dark/light contrast and actual tiny icons. Automated screenshots do not establish physical-device or assistive-technology support.
+7. Complete catalogue/grammar upstream provenance and license review. Review bundled app/brand rights, privacy text, store screenshots and source attribution. Obtain explicit release publication approval.
+
+Migration writes, empty repository initialization, protected-branch alternate PRs, explicit update/move operations, extra language parsers and future platform adapters must be implemented and tested as independent phases before their availability changes.
+
+## Website checks
+
+Run `npm run test:site` (or set `GITCAT_CHROME=/usr/bin/google-chrome`). The separate suite serves the actual `/GitCat/` Pages subpath. It tests all three approach destinations; disabled approval before consent; consent reset after Later; Escape and Skip; repeat prevention across approach switches; zero non-GET requests; asset/font loads; copy-command success/fallback; reduced motion; and horizontal overflow at 320, 390, 768 and 1440 pixels. The site is a labelled simulation and is not a replacement for the extension E2E suite or live release gates.

@@ -1,0 +1,16 @@
+{
+  "preset": "animated",
+  "name": "GitCat",
+  "tagline": "Solve. Sync. Commit.",
+  "description": "A local-first Manifest V3 extension that captures your accepted LeetCode submission, classifies its actual approach, and asks before every GitHub push.",
+  "topics": ["chrome-extension", "manifest-v3", "leetcode", "github", "dsa", "typescript", "react", "local-first", "developer-tools"],
+  "logo": "public/icons/mark.svg",
+  "screenshot": "docs/media/gitcat-popup.png",
+  "installCommand": "git clone https://github.com/Gurtejhundal/GitCat.git\ncd GitCat\nnpm ci\nnpm run check",
+  "runCommand": "npm run dev",
+  "features": [
+    { "title": "Review before every push", "description": "Inspect immutable source, classification, destination and all planned changes. Skip and Later never write." },
+    { "title": "Approaches stay distinct", "description": "Exact-byte dedupe prevents repeated implementations while preserving different code and languages." },
+    { "title": "Local-first development build", "description": "Durable local inbox, session-only token and experimental exact-ID LeetCode capture. Live platform validation remains open." }
+  ]
+}

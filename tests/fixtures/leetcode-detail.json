@@ -1,0 +1,7 @@
+{
+  "code": "class Solution { public: vector<int> twoSum(vector<int>& nums, int target) { unordered_map<int,int> seen; for(int i=0;i<nums.size();i++){ if(seen.count(target-nums[i])) return {seen[target-nums[i]],i}; seen[nums[i]]=i; } return {}; } };",
+  "timestamp": "1795737600", "statusCode": 10, "runtime": 0, "memory": 12400000,
+  "runtimePercentile": null, "memoryPercentile": 55.25,
+  "user": { "username": "fixture-user" }, "lang": { "name": "cpp" },
+  "question": { "questionId": "1", "questionFrontendId": "1", "title": "Two Sum", "titleSlug": "two-sum", "difficulty": "Easy", "topicTags": [{ "slug": "array" }, { "slug": "hash-table" }] }
+}

@@ -1,0 +1,54 @@
+{
+  "date": "2026-11-27",
+  "completedAtUtc": "2026-11-27T16:08:45.582566+00:00",
+  "build": "local evaluation; production gates open",
+  "checks": {
+    "lint": "passed",
+    "strictTypecheck": "passed",
+    "vitest": {
+      "passed": 46
+    },
+    "pythonImporter": {
+      "passed": 5
+    },
+    "chromiumExtension": {
+      "passed": 5,
+      "browser": "Chrome 155.0.8059.84 via DevTools Extensions.loadUnpacked",
+      "hostConsent": "test-only pre-granted manifest for API tests; production optional-host manifest separately verified"
+    },
+    "productionBuild": "passed",
+    "packagedPermissionCspIconChecks": "passed",
+    "npmAuditKnownVulnerabilities": 0,
+    "archiveCrcAndByteComparison": "passed",
+    "websiteBrowser": {
+      "passed": 2,
+      "widths": [
+        320,
+        390,
+        768,
+        1440
+      ],
+      "basePath": "/GitCat/",
+      "requests": "zero non-GET requests in consent simulation"
+    }
+  },
+  "artifact": "dist/gitcat-0.1.0-local-evaluation.zip",
+  "artifactSha256": "c9e7d9978ca3b9f6497432561d5a9a9f586aaae35e37ddb6163c81217f2b4438",
+  "liveLeetCodeVerified": false,
+  "liveGitHubWriteVerified": false,
+  "releaseApproved": false,
+  "unimplemented": [
+    "migration writes/branch/PR and rollback",
+    "extra language parsers and broader structural rules",
+    "explicit update/reclassification move workflow",
+    "empty repository initialization",
+    "protected-branch alternate PR",
+    "full dashboard heatmap/approach comparison/README browsing",
+    "Codeforces/CodeChef/HackerRank adapters"
+  ],
+  "artifactPublication": "local-only ignored archive; not a published release",
+  "publicCatalogueRecords": 104,
+  "localOnlySnapshotRecords": 3511,
+  "sourcePublication": "requested to Gurtejhundal/GitCat; verify branch separately",
+  "pagesActivation": "pending repository setting"
+}
