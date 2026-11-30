@@ -1,4 +1,5 @@
 import { canonical, invariant, gitBlobSha, sha256, type Destination, type Item, type Plan, type RemoteIndex, type Solution, type Write } from './domain';
+import { activitySvg, appendSyncEvent } from './activity';
 import { implementationKey, variantPath } from './dedupe';
 import { solutionPath, validateDestination, validateRepoPath } from './paths';
 import { managedBlock, problemReadme, rootReadme } from './readme';
@@ -7,12 +8,19 @@ export async function approvalDigest(plan: Plan): Promise<string> {
   const { baseHead: _head, ...material } = plan;
   return sha256(canonical(material));
 }
-export async function planSolution(item: Item, destination: Destination, snapshot: Snapshot, options: { allowAppend: boolean; approveUnknown: boolean; operationId?: string; pushedAt?: string }): Promise<Plan> {
+export async function planSolution(item: Item, destination: Destination, snapshot: Snapshot, options: { allowAppend: boolean; approveUnknown: boolean; operationId?: string; pushedAt?: string; mode?: 'variant' | 'update' | 'move'; replaceId?: string }): Promise<Plan> {
   validateDestination(destination);
   invariant(await sha256(item.submission.code) === item.exactHash, 'Captured source hash changed');
-  invariant(!snapshot.index.solutions.some(s => implementationKey(s) === implementationKey({ ...item.submission, exactHash: item.exactHash })), 'Exact implementation is already synced');
+  const mode = options.mode ?? 'variant';
+  const previous = mode === 'variant' ? undefined : snapshot.index.solutions.find(s => s.id === options.replaceId);
+  if (mode !== 'variant') {
+    invariant(previous && previous.problemKey === item.submission.problemKey && previous.language === item.submission.language && previous.accountKey === item.submission.accountKey, 'Choose an existing implementation in this account/problem/language');
+    invariant(mode === 'move' ? previous.exactHash === item.exactHash : previous.exactHash !== item.exactHash && previous.topicId === item.classification.topicId && previous.approachId === item.classification.approachId, 'Move requires identical code; update requires the same approach and different code');
+  }
+  invariant(!snapshot.index.solutions.some(s => s.id !== previous?.id && implementationKey(s) === implementationKey({ ...item.submission, exactHash: item.exactHash })), 'Exact implementation is already synced');
   const base = solutionPath(item.submission, item.classification, options.approveUnknown);
-  const path = variantPath(base, item.exactHash, [...snapshot.files.keys()]);
+  const path = mode === 'update' ? previous!.path : variantPath(base, item.exactHash, [...snapshot.files.keys()]);
+  invariant(mode !== 'move' || path !== previous!.path && base !== previous!.path, 'Classification has not changed; no move needed');
   const operationId = options.operationId ?? crypto.randomUUID();
   const s = item.submission;
   const solution: Solution = {
@@ -23,8 +31,12 @@ export async function planSolution(item: Item, destination: Destination, snapsho
     acceptedAt: s.acceptedAt, pushedAt: options.pushedAt ?? new Date().toISOString(), runtimeMs: s.runtimeMs, memoryBytes: s.memoryBytes,
     runtimePercentile: s.runtimePercentile, memoryPercentile: s.memoryPercentile, provenance: s.provenance, operationId,
   };
-  const index: RemoteIndex = { schemaVersion: 1, solutions: [...snapshot.index.solutions, solution].sort((a, b) => a.id.localeCompare(b.id)) };
-  const writes: Write[] = [{ path, before: null, after: s.code }];
+  const activity = appendSyncEvent(snapshot.index, { operationId, at: solution.pushedAt, kind: mode === 'variant' ? 'solution' : mode });
+  const index: RemoteIndex = { schemaVersion: 2, activity, solutions: [...snapshot.index.solutions.filter(s => s.id !== previous?.id), solution].sort((a, b) => a.id.localeCompare(b.id)) };
+  const oldCode = previous ? snapshot.contents.get(previous.path) : undefined;
+  invariant(!previous || oldCode !== undefined && await sha256(oldCode) === previous.exactHash, 'Read and verify the previous source before replacement');
+  const writes: Write[] = [{ path, before: mode === 'update' ? oldCode! : null, after: s.code }];
+  if (mode === 'move') writes.push({ path: previous!.path, before: oldCode!, after: null });
   const warnings: string[] = [];
   const add = (path: string, after: string): void => {
     const before = snapshot.contents.get(path) ?? null;
@@ -34,20 +46,24 @@ export async function planSolution(item: Item, destination: Destination, snapsho
     invariant(!snapshot.files.has(path) || snapshot.files.get(path)?.mode === '100644', `Unsafe managed file mode: ${path}`);
     if (after !== before) writes.push({ path, before, after });
   };
-  add('.gitcat/schema-version.json', '{"schemaVersion":1}\n');
+  add('.gitcat/schema-version.json', '{"schemaVersion":2}\n');
+  add('.gitcat/activity.svg', activitySvg(activity, solution.pushedAt));
   add('.gitcat/index.json', JSON.stringify(index, null, 2) + '\n');
   const root = snapshot.contents.get('README.md') ?? null;
   if (root !== null && !root.includes('<!-- gitcat:start -->')) warnings.push('Append GitCat managed block to root README; existing text preserved.');
-  add('README.md', managedBlock(root, rootReadme(index.solutions), options.allowAppend));
+  add('README.md', managedBlock(root, rootReadme(index.solutions, activity, solution.pushedAt), options.allowAppend));
   const sameProblem = index.solutions.filter(s => s.problemKey === solution.problemKey);
-  for (const directory of new Set(sameProblem.map(s => s.path.slice(0, s.path.lastIndexOf('/'))))) {
+  const directories = new Set(sameProblem.map(s => s.path.slice(0, s.path.lastIndexOf('/'))));
+  if (previous) directories.add(previous.path.slice(0, previous.path.lastIndexOf('/')));
+  for (const directory of directories) {
     const path = `${directory}/README.md`;
     add(path, managedBlock(snapshot.contents.get(path) ?? null, problemReadme(sameProblem, directory), options.allowAppend));
   }
   for (const write of writes) validateRepoPath(write.path);
   if (item.classification.topicId === 'uncategorized') warnings.push('User explicitly approved Uncategorized.');
   if (s.provenance === 'manual-declaration') warnings.push('Accepted verdict is manually declared, not verified from LeetCode.');
-  return { operationId, itemId: item.id, exactHash: item.exactHash, destination, baseHead: snapshot.head, writes: writes.sort((a, b) => a.path.localeCompare(b.path)), message: `solve(${s.platform}): ${s.frontendId} ${s.title} | ${item.classification.approachId}\n\n${s.provenance}; TC/SC ${solution.complexity.time ?? 'unknown'} / ${solution.complexity.space ?? 'unknown'} (${solution.complexity.basis})${s.runtimeMs === null ? '' : `; ${s.runtimeMs} ms`}${s.memoryBytes === null ? '' : `; ${s.memoryBytes} bytes`}\nGitCat operation: ${operationId}`, solution, warnings };
+  if (previous) warnings.push(mode === 'move' ? `Approved move removes ${previous.path} only after its exact bytes were verified.` : `Replace ${previous.path}; previous bytes remain in Git history.`);
+  return { changeMode: mode, operationId, itemId: item.id, exactHash: item.exactHash, destination, baseHead: snapshot.head, writes: writes.sort((a, b) => a.path.localeCompare(b.path)), message: `solve(${s.platform}): ${s.frontendId} ${s.title} | ${item.classification.approachId}\n\n${s.provenance}; TC/SC ${solution.complexity.time ?? 'unknown'} / ${solution.complexity.space ?? 'unknown'} (${solution.complexity.basis})${s.runtimeMs === null ? '' : `; ${s.runtimeMs} ms`}${s.memoryBytes === null ? '' : `; ${s.memoryBytes} bytes`}\nGitCat operation: ${operationId}`, solution, warnings, ...(previous ? { replaces: previous.id } : {}) };
 }
 export function secretWarnings(code: string): string[] {
   const rules = [ /-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/, /\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,})/, /\bAKIA[0-9A-Z]{16}\b/, /(?:api[_-]?key|secret|password|token)\s*[:=]\s*["'][^"'\s]{8,}["']/i ];

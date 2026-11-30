@@ -10,7 +10,7 @@
 
 **Solve. Sync. Commit.** A local-first Manifest V3 extension that captures your accepted LeetCode submission, classifies its actual approach, and asks before every GitHub push.
 
-This is a working **local evaluation build**, not a production-complete release. The classifier/importer, experimental exact-ID LeetCode adapter, durable review inbox, approval gate, dedupe, atomic GitHub transaction and managed READMEs are implemented and tested. Migration currently scans/exports only; other platforms are disabled. See [phase status](docs/STATUS.md) for every open gate. No live submission or solution-repository transaction has been tested. Publishing this source repository is separate from testing the extension’s sync.
+This is a working **local evaluation build**, not a production-complete release. Version **0.2.0** includes the classifier/importer, experimental exact-ID LeetCode adapter, durable review inbox, explicit approval, dedupe, atomic sync, managed READMEs, reviewed update/move actions, migration/rollback branches, optional draft PRs, a generated README activity snake and the activity/repository dashboard. Other platform adapters stay disabled until their independent live acceptance gates pass. See [phase status](docs/STATUS.md) for every open gate. No live submission or solution-repository transaction has been tested. Publishing this source repository is separate from testing the extension’s sync.
 
 ## Run
 
@@ -24,14 +24,14 @@ npm run check
 Load `.output/chrome-mv3` through Chrome's **Extensions → Developer mode → Load unpacked**. Open GitCat → Settings. All fonts and parser binaries are already bundled; normal setup does not download assets or fonts at runtime.
 
 1. Enter your exact LeetCode username, enable capture and grant the optional platform permission. Reload existing LeetCode tabs. The adapter is experimental until verified on your own account.
-2. Connect an existing GitHub repository/branch with a fine-grained token restricted to that repository and Contents read/write. Validation is read-only. The token stays in browser session storage and is cleared on browser exit or Disconnect.
+2. Connect a GitHub repository/branch with a fine-grained token restricted to that repository and Contents read/write. Optional draft PRs also require Pull requests read/write. Empty repositories offer a separate, explicitly reviewed initial README commit. Validation is read-only. The token stays in browser session storage and is cleared on browser exit or Disconnect.
 3. Submit normally or open your own immutable submission detail. GitCat follows the observed submission ID, never the latest submission list. Rejected results are excluded. An observed toast opens the trusted extension inbox; it cannot authorize a push.
 4. Review exact code, classification, TC/SC provenance, metrics, repo/branch/visibility, all before/after file changes and commit message. Confirm publication rules and secret review, then **Push exact changes**. Skip/Later never writes. There is no automatic-push mode.
 5. If capture is unavailable, use the separate manual import in Submissions. Its accepted verdict is labelled **manually declared**, not platform-verified.
 
 ### Classification and organization
 
-The universal taxonomy and 104 authored seed problems supply technique candidates. The public build ships the supplied 104-problem seed, not today’s complete live problem list. A 3,511-row historical snapshot was importer-tested locally and is excluded from publication pending provenance review. Tags alone never choose a solution's folder. The current bundled C++ rules recognize three narrow Two Sum implementations: bounded pair enumeration, complement hashing, and sorted original-index pairs. Everything else remains reviewable with unknown complexity until the user classifies it. Other languages can be captured and manually classified; unsupported file extensions halt safely.
+The universal taxonomy and 104 authored seed problems supply technique candidates. The public build ships the supplied 104-problem seed, not today’s complete live problem list. A 3,511-row historical snapshot was importer-tested locally and is excluded from publication pending provenance review. Tags alone never choose a solution's folder. Five narrow bundled C++ rules recognize Two Sum pair enumeration, complement hashing and sorted original-index pairs, Single Number XOR, and Binary Search interval halving. Everything else remains reviewable with unknown complexity until the user classifies it. Other languages can be captured and manually classified; unsupported file extensions halt safely.
 
 ```
 Hashing/LeetCode/0001-two-sum/hash-map.cpp
@@ -43,6 +43,14 @@ README.md
 ```
 
 Same problem/language/exact bytes cannot be pushed twice. A different implementation gets its own file; same-approach conflicts use a hash-suffixed variant. Different platforms remain separate identities. User notes outside GitCat README markers survive. Remote code changed outside GitCat requires reconciliation rather than a misleading synced count.
+
+## Migration and dashboard
+
+Use your **existing solutions repository**—you do not need a new one. Migration scans are read-only and paged in batches of 50. Select and confirm sources, choose a `gitcat/` review branch, inspect every change and approve explicitly. Problems outside the seed catalogue accept an explicitly user-confirmed frontend ID, slug and title. GitCat backs up the base head, keeps originals by default, preserves unknown historical facts and can prepare an exact inverse rollback with a new review. Merge the reviewed branch yourself to organize the same existing repo; new GitCat captures can then use those managed folders. It never merges the branch. [Migration, updates, moves and recovery](docs/MIGRATION.md) explain the workflow.
+
+Each approved sync also updates the managed portfolio README and `.gitcat/activity.svg`: a 365-day UTC sync grid, streak at the last sync, longest recorded sync streak and an animated snake visiting actual active dates. No external workflow, service or extra token is needed. It preserves recorded sync days across updates/moves. Legacy files have unknown original solve dates; importing them counts as sync activity today, not a fabricated historical solve streak. The animation has a static reduced-motion fallback and refreshes only on an approved write.
+
+The dashboard shows actual local activity, a 365-day heatmap, native difficulty, languages/topics, complexity basis and sync health. Approach comparisons require the same problem and language. Repository browsing reads the actual selected branch and treats source/README content as text. Missing metrics remain unavailable.
 
 ## Import or refresh metadata
 
@@ -77,7 +85,7 @@ GITCAT_CHROME=/usr/bin/google-chrome npm run test:e2e
 
 Browser tests use synthetic submissions and mocked GitHub responses. Tests that need host access use a **test-only manifest copy** with pre-granted hosts; the production manifest has no required hosts. Native permission prompts, live LeetCode payloads, private-repo writes and real-world branch protection remain manual gates. See [test evidence](docs/TESTING.md).
 
-`npm run dev` starts WXT development mode. `npm run zip` creates a local evaluation archive. Asset regeneration is optional: `npm run assets` (Playwright Chromium required, or set `GITCAT_CHROME`). Existing committed/bundled assets do not require this step. Do not publish the archive before the release gates pass.
+`npm run dev` starts WXT development mode. `npm run package:local` creates a version-checked, byte-verified local evaluation ZIP and SHA-256 file in `dist/`. Extract it and load the folder containing `manifest.json` as an unpacked extension; see [installation/release steps](docs/RELEASE.md). Asset regeneration is optional: `npm run assets` (Playwright Chromium required, or set `GITCAT_CHROME`). Existing committed/bundled assets do not require this step. Do not publish the archive before the release gates pass.
 
 ## Website
 
@@ -95,4 +103,4 @@ Publishing setup and verification: [website operations](docs/WEBSITE.md).
 
 Read [architecture](docs/ARCHITECTURE.md), [privacy and permissions](docs/PRIVACY.md), [phase status](docs/STATUS.md) and [sources/licenses](docs/SOURCES.md). The original product, registry and design specifications are preserved in [`mds/GitCat-Codex-Build-Kit/GitCat`](mds/GitCat-Codex-Build-Kit/GitCat).
 
-Known limits include experimental capture API compatibility; narrow automatic C++ rule coverage; manual classification for other algorithms/languages; existing-branch repositories only; variant preservation rather than an explicit update/move workflow; read-only migration without branch/PR writes; and no Codeforces, CodeChef, HackerRank or AI integration. No placeholder adapter is presented as connected or complete.
+Known limits include experimental capture API compatibility; narrow automatic C++ rule coverage; manual classification for other algorithms/languages; unverified own-account live capture/sync and real migration/PR recovery; and no Codeforces, CodeChef, HackerRank or AI integration. No placeholder adapter is presented as connected or complete.

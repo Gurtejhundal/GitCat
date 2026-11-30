@@ -34,6 +34,7 @@ Direct build/runtime dependencies and all transitive versions/integrities are lo
 
 - [WXT entrypoints](https://wxt.dev/guide/essentials/entrypoints.html) and installed 0.21.5 runtime-content-script/manifest types.
 - [Chrome scripting](https://developer.chrome.com/docs/extensions/reference/api/scripting) and [storage access levels](https://developer.chrome.com/docs/extensions/reference/api/storage).
+- [Git database initialization constraints](https://docs.github.com/en/rest/guides/using-the-rest-api-to-interact-with-your-git-database), [Contents API](https://docs.github.com/en/rest/repos/contents) and [pull request permissions/recovery](https://docs.github.com/en/rest/pulls/pulls), rechecked 2026-11-30.
 - [GitHub refs](https://docs.github.com/en/rest/git/refs) and [git trees](https://docs.github.com/en/rest/git/trees).
 - [Playwright extension testing](https://playwright.dev/docs/chrome-extensions). Chromium download failed in this environment; Chrome 155 via DevTools extension loading was used for the actual automated tests.
 

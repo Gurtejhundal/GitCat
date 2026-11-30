@@ -65,7 +65,10 @@ export async function fetchAccepted(context: CaptureContext, fetcher: typeof fet
     }
   }`, { submissionId: Number(context.submissionId) });
   if (payload.submissionDetails === null) throw new PendingVerdict('Submission detail not available yet');
-  return normalizeDetail(payload.submissionDetails, context);
+  const submission = normalizeDetail(payload.submissionDetails, context);
+  const finalAccount = object((await query('query GitCatAccount { userStatus { isSignedIn username } }', {})).userStatus);
+  invariant(finalAccount.isSignedIn === true && finalAccount.username === context.accountKey, 'LeetCode account changed during capture');
+  return submission;
 }
 export function submissionIdFromUrl(url: string): string | null {
   const parsed = new URL(url);

@@ -50,3 +50,18 @@ it('recognizes sorted original-index pairs and includes preprocessing cost', () 
   expect(classifyCode(code).topicId).toBe('two-pointers'); expect(classifyCode(code).complexity.time).toBe('O(n log n)');
   expect(classifyCode(code.replace('indexed.push_back({nums[i],i})', 'indexed.push_back({nums[i],0})')).topicId).toBe('uncategorized');
 });
+
+it('recognizes only the complete linear XOR implementation and rejects hidden work', () => {
+  const code = 'int singleNumber(vector<int>& nums) { int result=0; for(int value:nums) { result^=value; } return result; }';
+  const run = (code: string) => classify({ problemKey: 'leetcode:136', slug: 'single-number', language: 'cpp', tags: [], code }).classification;
+  expect(run(code)).toMatchObject({ topicId: 'bit-manipulation', approachId: 'xor', complexity: { time: 'O(n)', space: 'O(1)' } });
+  expect(run(code.replace('result^=value;', 'result^=expensive(value);')).complexity.time).toBeNull();
+  expect(run(code.replace('return result;', 'sort(nums.begin(),nums.end()); return result;')).complexity.time).toBeNull();
+});
+it('recognizes a complete interval-halving binary search and rejects non-halving mutations', () => {
+  const code = 'int search(vector<int>& nums,int target){int left=0,right=nums.size()-1;while(left<=right){int mid=left+(right-left)/2;if(nums[mid]==target)return mid;if(nums[mid]<target)left=mid+1;else right=mid-1;}return -1;}';
+  const run = (code: string) => classify({ problemKey: 'leetcode:704', slug: 'binary-search', language: 'cpp', tags: [], code }).classification;
+  expect(run(code)).toMatchObject({ topicId: 'searching', complexity: { time: 'O(log n)', space: 'O(1)' } });
+  expect(run(code.replace('left=mid+1', 'left=left+1')).complexity.time).toBeNull();
+  expect(run(code.replace('int mid=left+(right-left)/2;', 'int mid=expensive(nums);')).complexity.time).toBeNull();
+});

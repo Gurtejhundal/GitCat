@@ -1,6 +1,6 @@
 {
   "name": "gitcat",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -21,7 +21,8 @@
     "verify:build": "node scripts/verify-build.mjs",
     "site:serve": "python3 scripts/serve-site.py",
     "site:media": "node scripts/render-presentation.mjs",
-    "test:site": "playwright test -c playwright.site.config.ts"
+    "test:site": "playwright test -c playwright.site.config.ts",
+    "package:local": "npm run build && npm run verify:build && python3 scripts/package-local.py"
   },
   "dependencies": {
     "react": "19.3.1",

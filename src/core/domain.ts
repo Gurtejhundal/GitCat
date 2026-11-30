@@ -22,10 +22,12 @@ export interface Candidate { topicId: string; approachId: string; time: string; 
 export interface ClassificationResult { classification: Classification; candidates: Candidate[] }
 export interface Destination { id: number; owner: string; repo: string; branch: string; visibility: 'public' | 'private' }
 export type State = 'review_pending' | 'skipped' | 'deferred' | 'duplicate' | 'approved' | 'queued' | 'committing' | 'synced' | 'retryable' | 'conflict' | 'auth_required' | 'failed';
-export interface Write { path: string; before: string | null; after: string }
+export interface Write { path: string; before: string | null; after: string | null }
 export interface Plan {
   operationId: string; itemId: string; exactHash: string; destination: Destination; baseHead: string;
   writes: Write[]; message: string; solution: Solution; warnings: string[];
+  replaces?: string;
+  changeMode?: 'variant' | 'update' | 'move';
 }
 export interface Approval { digest: string; plan: Plan; approvedAt: string }
 export interface Item {
@@ -37,18 +39,19 @@ export interface Solution {
   id: string; problemKey: string; platform: Platform; accountKey: string; submissionId: string;
   frontendId: string; slug: string; title: string; url: string; language: string; exactHash: string; blobSha1: string;
   topicId: string; approachId: string; path: string; complexity: Complexity;
-  nativeDifficulty: string | null; nativeRating: number | null; acceptedAt: string; pushedAt: string;
+  nativeDifficulty: string | null; nativeRating: number | null; acceptedAt: string | null; pushedAt: string;
   runtimeMs: number | null; memoryBytes: number | null; runtimePercentile: number | null; memoryPercentile: number | null;
-  provenance: Submission['provenance']; operationId: string;
+  provenance: Submission['provenance'] | 'legacy-import'; operationId: string;
 }
-export interface RemoteIndex { schemaVersion: 1; solutions: Solution[] }
+export interface SyncEvent { operationId: string; at: string; kind: 'solution' | 'migration' | 'update' | 'move' }
+export interface RemoteIndex { schemaVersion: 1 | 2; solutions: Solution[]; activity?: SyncEvent[] }
 export interface Config {
   leetcodeEnabled: boolean; accountKey: string; destination: Destination | null; timezone: string;
-  theme: 'dark' | 'light'; retentionDays: number;
+  theme: 'dark' | 'light'; reducedMotion: boolean; retentionDays: number;
 }
 export const defaultConfig: Config = {
   leetcodeEnabled: false, accountKey: '', destination: null,
-  timezone: Intl.DateTimeFormat().resolvedOptions().timeZone, theme: 'dark', retentionDays: 90,
+  timezone: Intl.DateTimeFormat().resolvedOptions().timeZone, theme: 'dark', reducedMotion: false, retentionDays: 90,
 };
 export function invariant(condition: unknown, message: string): asserts condition {
   if (!condition) throw new Error(message);

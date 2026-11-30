@@ -13,7 +13,7 @@ export function displayId(platform: Platform, id: string): string {
   if (platform === 'leetcode' && /^[0-9]+$/.test(id)) return BigInt(id).toString().padStart(4, '0');
   return 'id-' + [...new TextEncoder().encode(id)].map(x => x.toString(16).padStart(2, '0')).join('');
 }
-export function solutionPath(submission: Submission, classification: Classification, approvedUnknown = false): string {
+export function solutionPath(submission: Pick<Submission, 'platform' | 'frontendId' | 'slug' | 'language'>, classification: Classification, approvedUnknown = false): string {
   const topic = topics.find(t => t.id === classification.topicId);
   invariant(topic && (topic.id !== 'uncategorized' || approvedUnknown), 'Select a topic or explicitly approve Uncategorized');
   const ext = extensions[submission.language];

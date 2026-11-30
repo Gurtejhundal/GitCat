@@ -1,8 +1,28 @@
 import type { Item, Solution } from './domain';
+import { implementationKey } from './dedupe';
 export function dayKey(utc: string, timezone: string): string {
   const parts = new Intl.DateTimeFormat('en-US', { timeZone: timezone, year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date(utc));
   const get = (type: string) => parts.find(p => p.type === type)!.value;
   return `${get('year')}-${get('month')}-${get('day')}`;
+}
+export function practiceAnalysis(items: Item[], timezone: string, now = new Date()) {
+  const unique = [...new Map(items.map(i => [implementationKey({ ...i.submission, exactHash: i.exactHash }), i])).values()];
+  const days = new Map<string, number>();
+  for (const i of items) { const day = dayKey(i.submission.acceptedAt, timezone); days.set(day, (days.get(day) ?? 0) + 1); }
+  const today = dayKey(now.toISOString(), timezone);
+  const heatmap = Array.from({ length: 365 }, (_, n) => {
+    const day = new Date(Date.parse(today + 'T12:00:00Z') - (364 - n) * 86_400_000).toISOString().slice(0, 10);
+    return { day, count: days.get(day) ?? 0 };
+  });
+  const count = (values: string[]) => [...new Set(values)].sort().map(label => ({ label, count: values.filter(v => v === label).length }));
+  const problems = [...new Map(items.map(i => [i.submission.problemKey, i])).values()];
+  return {
+    heatmap, languages: count(unique.map(i => i.submission.language)),
+    difficulty: count(problems.map(i => `${i.submission.platform} · ${i.submission.nativeDifficulty ?? (i.submission.nativeRating === null ? 'unavailable' : `rating ${i.submission.nativeRating}`)}`)),
+    topics: count([...new Set(unique.map(i => `${i.classification.topicId}\0${i.submission.problemKey}`))].map(k => k.split('\0')[0]!)),
+    complexity: count(unique.map(i => i.classification.complexity.basis)),
+    states: count(items.map(i => i.state)), duplicatesPrevented: items.filter(i => i.state === 'duplicate').length,
+  };
 }
 export function metrics(items: Item[], synced: Solution[], timezone: string, now = new Date()): { tracked: number; synced: number; implementations: number; currentStreak: number; longestStreak: number; activity: { day: string; count: number }[]; acceptanceRate: null } {
   const days = new Set(items.map(i => dayKey(i.submission.acceptedAt, timezone)));

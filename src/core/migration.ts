@@ -1,7 +1,7 @@
-import { sha256 } from './domain';
+import { sha256, type Classification } from './domain';
 import { problems } from './registry';
 export interface LegacyFile { path: string; code: string }
-export interface MigrationFinding { path: string; problemKey: string | null; exactHash: string; status: 'verified-alias' | 'needs-confirmation' | 'unknown' | 'duplicate-content'; related: string[]; reason: string }
+export interface MigrationFinding { path: string; problemKey: string | null; exactHash: string; status: 'verified-alias' | 'needs-confirmation' | 'unknown' | 'duplicate-content'; related: string[]; reason: string; suggestion?: Pick<Classification, 'topicId' | 'approachId' | 'evidence'> }
 export async function scanLegacy(files: LegacyFile[]): Promise<MigrationFinding[]> {
   const findings: MigrationFinding[] = [];
   for (const file of [...files].sort((a, b) => a.path.localeCompare(b.path))) {
@@ -18,4 +18,8 @@ export async function scanLegacy(files: LegacyFile[]): Promise<MigrationFinding[
     });
   }
   return findings;
+}
+
+export function migrationLanguage(path: string): string | null {
+  return ({ cpp: 'cpp', py: 'python3', java: 'java', js: 'javascript', ts: 'typescript', c: 'c', rs: 'rust', go: 'golang', cs: 'csharp', kt: 'kotlin', swift: 'swift', rb: 'ruby', sql: 'mysql', sh: 'bash' } as Record<string, string>)[path.split('.').at(-1)!] ?? null;
 }

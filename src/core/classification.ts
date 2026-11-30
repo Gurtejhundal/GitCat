@@ -4,7 +4,7 @@ import { invariant, type Classification, type ClassificationResult, type Submiss
 import { candidatesFor, metadataTopics, registryVersion, topics } from './registry';
 import { safeSegment } from './paths';
 
-export const classifierVersion = `cpp-structural-1:${registryVersion}`;
+export const classifierVersion = `cpp-structural-2:${registryVersion}`;
 let parser: Parser | undefined;
 let initialization: Promise<void> | undefined;
 export function initializeCpp(runtimeWasm: string, grammarWasm: string): Promise<void> {
@@ -110,6 +110,30 @@ function twoSumRule(root: Node): { topicId: string; approachId: string; evidence
   // shortcut: remaining algorithms require manual review until independently tested structural rules exist.
   return null;
 }
+function additionalRule(root: Node, key: string, slug: string): ReturnType<typeof twoSumRule> {
+  if (root.descendantsOfType(['preproc_def', 'preproc_function_def', 'preproc_if', 'preproc_ifdef', 'lambda_expression']).length) return null;
+  const functions = nodes(root, 'function_definition'); if (functions.length !== 1) return null;
+  const fn = functions[0]!; if (compact(fn.childForFieldName('type')) !== 'int') return null;
+  const params = nodes(fn.childForFieldName('declarator')!, 'parameter_declaration');
+  const first = params[0]; if (!first || !/^(?:const)?(?:std::)?vector<int>&/.test(compact(first))) return null;
+  const a = nodes(first, 'identifier').at(-1)?.text; if (!a) return null;
+  const body = compact(fn.childForFieldName('body'));
+  if (key === 'leetcode:136' && slug === 'single-number' && params.length === 1) {
+    const match = new RegExp(`^\\{int(\\w+)=0;for\\(int(\\w+):${escape(a)}\\)\\{?\\1\\^=\\2;\\}?return\\1;\\}$`).exec(body);
+    if (match && new Set([a, match[1], match[2]]).size === 3) return { topicId: 'bit-manipulation', approachId: 'xor', evidence: ['A complete bounded range loop XORs each integer exactly once into a zero accumulator and returns it; no other work or helper calls.'], assumptions: ['Fixed-width integers, n = input length.', 'Auxiliary space excludes the input; the rule estimates this implementation, not algorithm correctness.'] };
+  }
+  if (key === 'leetcode:704' && slug === 'binary-search' && params.length === 2 && compact(params[1]).startsWith('int')) {
+    const t = nodes(params[1]!, 'identifier').at(-1)?.text;
+    const declaration = new RegExp(`^\\{int(\\w+)=0,(\\w+)=${escape(a)}\\.size\\(\\)-1;`).exec(body);
+    const mid = nodes(fn.childForFieldName('body')!, 'while_statement')[0]?.descendantsOfType('init_declarator')[0]?.childForFieldName('declarator')?.text;
+    if (t && declaration && mid) {
+      const l = declaration[1]!, r = declaration[2]!;
+      const expected = `{int${l}=0,${r}=${a}.size()-1;while(${l}<=${r}){int${mid}=${l}+(${r}-${l})/2;if(${a}[${mid}]==${t})return${mid};if(${a}[${mid}]<${t})${l}=${mid}+1;else${r}=${mid}-1;}return-1;}`;
+      if (body === expected && new Set([a, t, l, r, mid]).size === 5) return { topicId: 'searching', approachId: 'binary-search', evidence: ['Complete implementation halves an inclusive interval, probes its midpoint and returns the original index; both branches discard the midpoint.'], assumptions: ['Sorted, nonempty integer input under the problem constraints; indices fit int.', 'Each iteration halves the remaining interval; auxiliary space excludes input.'] };
+    }
+  }
+  return null;
+}
 export function classify(submission: Pick<Submission, 'problemKey' | 'slug' | 'language' | 'code' | 'tags'>): ClassificationResult {
   const candidates = candidatesFor(submission.problemKey, submission.slug);
   const secondaryTopics = metadataTopics(submission.tags);
@@ -125,7 +149,7 @@ export function classify(submission: Pick<Submission, 'problemKey' | 'slug' | 'l
   if (!tree) return { classification: unknown, candidates };
   try {
     if (tree.rootNode.hasError) return { classification: { ...unknown, evidence: ['C++ parse contains errors; no structural classification asserted.'] }, candidates };
-    const matched = submission.problemKey === 'leetcode:1' && submission.slug === 'two-sum' ? twoSumRule(tree.rootNode) : null;
+    const matched = submission.problemKey === 'leetcode:1' && submission.slug === 'two-sum' ? twoSumRule(tree.rootNode) : additionalRule(tree.rootNode, submission.problemKey, submission.slug);
     if (!matched) return { classification: unknown, candidates };
     const candidate = candidates.find(c => c.topicId === matched.topicId && c.approachId === matched.approachId);
     if (!candidate) return { classification: unknown, candidates };

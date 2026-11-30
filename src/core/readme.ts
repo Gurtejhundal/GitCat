@@ -1,4 +1,5 @@
-import { invariant, type Solution } from './domain';
+import { invariant, type Solution, type SyncEvent } from './domain';
+import { syncActivity } from './activity';
 import { platforms } from './paths';
 const START = '<!-- gitcat:start -->', END = '<!-- gitcat:end -->';
 export function markdown(value: string): string {
@@ -20,9 +21,9 @@ export function relativeLink(fromDirectory: string, target: string): string {
   return [...from.map(() => '..'), ...to].map(encodeURIComponent).join('/');
 }
 const complexity = (s: Solution): string => `${markdown(s.complexity.time ?? 'unknown')} / ${markdown(s.complexity.space ?? 'unknown')} (${s.complexity.basis})`;
-export function rootReadme(solutions: Solution[]): string {
+export function rootReadme(solutions: Solution[], activity: SyncEvent[], asOf: string): string {
   const sorted = [...solutions].sort((a, b) => a.problemKey.localeCompare(b.problemKey, 'en') || a.path.localeCompare(b.path, 'en'));
-  const lines = ['## GitCat portfolio', '', 'Counts include verified synced solutions only. Topic problem counts can overlap.', '', '| Platform | Unique problems | Active solutions |', '|---|---:|---:|'];
+  const lines = ['## GitCat portfolio', '', 'Counts include verified synced files only. Legacy imports do not verify an accepted verdict or original solve date. Topic problem counts can overlap.', '', '| Platform | Unique problems | Active solutions |', '|---|---:|---:|'];
   for (const [id, name] of Object.entries(platforms)) {
     const rows = sorted.filter(s => s.platform === id);
     lines.push(`| ${name} | ${new Set(rows.map(s => s.problemKey)).size} | ${rows.length} |`);
@@ -35,7 +36,9 @@ export function rootReadme(solutions: Solution[]): string {
     const unique = [...new Map(sorted.filter(s => s.platform === id).map(s => [s.problemKey, s])).values()];
     lines.push('', `${name}: ${counts(unique.map(s => s.nativeDifficulty ?? (s.nativeRating === null ? 'unavailable' : `rating ${s.nativeRating}`)))}`);
   }
-  lines.push('', '### Topics and approaches', '', counts(sorted.map(s => s.topicId)), '', counts(sorted.filter(s => s.approachId !== 'manual-review').map(s => s.approachId)), '', '### Synced commit days (UTC)', '', counts(sorted.map(s => s.pushedAt.slice(0, 10))), '', '### Recent solutions');
+  lines.push('', '### Topics and approaches', '', counts(sorted.map(s => s.topicId)), '', counts(sorted.filter(s => s.approachId !== 'manual-review').map(s => s.approachId)), '', '### Synced commit days (UTC)', '', counts(sorted.map(s => s.pushedAt.slice(0, 10))));
+  const streak = syncActivity(activity, asOf);
+  lines.push('', '### Sync streak and activity snake', '', `Streak at last sync (${streak.asOf} UTC): **${streak.current} days** · longest recorded: **${streak.longest} days**.`, '', '![GitCat recorded sync activity and animated snake](.gitcat/activity.svg)', '', 'The grid counts recorded GitCat sync operations, including migration. It refreshes only after an approved write. Original legacy solve dates are unknown; this is not the GitHub account contribution graph.', '', '### Recent solutions', '');
   for (const s of [...sorted].sort((a, b) => b.pushedAt.localeCompare(a.pushedAt) || a.path.localeCompare(b.path)).slice(0, 10)) lines.push(`- ${s.pushedAt.slice(0, 10)} · [${markdown(s.title)}](${s.path.split('/').map(encodeURIComponent).join('/')})`);
   return lines.join('\n');
 }
@@ -44,6 +47,6 @@ export function problemReadme(solutions: Solution[], directory: string): string 
   const lines = [`## ${markdown(first.frontendId)} — ${markdown(first.title)}`, '', `[Problem on ${platforms[first.platform]}](${first.url})`, '', '| Approach | Language | TC / SC | Runtime | Memory |', '|---|---|---|---|---|'];
   const sorted = [...solutions].sort((a, b) => a.path.localeCompare(b.path));
   for (const s of sorted) lines.push(`| [${markdown(s.approachId)}](${relativeLink(directory, s.path)}) | ${markdown(s.language)} | ${complexity(s)} | ${s.runtimeMs ?? 'unavailable'}${s.runtimeMs === null ? '' : ' ms'} | ${s.memoryBytes ?? 'unavailable'}${s.memoryBytes === null ? '' : ' bytes'} |`);
-  for (const s of sorted) lines.push('', `### ${markdown(s.approachId)} · ${markdown(s.language)}`, '', `- Accepted ${s.acceptedAt}; sync operation prepared ${s.pushedAt}. ${s.provenance === 'manual-declaration' ? 'Verdict manually declared.' : 'Captured from submission detail.'}`, `- Native difficulty: ${markdown(s.nativeDifficulty ?? 'unavailable')}. Runtime percentile: ${s.runtimePercentile ?? 'unavailable'}; memory percentile: ${s.memoryPercentile ?? 'unavailable'}.`, ...s.complexity.assumptions.map(a => `- Assumption: ${markdown(a)}`));
+  for (const s of sorted) lines.push('', `### ${markdown(s.approachId)} · ${markdown(s.language)}`, '', `- Accepted ${s.acceptedAt ?? 'unavailable'}; sync operation prepared ${s.pushedAt}. ${s.provenance === 'legacy-import' ? 'Legacy import; acceptance and original timestamp not verified.' : s.provenance === 'manual-declaration' ? 'Verdict manually declared.' : 'Captured from submission detail.'}`, `- Native difficulty: ${markdown(s.nativeDifficulty ?? 'unavailable')}. Runtime percentile: ${s.runtimePercentile ?? 'unavailable'}; memory percentile: ${s.memoryPercentile ?? 'unavailable'}.`, ...s.complexity.assumptions.map(a => `- Assumption: ${markdown(a)}`));
   return lines.join('\n');
 }

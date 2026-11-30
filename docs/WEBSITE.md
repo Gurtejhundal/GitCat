@@ -33,3 +33,5 @@ Publishing destination: `Gurtejhundal/GitCat`, `main`, `/docs`.
 Initial Pages activation requires repository administration access. The connected source-writing tools do not expose that setting, and their GitHub App excludes administration. A workflow's normal `GITHUB_TOKEN` cannot enable Pages for the first time. Do not claim that committing `docs/` itself deploys the site. This setup must be verified separately from source publication. [Pages REST permissions](https://docs.github.com/en/rest/pages/pages).
 
 No stable extension release is published by the website. Live capture/sync and redistribution gates remain in `STATUS.md` and `SOURCES.md`.
+
+Latest deployment check (2026-11-30): the public Pages URL still returns HTTP 404. The site passes its local subpath browser checks; source publication alone does not verify deployment.

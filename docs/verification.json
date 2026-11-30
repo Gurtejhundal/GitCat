@@ -1,18 +1,18 @@
 {
-  "date": "2026-11-27",
-  "completedAtUtc": "2026-11-27T16:08:45.582566+00:00",
+  "date": "2026-11-30",
+  "completedAtUtc": "2026-11-30T08:30:31.052060+00:00",
   "build": "local evaluation; production gates open",
   "checks": {
     "lint": "passed",
     "strictTypecheck": "passed",
     "vitest": {
-      "passed": 46
+      "passed": 73
     },
     "pythonImporter": {
       "passed": 5
     },
     "chromiumExtension": {
-      "passed": 5,
+      "passed": 10,
       "browser": "Chrome 155.0.8059.84 via DevTools Extensions.loadUnpacked",
       "hostConsent": "test-only pre-granted manifest for API tests; production optional-host manifest separately verified"
     },
@@ -32,27 +32,33 @@
       "requests": "zero non-GET requests in consent simulation"
     },
     "githubActions": {
-      "conclusion": "success",
-      "run": "https://github.com/Gurtejhundal/GitCat/actions/runs/46031406569"
+      "conclusion": "pending source publication; previous run does not validate 0.2.0"
     }
   },
-  "artifact": "dist/gitcat-0.1.0-local-evaluation.zip",
-  "artifactSha256": "c9e7d9978ca3b9f6497432561d5a9a9f586aaae35e37ddb6163c81217f2b4438",
+  "artifact": "dist/gitcat-0.2.0-local-evaluation.zip",
+  "artifactSha256": "8f9145742ee09e72dd1a9a3b37b4f6552f8cc4ffce9d79fd31d225b544c767ac",
   "liveLeetCodeVerified": false,
   "liveGitHubWriteVerified": false,
   "releaseApproved": false,
   "unimplemented": [
-    "migration writes/branch/PR and rollback",
-    "extra language parsers and broader structural rules",
-    "explicit update/reclassification move workflow",
-    "empty repository initialization",
-    "protected-branch alternate PR",
-    "full dashboard heatmap/approach comparison/README browsing",
+    "extra language parsers and broader independently tested structural rules",
     "Codeforces/CodeChef/HackerRank adapters"
   ],
   "artifactPublication": "local-only ignored archive; not a published release",
   "publicCatalogueRecords": 104,
   "localOnlySnapshotRecords": 3511,
-  "sourcePublication": "published to Gurtejhundal/GitCat main; fetched branch and exact tree verified",
-  "pagesActivation": "user reports main /docs source saved; first live response pending"
+  "sourcePublication": "0.2.0 changes verified locally; main publication pending",
+  "pagesActivation": "public URL HTTP 404 on 2026-11-30; administration capability unavailable",
+  "version": "0.2.0",
+  "implementedMilestones": [
+    "selected legacy migration, optional deletion, backup/review refs, draft PR and inverse rollback",
+    "explicit update/reclassification move",
+    "separate empty repository initialization",
+    "protected-branch solution review alternative",
+    "dashboard heatmap/comparison/repository browser",
+    "schema upgrades with prior data preserved",
+    "managed README sync streak/activity SVG snake",
+    "paged scans and explicit user-confirmed problems outside the seed"
+  ],
+  "liveCheckBlocker": "Browser attachment requires a network policy; no own-account identity/token supplied. No live acceptance or solution push fabricated."
 }

@@ -36,7 +36,7 @@ export const test = base.extend<{ context: BrowserContext; extensionId: string; 
 export { expect };
 export async function installMock(worker: Worker): Promise<void> {
   await worker.evaluate(fixture => {
-    const state = { writes: 0, refs: 0, head: '1'.padStart(40, '0'), seq: 5, details: fixture, ids: [] as number[], blobs: {} as Record<string, string>, trees: { ['2'.padStart(40, '0')]: {} } as Record<string, Record<string, { sha: string; mode: string }>>, commits: { ['1'.padStart(40, '0')]: { tree: '2'.padStart(40, '0'), parents: [] as string[] } } as Record<string, { tree: string; parents: string[] }> };
+    const state = { writes: 0, refs: 0, branches: { main: '1'.padStart(40, '0') } as Record<string, string>, pulls: [] as Record<string, unknown>[], head: '1'.padStart(40, '0'), seq: 5, details: fixture, ids: [] as number[], blobs: {} as Record<string, string>, trees: { ['2'.padStart(40, '0')]: {} } as Record<string, Record<string, { sha: string; mode: string }>>, commits: { ['1'.padStart(40, '0')]: { tree: '2'.padStart(40, '0'), parents: [] as string[] } } as Record<string, { tree: string; parents: string[] }> };
     (globalThis as unknown as { mock: typeof state }).mock = state;
     const original = globalThis.fetch;
     globalThis.fetch = async (input, init) => {
@@ -52,15 +52,19 @@ export async function installMock(worker: Worker): Promise<void> {
       const path = new URL(url).pathname.replace('/repos/fixture/solutions', ''), method = init?.method ?? 'GET', body = init?.body ? JSON.parse(String(init.body)) : {};
       if (method !== 'GET') state.writes++;
       const id = () => String(state.seq++).padStart(40, '0');
-      if (!path) return response({ id: 1, private: true, permissions: { push: true } });
-      if (path.startsWith('/git/ref/heads/')) return response({ object: { sha: state.head } });
+      if (!path) return response({ id: 1, private: true, permissions: { push: true }, default_branch: 'main' });
+      if (path.startsWith('/git/ref/heads/')) { const hash = state.branches[decodeURIComponent(path.slice('/git/ref/heads/'.length))]; return response(hash ? { object: { sha: hash } } : {}, hash ? 200 : 404); }
+      if (path === '/branches') return response(Object.keys(state.branches).map(name => ({ name })));
+      if (path === '/git/refs') { const branch = body.ref.slice('refs/heads/'.length); if (state.branches[branch]) return response({}, 422); state.branches[branch] = body.sha; return response({ object: { sha: body.sha } }, 201); }
+      if (path === '/pulls') { if (method === 'GET') return response(state.pulls); const pr = { head: { ref: body.head }, base: { ref: body.base }, html_url: 'https://github.com/fixture/solutions/pull/1' }; state.pulls.push(pr); return response(pr, 201); }
+      if (path === '/contents/README.md' && method === 'PUT') { if (Object.keys(state.branches).length) return response({}, 422); const content = decodeURIComponent(escape(atob(body.content))), blob = id(), tree = id(), commit = id(); state.blobs[blob] = content; state.trees[tree] = { 'README.md': { sha: blob, mode: '100644' } }; state.commits[commit] = { tree, parents: [] }; state.branches.main = commit; state.head = commit; state.refs++; return response({ commit: { sha: commit } }, 201); }
       if (path.startsWith('/git/commits/') && method === 'GET') return response({ tree: { sha: state.commits[path.split('/').at(-1)!]!.tree } });
       if (path.startsWith('/git/trees/') && method === 'GET') return response({ truncated: false, tree: Object.entries(state.trees[path.split('/').at(-1)!]!).map(([path, value]) => ({ path, ...value, type: 'blob' })) });
       if (path.startsWith('/git/blobs/') && method === 'GET') { const content = state.blobs[path.split('/').at(-1)!]!; return response({ encoding: 'base64', size: content.length, content: btoa(unescape(encodeURIComponent(content))) }); }
       if (path === '/git/blobs') { const content = decodeURIComponent(escape(atob(body.content))); const bytes = new TextEncoder().encode(content), header = new TextEncoder().encode(`blob ${bytes.length}\0`), data = new Uint8Array(header.length + bytes.length); data.set(header); data.set(bytes, header.length); const sha = [...new Uint8Array(await crypto.subtle.digest('SHA-1', data))].map(x => x.toString(16).padStart(2, '0')).join(''); state.blobs[sha] = content; return response({ sha }, 201); }
-      if (path === '/git/trees') { const sha = id(); state.trees[sha] = { ...state.trees[body.base_tree] }; for (const file of body.tree) state.trees[sha]![file.path] = { sha: file.sha, mode: file.mode }; return response({ sha }, 201); }
+      if (path === '/git/trees') { const sha = id(); state.trees[sha] = { ...state.trees[body.base_tree] }; for (const file of body.tree) { if (file.sha === null) delete state.trees[sha]![file.path]; else state.trees[sha]![file.path] = { sha: file.sha, mode: file.mode }; } return response({ sha }, 201); }
       if (path === '/git/commits') { const sha = id(); state.commits[sha] = { tree: body.tree, parents: body.parents }; return response({ sha }, 201); }
-      if (path.startsWith('/git/refs/heads/')) { if (body.force !== false || !state.commits[body.sha]!.parents.includes(state.head)) return response({}, 422); state.head = body.sha; state.refs++; return response({ object: { sha: state.head } }); }
+      if (path.startsWith('/git/refs/heads/')) { const branch = decodeURIComponent(path.slice('/git/refs/heads/'.length)); if (body.force !== false || !state.commits[body.sha]!.parents.includes(state.branches[branch]!)) return response({}, 422); state.branches[branch] = body.sha; if (branch === 'main') state.head = body.sha; state.refs++; return response({ object: { sha: state.head } }); }
       return response({}, 404);
     };
   }, detail);

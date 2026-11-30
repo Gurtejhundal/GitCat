@@ -2,7 +2,7 @@
 
 ## Automated checks
 
-Latest completed verification: 46 Vitest tests and 5 Python importer tests passed; the browser suite is also required separately. Final browser counts are recorded in `verification.json`.
+Latest completed verification: 73 Vitest tests and 5 Python importer tests passed; the browser suite is also required separately. Final browser counts are recorded in `verification.json`.
 
 Run `npm run check` for lint, strict typecheck, Vitest, Python importer tests, production build and packaged-output assertions. Run `npm run test:e2e` separately after installing Playwright Chromium. Development environment: Node 24.21.0, npm 11.19.0, Python 3.14.4, WXT 0.21.5, Chrome 155.0.8059.84. Exact dependency versions/integrities are in `package-lock.json`.
 
@@ -14,12 +14,21 @@ Current suites cover:
 - Persisted event idempotence, immutable source mismatch, approval digest changes, concurrent/double approval and separation of account/platform/language/code identity.
 - Managed README preservation, malformed/duplicate/reversed markers, append consent, Markdown escaping and deterministic output; timezone midnight, DST and streak grace.
 - Mock GitHub zero-write preview, atomic visible commit, preserved unrelated files, ref success followed by connection loss, new-client reconciliation, concurrent head advancement, changed material before-images, source approval mismatch, cancellation before ref write, protected branch, rate limit and unknown schema.
-- Legacy migration ID padding, matching slug/internal-ID mismatch, distinct and identical source bytes, unknown identities and deterministic repeat scans. This verifies analysis only, not unimplemented migration writes.
+- Legacy migration ID padding, matching slug/internal-ID mismatch, distinct and identical source bytes, unknown identities and deterministic repeat scans. Separate operation integration/browser suites verify selected migration writes, removal, backup/review refs, optional PR, inverse rollback, exact bytes, no-op reruns and interrupted-operation reconciliation.
 - Real browser MV3 unpacked loading, local fonts, dark/light/400px/no horizontal overflow, disabled future platforms, Skip/Escape/reload/no writes, worker termination with inbox persistence, exact preview/explicit Push/one mock ref update, duplicate suppression and two-tab rapid capture through the normal submit bridge.
 
 Browser tests substitute synthetic own-account detail payloads and mock GitHub git-data responses in the worker. API/capture tests use a test-only unpacked manifest copy with pre-granted host access; the production manifest is separately checked for optional hosts. This is not evidence that the native host-consent prompt or live platform endpoints work. Chrome was loaded via the supported DevTools Extensions debugging domain because the Playwright Chromium CDN download failed; production code has no test backdoor or mock endpoint.
 
 The build verifier checks MV3, exact permission allowlists, no manifest-registered content scripts, no required host permissions, no JS eval/new Function, no duplicate embedded runtime WASM and actual icon PNG dimensions. The parser CSP transform fails when pinned upstream source sites change. Source/asset license inventory is tracked separately; an audit with zero reported advisories is not a general security guarantee.
+
+## Added milestone checks (2026-11-30)
+
+- Structural XOR and interval-halving positive/negative rules; account switching while immutable detail is in flight.
+- Update/move before-images and history preservation; schema 1 read-only compatibility, atomic schema 2 upgrade and version mismatch rejection.
+- Migration preview/cancel zero writes; double approval rejection; selected deletion and exact inverse; unknown historical facts; no-op reruns; later edits stop rollback; lost ref/PR responses; interruption before final ref; PR permission failure preserves the published branch.
+- Empty repository preview/initialization/retry; protected-main review branch; HTTP 401/403/404/500 classification; IndexedDB v1 upgrade preserves captures.
+- Deterministic README snake/grid, actual UTC sync history/streaks, reduced-motion animation checks, paginated legacy scan and out-of-catalogue manual identity validation.
+- Calendar heatmap and actual distributions; browser migration/PR/rollback, repository folders, initialization, manual reduced motion and fresh solution-branch consent.
 
 ## Manual release gate (not performed)
 
@@ -33,7 +42,7 @@ Use only your own permitted account/submission and a private test repository. Do
 6. Inspect keyboard focus restoration, screen-reader names/status announcements, long titles/paths, reduced motion, dark/light contrast and actual tiny icons. Automated screenshots do not establish physical-device or assistive-technology support.
 7. Complete catalogue/grammar upstream provenance and license review. Review bundled app/brand rights, privacy text, store screenshots and source attribution. Obtain explicit release publication approval.
 
-Migration writes, empty repository initialization, protected-branch alternate PRs, explicit update/move operations, extra language parsers and future platform adapters must be implemented and tested as independent phases before their availability changes.
+Migration writes, empty repository initialization, review-branch alternatives and update/move operations now have independent integration and browser checks. They still require live account/repository acceptance before a stable release. Extra language parsers and future adapters remain unavailable.
 
 ## Website checks
 

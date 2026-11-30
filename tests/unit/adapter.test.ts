@@ -19,7 +19,7 @@ describe('LeetCode exact submission adapter', () => {
     const calls: Record<string, unknown>[] = [];
     const fetcher = (async (_url, options) => {
       const body = JSON.parse(String(options?.body)); calls.push(body);
-      return new Response(JSON.stringify({ data: calls.length === 1 ? { userStatus: { isSignedIn: true, username: context.accountKey } } : { submissionDetails: detail } }));
+      return new Response(JSON.stringify({ data: body.query.includes('userStatus') ? { userStatus: { isSignedIn: true, username: context.accountKey } } : { submissionDetails: detail } }));
     }) as typeof fetch;
     const s = await fetchAccepted(context, fetcher); expect(s.submissionId).toBe('99901'); expect(calls[1]?.variables).toEqual({ submissionId: 99901 });
     expect(JSON.stringify(calls)).not.toContain('latest');
@@ -29,4 +29,13 @@ describe('LeetCode exact submission adapter', () => {
     expect(submissionIdFromUrl('https://leetcode.com/submissions/detail/99901/')).toBe('99901');
     expect(submissionIdFromUrl('https://evil.example/submissions/99901/')).toBeNull();
   });
+});
+
+it('refuses a browser account switch while immutable source is being retrieved', async () => {
+  let accountReads = 0;
+  const fetcher = (async (_url, options) => {
+    const body = JSON.parse(String(options?.body));
+    return new Response(JSON.stringify({ data: body.query.includes('userStatus') ? { userStatus: { isSignedIn: true, username: ++accountReads === 1 ? 'fixture-user' : 'different-user' } } : { submissionDetails: detail } }));
+  }) as typeof fetch;
+  await expect(fetchAccepted(context, fetcher)).rejects.toThrow('account changed during capture');
 });

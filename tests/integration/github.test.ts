@@ -1,5 +1,4 @@
 import 'fake-indexeddb/auto';
-import { createHash } from 'node:crypto';
 import { expect, it } from 'vitest';
 import { GitHub, GitHubError } from '../../src/services/github';
 import { planSolution, approvalDigest } from '../../src/core/planner';
@@ -7,58 +6,7 @@ import { captureItem } from '../../src/services/inbox';
 import { Store } from '../../src/services/storage';
 import { normalizeDetail } from '../../src/adapters/leetcode';
 import fixture from '../fixtures/leetcode-detail.json';
-const destination = { id: 123, owner: 'test', repo: 'solutions', branch: 'main', visibility: 'private' as const };
-class Remote {
-  sequence = 1; head: string; writes = 0; refWrites = 0; commitsCreated = 0;
-  blobs = new Map<string, string>(); trees = new Map<string, Map<string, { sha: string; mode: string }>>();
-  commits = new Map<string, { tree: string; parents: string[] }>();
-  privateRepo = true; loseResponse = false; protectedBranch = false; rateLimited = false; raced = false; raceOnRef = false;
-  constructor() { const tree = this.id(); this.trees.set(tree, new Map()); this.head = this.id(); this.commits.set(this.head, { tree, parents: [] }); }
-  id(): string { return (this.sequence++).toString(16).padStart(40, '0'); }
-  addFile(path: string, value: string): void {
-    const old = this.commits.get(this.head)!, files = new Map(this.trees.get(old.tree)); const blob = createHash('sha1').update(`blob ${Buffer.byteLength(value)}\0${value}`).digest('hex'); this.blobs.set(blob, value); files.set(path, { sha: blob, mode: '100644' });
-    const tree = this.id(); this.trees.set(tree, files); const head = this.id(); this.commits.set(head, { tree, parents: [this.head] }); this.head = head;
-  }
-  fetch: typeof fetch = async (input, options = {}) => {
-    const url = new URL(String(input)), path = url.pathname.replace('/repos/test/solutions', ''), method = options.method ?? 'GET';
-    const body = options.body ? JSON.parse(String(options.body)) : {};
-    const response = (value: unknown, status = 200, headers = {}) => new Response(JSON.stringify(value), { status, headers });
-    if (this.rateLimited) return response({}, 429, { 'Retry-After': '120' });
-    if (method !== 'GET') this.writes++;
-    if (path === '' && method === 'GET') return response({ id: destination.id, private: this.privateRepo, permissions: { push: true } });
-    if (path.startsWith('/git/ref/heads/')) return response({ object: { sha: this.head } });
-    if (path.startsWith('/git/commits/') && method === 'GET') return response({ tree: { sha: this.commits.get(path.split('/').at(-1)!)!.tree } });
-    if (path.startsWith('/git/trees/') && method === 'GET') {
-      const files = this.trees.get(path.split('/').at(-1)!)!;
-      return response({ truncated: false, tree: [...files].map(([path, file]) => ({ path, ...file, type: 'blob' })) });
-    }
-    if (path.startsWith('/git/blobs/') && method === 'GET') {
-      const content = this.blobs.get(path.split('/').at(-1)!)!;
-      return response({ encoding: 'base64', size: Buffer.byteLength(content), content: Buffer.from(content).toString('base64') });
-    }
-    if (path === '/git/blobs' && method === 'POST') {
-      const content = Buffer.from(body.content, 'base64').toString('utf8'); const sha = createHash('sha1').update(`blob ${Buffer.byteLength(content)}\0${content}`).digest('hex'); this.blobs.set(sha, content); return response({ sha }, 201);
-    }
-    if (path === '/git/trees' && method === 'POST') {
-      const files = new Map(this.trees.get(body.base_tree));
-      for (const entry of body.tree) files.set(entry.path, { sha: entry.sha, mode: entry.mode });
-      const sha = this.id(); this.trees.set(sha, files); return response({ sha }, 201);
-    }
-    if (path === '/git/commits' && method === 'POST') {
-      const sha = this.id(); this.commits.set(sha, { tree: body.tree, parents: body.parents }); this.commitsCreated++; return response({ sha }, 201);
-    }
-    if (path.startsWith('/git/refs/heads/') && method === 'PATCH') {
-      expect(body.force).toBe(false);
-      if (this.protectedBranch) return response({}, 403);
-      if (this.raceOnRef && !this.raced) { this.raced = true; this.addFile('unrelated.txt', 'other work'); }
-      if (!this.commits.get(body.sha)!.parents.includes(this.head)) return response({}, 422);
-      this.head = body.sha; this.refWrites++;
-      if (this.loseResponse) { this.loseResponse = false; throw new TypeError('connection lost after ref write'); }
-      return response({ object: { sha: this.head } });
-    }
-    throw new Error(`Unexpected mock request ${method} ${path}`);
-  };
-}
+import { Remote, destination } from '../fixtures/git-remote';
 async function setup(remote = new Remote()) {
   const item = await captureItem(normalizeDetail(fixture, { submissionId: '100', accountKey: 'fixture-user', slug: null, observedAt: new Date().toISOString() }), new Store('github-' + crypto.randomUUID()));
   item.classification.topicId = 'hashing'; item.classification.approachId = 'hash-map';
@@ -112,7 +60,7 @@ it('rate limit headers set a bounded retry time and do not write', async () => {
   expect(remote.writes).toBe(0);
 });
 it('unknown remote schema is a hard stop', async () => {
-  const remote = new Remote(); remote.addFile('.gitcat/schema-version.json', '{"schemaVersion":2}');
+  const remote = new Remote(); remote.addFile('.gitcat/schema-version.json', '{"schemaVersion":999}');
   await expect(setup(remote)).rejects.toThrow('Unsupported remote schema'); expect(remote.writes).toBe(0);
 });
 it('same problem new implementation/language survives while exact duplicates are refused', async () => {
@@ -141,4 +89,68 @@ it('a queued preview from another UTC day requires renewed review before uploadi
   const { remote, client, item } = await setup();
   const plan = await planSolution(item, destination, await client.snapshot(), { allowAppend: true, approveUnknown: false, pushedAt: '2020-01-01T00:00:00Z' });
   await expect(client.commit(plan, await approvalDigest(plan))).rejects.toThrow('Preview expired'); expect(remote.writes).toBe(0);
+});
+
+
+it('explicit update keeps one active record, preserves Git history, and requires exact prior bytes', async () => {
+  const { client, item, plan, digest, remote } = await setup(); await client.commit(plan, digest);
+  const oldHead = remote.head;
+  const snapshot = await client.snapshot(item.submission.problemKey);
+  snapshot.contents.set(plan.solution.path, await client.blob(snapshot.files.get(plan.solution.path)!.sha));
+  const code = item.submission.code + '\n// revised implementation';
+  const updated = { ...item, exactHash: await import('../../src/core/domain').then(m => m.sha256(code)), submission: { ...item.submission, code } };
+  const next = await planSolution(updated, destination, snapshot, { allowAppend: true, approveUnknown: false, mode: 'update', replaceId: plan.solution.id });
+  expect(next.solution.path).toBe(plan.solution.path); expect(next.writes.find(w => w.path === next.solution.path)?.before).toBe(item.submission.code);
+  await client.commit(next, await approvalDigest(next));
+  expect((await client.snapshot()).index.solutions).toHaveLength(1);
+  expect((await client.snapshot()).index.activity).toHaveLength(2);
+  expect(remote.commits.get(remote.head)?.parents).toContain(oldHead);
+});
+it('explicit reclassification moves identical code atomically and preserves notes', async () => {
+  const { client, item, plan, digest, remote } = await setup(); await client.commit(plan, digest);
+  const source = plan.solution.path;
+  const snapshot = await client.snapshot(item.submission.problemKey);
+  snapshot.contents.set(source, await client.blob(snapshot.files.get(source)!.sha));
+  const moved = { ...item, classification: { ...item.classification, topicId: 'arrays', approachId: 'reviewed-approach' } };
+  const next = await planSolution(moved, destination, snapshot, { allowAppend: true, approveUnknown: false, mode: 'move', replaceId: plan.solution.id });
+  expect(next.writes.find(w => w.path === source)?.after).toBeNull();
+  await client.commit(next, await approvalDigest(next));
+  const after = await client.snapshot(); expect(after.files.has(source)).toBe(false); expect(after.index.solutions).toHaveLength(1);
+  expect(after.files.has(next.solution.path)).toBe(true); expect(remote.refWrites).toBe(2);
+  await client.commit(next, await approvalDigest(next)); expect(remote.refWrites).toBe(2);
+});
+it('cannot replace an unrelated solution or move code that changed', async () => {
+  const { client, item, plan, digest } = await setup(); await client.commit(plan, digest);
+  const snapshot = await client.snapshot();
+  await expect(planSolution(item, destination, snapshot, { allowAppend: true, approveUnknown: false, mode: 'update', replaceId: 'other' })).rejects.toThrow('Choose an existing');
+  await expect(planSolution({ ...item, exactHash: 'f'.repeat(64) }, destination, snapshot, { allowAppend: true, approveUnknown: false, mode: 'move', replaceId: plan.solution.id })).rejects.toThrow('source hash');
+});
+
+it('protected main offers a separately approved review branch and draft PR without changing main', async () => {
+  const { client, remote, plan, digest } = await setup(); const main = remote.head; remote.protectedBranch = true;
+  await expect(client.commit(plan, digest)).rejects.toMatchObject({ status: 403 });
+  const { planSolutionBranch, operationDigest } = await import('../../src/core/operations');
+  const { executeOperation, createOperationPr } = await import('../../src/services/operations');
+  const branchPlan = await planSolutionBranch(plan, 'gitcat/solution-review', true);
+  const head = await executeOperation(client, branchPlan, await operationDigest(branchPlan), async () => {});
+  expect(await createOperationPr(client, branchPlan, async () => {}, head)).toBe('https://github.com/test/solutions/pull/1');
+  expect(remote.head).toBe(main); expect((await client.atBranch(branchPlan.branch).snapshot()).index.solutions).toHaveLength(1);
+});
+it.each([[401, 'auth_required'], [403, 'auth_required'], [404, 'failed'], [500, 'retryable']] as const)('GitHub HTTP %s has a distinct safe error state', async (status, kind) => {
+  const client = new GitHub(destination, 'test-token', async () => new Response('{}', { status }));
+  await expect(client.validateAccess()).rejects.toMatchObject({ status, kind });
+});
+
+
+it('reads schema 1 without writes and upgrades it only in a reviewed atomic commit', async () => {
+  const remote = new Remote();
+  remote.addFile('.gitcat/schema-version.json', '{"schemaVersion":1}\n');
+  remote.addFile('.gitcat/index.json', '{"schemaVersion":1,"solutions":[]}\n');
+  const { client, plan, digest } = await setup(remote);
+  expect((await client.snapshot()).index.schemaVersion).toBe(1); expect(remote.writes).toBe(0);
+  expect(plan.writes.find(w => w.path === '.gitcat/index.json')?.after).toContain('"schemaVersion": 2');
+  await client.commit(plan, digest);
+  expect((await client.snapshot()).index.schemaVersion).toBe(2); expect(remote.refWrites).toBe(1);
+  remote.addFile('.gitcat/schema-version.json', '{"schemaVersion":1}\n');
+  await expect(client.snapshot()).rejects.toThrow('version mismatch');
 });
