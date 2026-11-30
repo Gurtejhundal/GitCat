@@ -32,7 +32,10 @@
       "requests": "zero non-GET requests in consent simulation"
     },
     "githubActions": {
-      "conclusion": "pending source publication; previous run does not validate 0.2.0"
+      "conclusion": "success",
+      "run": "https://github.com/Gurtejhundal/GitCat/actions/runs/46382488484",
+      "sourceCommit": "50d60647dd607e43d522d2b1f9afb85a70e32f68",
+      "includes": "npm ci, lint, strict typecheck, 73 Vitest, 5 importer, production build/verifier, 10 Chromium extension tests, 2 website tests and archive verification"
     }
   },
   "artifact": "dist/gitcat-0.2.0-local-evaluation.zip",
@@ -47,7 +50,7 @@
   "artifactPublication": "local-only ignored archive; not a published release",
   "publicCatalogueRecords": 104,
   "localOnlySnapshotRecords": 3511,
-  "sourcePublication": "0.2.0 changes verified locally; main publication pending",
+  "sourcePublication": "Published to Gurtejhundal/GitCat main at 50d60647dd607e43d522d2b1f9afb85a70e32f68; remote branch fetched and exact local/remote tree adf8d03bd7d9ee9eaf8ee521b5530357bd24db0e verified. This evidence-only follow-up changes documentation.",
   "pagesActivation": "public URL HTTP 404 on 2026-11-30; administration capability unavailable",
   "version": "0.2.0",
   "implementedMilestones": [
