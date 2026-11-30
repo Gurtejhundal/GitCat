@@ -1,6 +1,6 @@
 # Phase status — 2026-11-30
 
-Version 0.2.0 is a **local evaluation build**. Executable milestones and fixture tests are complete for the LeetCode-first workflow below. The whole product's live release gates remain open; passing mocks does not establish platform compatibility.
+Version 0.2.1 is a **local evaluation build**. Executable milestones and fixture tests are complete for the LeetCode-first workflow below. The whole product's live release gates remain open; passing mocks does not establish platform compatibility.
 
 | Phase | Implemented and independently tested | Remaining gate |
 |---|---|---|

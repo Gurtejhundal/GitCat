@@ -166,10 +166,12 @@ export default defineBackground(() => {
       invariant(typeof (patch.leetcodeEnabled ?? cfg.leetcodeEnabled) === 'boolean', 'Invalid capture preference');
       const leetcodeEnabled = Boolean(patch.leetcodeEnabled ?? cfg.leetcodeEnabled);
       invariant(!leetcodeEnabled || accountKey && await browser.permissions.contains({ origins: ['https://leetcode.com/*'] }), 'Grant LeetCode access and enter your account first');
+      const dailyGoal = patch.dailyGoal ?? cfg.dailyGoal;
+      invariant(typeof dailyGoal === 'number' && Number.isInteger(dailyGoal) && dailyGoal >= 1 && dailyGoal <= 100, 'Daily target must be 1–100');
       const retentionDays = patch.retentionDays ?? cfg.retentionDays;
       invariant(typeof retentionDays === 'number' && Number.isInteger(retentionDays) && retentionDays >= 1 && retentionDays <= 3650, 'Invalid retention days');
       invariant(typeof (patch.reducedMotion ?? cfg.reducedMotion) === 'boolean', 'Invalid reduced motion preference');
-      const next: Config = { ...cfg, reducedMotion: Boolean(patch.reducedMotion ?? cfg.reducedMotion), accountKey, timezone, theme: (patch.theme ?? cfg.theme) as Config['theme'], leetcodeEnabled, retentionDays };
+      const next: Config = { ...cfg, reducedMotion: Boolean(patch.reducedMotion ?? cfg.reducedMotion), accountKey, timezone, dailyGoal, theme: (patch.theme ?? cfg.theme) as Config['theme'], leetcodeEnabled, retentionDays };
       if (cfg.accountKey !== next.accountKey) await revokeApprovals();
       await browser.storage.local.set({ config: next }); await setCaptureRegistration(leetcodeEnabled); return next;
     }

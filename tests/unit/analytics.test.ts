@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { practiceAnalysis } from '../../src/core/metrics';
+import { practiceAnalysis, popupProgress } from '../../src/core/metrics';
 import { normalizeDetail } from '../../src/adapters/leetcode';
 import type { Item } from '../../src/core/domain';
 import detail from '../fixtures/leetcode-detail.json';
@@ -18,4 +18,12 @@ it('implementation distributions dedupe observations while topic problems and na
   expect(data.languages).toEqual([{ label: 'cpp', count: 2 }]); expect(data.topics).toEqual([{ label: 'arrays', count: 1 }, { label: 'hashing', count: 1 }]);
   expect(data.difficulty).toEqual([{ label: 'leetcode · Easy', count: 1 }]); expect(data.duplicatesPrevented).toBe(1);
   expect(practiceAnalysis([], 'UTC').languages).toEqual([]);
+});
+
+it('popup pace dedupes exact implementations, uses local calendar days and keeps native unknown difficulty', () => {
+  const a = item('1', '2026-11-29T20:00:00Z'), b = item('2', '2026-11-29T21:00:00Z'), c = item('3', '2026-11-29T22:00:00Z', 'different');
+  b.state = 'duplicate'; c.state = 'synced'; c.submission = { ...c.submission, problemKey: 'leetcode:999', nativeDifficulty: null };
+  const data = popupProgress([a, b, c], 'Asia/Kolkata', new Date('2026-11-30T06:00:00Z'));
+  expect(data.today).toBe(2); expect(data.synced).toBe(1); expect(data.difficulty).toEqual([{ label: 'Easy', count: 1 }, { label: 'Medium', count: 0 }, { label: 'Hard', count: 0 }, { label: 'Unknown', count: 1 }]);
+  expect(popupProgress([a, b, c], 'UTC', new Date('2026-11-30T06:00:00Z')).today).toBe(0);
 });

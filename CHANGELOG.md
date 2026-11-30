@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.1 — 2026-11-30 (local evaluation)
+
+- Redesign the toolbar popup as a carbon/lime practice cockpit with an animated speedometer, Today/Active Week/Sync Progress modes, adjustable persisted target, seven-day streak checks, native difficulty counts and a pinned workspace button.
+- Exact repeats do not advance the daily target; local sync confirmations are labelled separately from remote verification.
+- Keep keyboard access, dark/light themes and system/manual reduced motion. The settings shortcut now opens the actual Settings page.
+- Add populated/empty popup browser checks, target validation and an install/test/store-publishing guide.
+
 ## 0.2.0 — 2026-11-30 (local evaluation)
 
 - Organize existing LeetCode repositories in reviewed batches: confirm identity/approach, keep or explicitly remove originals, back up the base, publish a separate branch and optionally open a draft PR. Manual identity handles problems outside the bundled seed. No automatic merge.

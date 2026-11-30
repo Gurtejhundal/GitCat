@@ -25,7 +25,8 @@ export function practiceAnalysis(items: Item[], timezone: string, now = new Date
   };
 }
 export function metrics(items: Item[], synced: Solution[], timezone: string, now = new Date()): { tracked: number; synced: number; implementations: number; currentStreak: number; longestStreak: number; activity: { day: string; count: number }[]; acceptanceRate: null } {
-  const days = new Set(items.map(i => dayKey(i.submission.acceptedAt, timezone)));
+  const acceptedDays = items.map(i => dayKey(i.submission.acceptedAt, timezone));
+  const days = new Set(acceptedDays);
   const today = dayKey(now.toISOString(), timezone);
   const shift = (day: string, offset: number): string => new Date(Date.parse(day + 'T12:00:00Z') + offset * 86_400_000).toISOString().slice(0, 10);
   let currentStreak = 0, cursor = days.has(today) ? today : shift(today, -1);
@@ -38,7 +39,18 @@ export function metrics(items: Item[], synced: Solution[], timezone: string, now
     currentStreak, longestStreak, acceptanceRate: null,
     activity: Array.from({ length: 7 }, (_, i) => {
       const day = shift(today, i - 6);
-      return { day, count: items.filter(item => dayKey(item.submission.acceptedAt, timezone) === day).length };
+      return { day, count: acceptedDays.filter(accepted => accepted === day).length };
     }),
+  };
+}
+
+export function popupProgress(items: Item[], timezone: string, now = new Date()) {
+  const today = dayKey(now.toISOString(), timezone);
+  const key = (i: Item) => implementationKey({ ...i.submission, exactHash: i.exactHash });
+  const problems = [...new Map(items.map(i => [i.submission.problemKey, i])).values()];
+  return {
+    today: new Set(items.filter(i => dayKey(i.submission.acceptedAt, timezone) === today && i.state !== 'duplicate').map(key)).size,
+    synced: new Set(items.filter(i => i.state === 'synced').map(key)).size,
+    difficulty: ['Easy', 'Medium', 'Hard', 'Unknown'].map(label => ({ label, count: problems.filter(i => (['Easy', 'Medium', 'Hard'].includes(i.submission.nativeDifficulty ?? '') ? i.submission.nativeDifficulty : 'Unknown') === label).length })),
   };
 }

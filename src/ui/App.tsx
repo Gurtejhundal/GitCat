@@ -10,13 +10,14 @@ import { Changes, Migration, OperationHistory, OperationReview, reviewBranch } f
 import { command, download } from './api';
 import { Analytics, Difficulty } from './Analytics';
 import { Repository, type RepositoryState } from './Repository';
+import { PopupOverview } from './PopupOverview';
 import { Mark } from './Mark';
 interface ViewState { config: Config; items: Item[]; captures: CaptureJob[]; connected: boolean; diagnostics?: string[]; operations?: OperationJob[] }
 type Page = 'Overview' | 'Submissions' | 'Topics' | 'Repository' | 'Migration' | 'Settings';
 export function App({ compact = false }: { compact?: boolean }) {
   const [state, setState] = useState<ViewState>({ config: defaultConfig, items: [], captures: [], connected: false });
   const [loaded, setLoaded] = useState(false), [error, setError] = useState(''), [busy, setBusy] = useState(false);
-  const [page, setPage] = useState<Page>('Overview'), [selectedId, setSelectedId] = useState<string | null>(new URLSearchParams(location.search).get('item'));
+  const [page, setPage] = useState<Page>(() => new URLSearchParams(location.search).get('page') === 'Settings' ? 'Settings' : 'Overview'), [selectedId, setSelectedId] = useState<string | null>(new URLSearchParams(location.search).get('item'));
   const [platformFilter, setPlatformFilter] = useState<'all' | 'leetcode'>('all');
   const [search, setSearch] = useState(''), [remote, setRemote] = useState<Solution[] | null>(null), [verifiedAt, setVerifiedAt] = useState('');
   const [repositoryData, setRepositoryData] = useState<RepositoryState | null>(null);
@@ -37,7 +38,7 @@ export function App({ compact = false }: { compact?: boolean }) {
   const pending = items.filter(i => ['review_pending', 'retryable', 'failed', 'auth_required', 'conflict'].includes(i.state));
   const stats = metrics(items, remote?.filter(s => s.accountKey === state.config.accountKey && (platformFilter === 'all' || s.platform === platformFilter)) ?? [], state.config.timezone);
   const destination = state.config.destination;
-  const openDashboard = () => browser.tabs.create({ url: browser.runtime.getURL('/dashboard.html') });
+  const openDashboard = (settings = false) => browser.tabs.create({ url: browser.runtime.getURL('/dashboard.html') + (settings ? '?page=Settings' : '') });
   async function verifyRemote(): Promise<void> { const data = await command<RepositoryState>('repository'); setRemote(data.solutions); setRepositoryData(data); setVerifiedAt(new Date().toLocaleString()); }
   function openItem(item: Item): void {
     setError('');
@@ -45,7 +46,7 @@ export function App({ compact = false }: { compact?: boolean }) {
     else setSelectedId(item.id);
   }
   return <div className={compact ? 'app compact' : 'app'}>
-    <header className="topbar"><a className="brand" href="#" onClick={e => { e.preventDefault(); setPage('Overview'); }}><Mark /><span>git<span className="lime">cat</span></span></a><span className="tagline">SOLVE. SYNC. COMMIT.</span><button aria-label="Open settings" className="icon-button" onClick={() => compact ? void openDashboard() : setPage('Settings')}>⚙</button></header>
+    <header className="topbar"><a className="brand" href="#" onClick={e => { e.preventDefault(); setPage('Overview'); }}><Mark /><span>git<span className="lime">cat</span></span></a><span className="tagline">SOLVE. SYNC. COMMIT.</span><button aria-label="Open settings" className="icon-button" onClick={() => compact ? void openDashboard(true) : setPage('Settings')}>⚙</button></header>
     {!compact && <aside className="sidebar"><div className="eyebrow">YOUR WORKSPACE</div><nav aria-label="Main navigation">{(['Overview', 'Submissions', 'Topics', 'Repository', 'Migration', 'Settings'] as Page[]).map((name, n) => <button key={name} className={page === name ? 'active' : ''} onClick={() => setPage(name)}><span className="nav-number">0{n + 1}</span>{name}{name === 'Submissions' && <span className="nav-count">{pending.length}</span>}</button>)}</nav><div className="sidebar-footer"><span className="status-dot" />Local first. You choose every push.<p className="muted">LeetCode adapter · experimental<br />Other platforms coming later</p></div></aside>}
     <main>
       {state.diagnostics?.map(message => <p key={message} role="status" className="notice">{message}</p>)}
@@ -53,15 +54,17 @@ export function App({ compact = false }: { compact?: boolean }) {
       {!loaded ? <p role="status">Opening local inbox…</p> : <>
         <div className="repo-line"><span className={'status-dot ' + (state.connected ? '' : 'off')} /><span>{destination ? `${destination.owner}/${destination.repo}` : 'No repository connected'}</span><span className="badge">{destination ? `${destination.visibility} · ${destination.branch}` : 'SETUP REQUIRED'}</span></div>
         {(page === 'Overview' || compact) && <>
+          {compact ? <PopupOverview items={items} config={state.config} stats={stats} pending={pending.length} busy={busy} run={run} filter={platformFilter} setFilter={setPlatformFilter} /> : <>
           <div className="page-heading"><div><div className="eyebrow">YOUR PRACTICE, WITH INTENT</div><h1>A place for every<br className="desktop-break" /> approach.</h1><p className="muted">Accepted locally. Synced when you say so.</p></div>{!compact && <div className="outline-cat"><Mark size={96} /></div>}</div>
           <div className="platforms" aria-label="Platform availability"><button className={platformFilter === 'all' ? 'active' : ''} aria-pressed={platformFilter === 'all'} onClick={() => setPlatformFilter('all')}>All</button><button className={platformFilter === 'leetcode' ? 'active' : ''} aria-pressed={platformFilter === 'leetcode'} onClick={() => setPlatformFilter('leetcode')}>LeetCode</button>{['Codeforces', 'CodeChef', 'HackerRank'].map(p => <button key={p} disabled title="Coming later">{compact ? p === 'Codeforces' ? 'CF' : p === 'CodeChef' ? 'CC' : 'HR' : p}<span className="sr-only"> — coming later</span></button>)}</div>
           <div className="stats"><article className="stat streak"><div className="eyebrow">CURRENT STREAK</div><strong>{stats.currentStreak}<span>days</span></strong><small>Longest {stats.longestStreak} · accepted days</small></article><article className="stat"><div className="eyebrow">TRACKED UNIQUE</div><strong>{stats.tracked.toString().padStart(2, '0')}</strong><small>{stats.implementations} implementations</small></article><article className="stat"><div className="eyebrow">SYNCED UNIQUE</div><strong>{remote === null ? '—' : stats.synced.toString().padStart(2, '0')}</strong><small>{remote === null ? 'Verify repository to count' : 'Verified remote index'}</small></article></div>
           <section className="activity panel"><div className="section-title"><h2>Last seven days</h2><span className="mono muted">{state.config.timezone}</span></div><div className="activity-bars">{stats.activity.map(day => <div key={day.day} title={`${day.day}: ${day.count} accepted events`}><span className={day.count ? 'bar filled' : 'bar'} style={{ height: `${Math.min(56, 8 + day.count * 8)}px` }} /><strong>{day.count}</strong><small>{day.day.slice(5)}</small></div>)}</div><small className="muted">Selected account: {state.config.accountKey || 'not configured'} · tracked events only</small></section>
           <Difficulty items={items} />
-          {!compact && <Analytics items={items} timezone={state.config.timezone} />}
-          {!state.config.accountKey && <section className="setup panel"><h2>Start with your account.</h2><p>Enable LeetCode capture and connect a repository in Settings. Your accepted code stays local until you review an exact push preview.</p><button className="primary" onClick={() => compact ? void openDashboard() : setPage('Settings')}>Set up GitCat <span>↗</span></button></section>}
+          <Analytics items={items} timezone={state.config.timezone} />
+          </>}
+          {!state.config.accountKey && <section className="setup panel"><h2>Start with your account.</h2><p>Enable LeetCode capture and connect a repository in Settings. Your accepted code stays local until you review an exact push preview.</p><button className="primary" onClick={() => compact ? void openDashboard(true) : setPage('Settings')}>Set up GitCat <span>↗</span></button></section>}
           <div className="section-title"><h2>Review inbox <span className="pill">{pending.length}</span></h2><span className="eyebrow">EXPLICIT PUSH ONLY</span></div>
-          <Inbox items={pending} open={openItem} />
+          <Inbox items={compact ? pending.slice(0, 2) : pending} open={openItem} />
           {state.connected && <button className="text-button" disabled={busy} onClick={() => void run(verifyRemote)}>Verify remote counts ↗</button>}
         </>}
         {!compact && page === 'Submissions' && <><Heading title="Every implementation." label="LOCAL INBOX" /><label className="search">Search submissions<input value={search} onChange={e => setSearch(e.target.value)} placeholder="Title, approach, language…" /></label><Inbox items={items.filter(i => `${i.submission.title} ${i.classification.approachId} ${i.submission.language}`.toLowerCase().includes(search.toLowerCase()))} open={openItem} /><h2>Capture diagnostics</h2>{state.captures.filter(c => c.accountKey === state.config.accountKey).map(c => <p className="notice" key={c.id}>Submission {c.submissionId} · attempt {c.attempts}/10 · {c.diagnostic ?? 'Awaiting detail'}</p>)}<ManualImport account={state.config.accountKey} run={run} /></>}

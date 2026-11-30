@@ -47,11 +47,11 @@ export interface SyncEvent { operationId: string; at: string; kind: 'solution' |
 export interface RemoteIndex { schemaVersion: 1 | 2; solutions: Solution[]; activity?: SyncEvent[] }
 export interface Config {
   leetcodeEnabled: boolean; accountKey: string; destination: Destination | null; timezone: string;
-  theme: 'dark' | 'light'; reducedMotion: boolean; retentionDays: number;
+  theme: 'dark' | 'light'; reducedMotion: boolean; retentionDays: number; dailyGoal: number;
 }
 export const defaultConfig: Config = {
   leetcodeEnabled: false, accountKey: '', destination: null,
-  timezone: Intl.DateTimeFormat().resolvedOptions().timeZone, theme: 'dark', reducedMotion: false, retentionDays: 90,
+  timezone: Intl.DateTimeFormat().resolvedOptions().timeZone, theme: 'dark', reducedMotion: false, retentionDays: 90, dailyGoal: 3,
 };
 export function invariant(condition: unknown, message: string): asserts condition {
   if (!condition) throw new Error(message);

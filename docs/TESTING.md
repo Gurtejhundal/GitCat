@@ -2,7 +2,7 @@
 
 ## Automated checks
 
-Latest completed verification: 73 Vitest tests and 5 Python importer tests passed; the browser suite is also required separately. Final browser counts are recorded in `verification.json`.
+Latest completed verification: 74 Vitest tests and 5 Python importer tests passed; the browser suite is also required separately. Final browser counts are recorded in `verification.json`.
 
 Run `npm run check` for lint, strict typecheck, Vitest, Python importer tests, production build and packaged-output assertions. Run `npm run test:e2e` separately after installing Playwright Chromium. Development environment: Node 24.21.0, npm 11.19.0, Python 3.14.4, WXT 0.21.5, Chrome 155.0.8059.84. Exact dependency versions/integrities are in `package-lock.json`.
 
@@ -29,6 +29,10 @@ The build verifier checks MV3, exact permission allowlists, no manifest-register
 - Empty repository preview/initialization/retry; protected-main review branch; HTTP 401/403/404/500 classification; IndexedDB v1 upgrade preserves captures.
 - Deterministic README snake/grid, actual UTC sync history/streaks, reduced-motion animation checks, paginated legacy scan and out-of-catalogue manual identity validation.
 - Calendar heatmap and actual distributions; browser migration/PR/rollback, repository folders, initialization, manual reduced motion and fresh solution-branch consent.
+
+## Toolbar cockpit checks (0.2.1)
+
+The production manifest points toolbar clicks at `popup.html`. Browser tests verify zero/populated speedometer modes, exact-repeat exclusion, timezone days, native unknown difficulty, persisted multi-digit targets, invalid target rejection, real needle movement, both reduced-motion controls, dark/light renders, a visible pinned workspace button at 400×600, no horizontal overflow, and keyboard opening of the actual Settings route. Counts are local records, not fabricated account totals.
 
 ## Manual release gate (not performed)
 

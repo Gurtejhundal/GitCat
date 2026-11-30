@@ -1,0 +1,49 @@
+# Install, test, then publish GitCat
+
+## Install locally
+
+Use Node 22+ and Python 3. In the GitCat project directory:
+
+```sh
+npm ci
+npm run check
+```
+
+Open `chrome://extensions`, enable **Developer mode**, choose **Load unpacked** and select `.output/chrome-mv3`. Pin GitCat in Chrome's Extensions menu and click its cat icon: the practice cockpit opens as a toolbar popup. Its settings button opens the Settings page in the full workspace.
+
+Alternatively run `npm run package:local`, extract `dist/gitcat-0.2.1-local-evaluation.zip`, and load the extracted folder containing `manifest.json`. Chrome does not install this ZIP directly. To upgrade, replace the built files in the **same folder** and press **Reload** on GitCat's extension card; retaining the folder keeps Chrome's unpacked identity and local history. Removing the extension clears its local data.
+
+## Connect and try it
+
+1. In Settings enter your exact LeetCode username, enable capture and grant its optional host access. Reload any existing LeetCode tabs.
+2. Connect your existing solutions repository with a fine-grained GitHub token restricted to that repo and **Contents read/write**. Add **Pull requests read/write** only if using draft PR creation. Enter the token in GitCat Settings, never a chat, screenshot or source file. It lasts for the browser session.
+3. Submit normally or open an immutable accepted submission detail you own. Compare the captured submission ID, language and exact code with that detail.
+4. Inspect all classification, complexity-basis, destination/visibility and file diffs. **Skip** and **Later** must write nothing. For a first live test choose the separate review-branch option; explicitly approve its exact changes, then inspect the branch before merging yourself.
+5. Repeat the same code: no second exact solution commit should appear. Try a different implementation/language and verify it survives separately. Restart the extension and confirm pending local records survive. Reconnect the token after a browser exit.
+6. To organize older files in the same repo, use **Migration → Scan selected branch**. Confirm each identity and approach, review one batch, approve the backup/review branch, inspect and merge it yourself, then rescan the base. Originals remain unless their deletion was explicitly selected. Try **Preview rollback** on a disposable reviewed batch; later edits must stop an unsafe rollback.
+
+The speedometer switches between today's unique captured implementations, active days in the last week and local sync confirmations. The daily target defaults to 3, is adjustable from 1–100, and saves on Enter or when leaving the field. Exact repeats do not advance the target. Streak/difficulty indicators describe recorded local data, including manual declarations; they do not imply all historical LeetCode activity was retrieved. Legacy original solve dates remain unknown. Sync progress is not a fresh remote verification.
+
+## Run all automated checks
+
+```sh
+npm run check
+npx playwright install chromium
+npm run test:e2e
+npm run test:site
+npm run package:local
+```
+
+With installed Chrome, use `GITCAT_CHROME=/usr/bin/google-chrome npm run test:e2e` and the same prefix for website tests. Automated fixtures are not a substitute for the own-account checks above. See [TESTING.md](TESTING.md) for the full race, recovery, accessibility and release checklist.
+
+## Publish to Chrome Web Store
+
+Source is already on GitHub. Store distribution is a separate publication.
+
+1. Complete the live checks and open release/provenance gates in [RELEASE.md](RELEASE.md), [STATUS.md](STATUS.md) and [SOURCES.md](SOURCES.md). Keep unsupported adapters disabled. Finish the application's license/brand decision and grammar-binary provenance review before public distribution.
+2. Register the publisher account in the [Chrome Web Store Developer Dashboard](https://chrome.google.com/webstore/devconsole). Google requires a one-time developer registration fee; use the amount shown by the dashboard. [Official registration guide](https://developer.chrome.com/docs/webstore/register/).
+3. Build a fresh ZIP with `npm run package:local`. In the dashboard choose **Add new item**, upload the ZIP containing the manifest at its root, and validate the package. Never upload `node_modules`, local exports, tokens or the ignored external catalogue snapshot.
+4. Complete Store listing, Privacy and Distribution: accurate purpose/features, app icon, actual screenshots, support contact and an accessible privacy-policy URL. Explain storage, alarms, scripting, optional LeetCode/GitHub hosts and handling of code/session credentials. Don't claim live verification or capabilities that have not passed. Resolve the website/Pages deployment before relying on it as a privacy URL.
+5. Start with private testing distribution, install that store-built package, repeat the own-account capture/review/branch workflow, and record results. Provide clear reviewer test instructions. Submit for Google's review and publish after approval when the release gates are satisfied. [Official publishing guide](https://developer.chrome.com/docs/webstore/publish) · [distribution options](https://developer.chrome.com/docs/webstore/cws-dashboard-distribution).
+
+No stable store release has been published. Version 0.2.1 remains a local evaluation build until the documented live and distribution gates pass.
