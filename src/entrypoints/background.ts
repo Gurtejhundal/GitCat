@@ -2,8 +2,9 @@ import { defineBackground } from 'wxt/utils/define-background';
 import { browser } from 'wxt/browser';
 import { classify, initializeCpp, userClassification } from '../core/classification';
 import { canonical, defaultConfig, invariant, object, text, type Config, type Destination, type Item } from '../core/domain';
+import { chooseGoal, currentGoal, recordGoalDays } from '../core/streak-goal';
 import { findDuplicate } from '../core/dedupe';
-import { displayId, solutionPath, validateDestination } from '../core/paths';
+import { displayId, solutionPath, repositoryInput } from '../core/paths';
 import { approvalDigest, planSolution, secretWarnings } from '../core/planner';
 import { messageSource, validateMessage, type Sender } from '../core/security';
 import { migrationLanguage, operationDigest, planSolutionBranch, planMigration, planRollback, planInitialization, type MigrationChoice, type OperationJob, type OperationPlan } from '../core/operations';
@@ -23,6 +24,11 @@ export default defineBackground(() => {
     const next = serial.then(action, action); serial = next.then(() => {}, () => {}); return next;
   };
   const config = async (): Promise<Config> => ({ ...defaultConfig, ...(await browser.storage.local.get('config')).config as Partial<Config> });
+  async function recordStreaks(cfg: Config, items: Item[]): Promise<Config> {
+    const streakGoals = Object.fromEntries(Object.entries(cfg.streakGoals).map(([account, goal]) => [account, recordGoalDays(goal, items.filter(i => i.submission.accountKey === account))]));
+    if (canonical(streakGoals) === canonical(cfg.streakGoals)) return cfg;
+    const next = { ...cfg, streakGoals }; await browser.storage.local.set({ config: next }); return next;
+  }
   const token = async (): Promise<string> => String((await browser.storage.session.get('token')).token ?? '');
   let parserDiagnostic: string | null = null;
   const ready = (async () => {
@@ -73,7 +79,7 @@ export default defineBackground(() => {
     if (draining) return; draining = true;
     try {
       await ready; await processCaptures(); await exclusive(async () => {
-        const cfg = await config();
+        const cfg = await recordStreaks(await config(), await store.all<Item>('items'));
         for (const item of await store.all<Item>('items')) if (['synced', 'skipped'].includes(item.state) && Date.parse(item.submission.observedAt) < Date.now() - cfg.retentionDays * 86_400_000) await store.remove('items', item.id);
       });
       for (const candidate of await store.all<Item>('items')) {
@@ -156,7 +162,16 @@ export default defineBackground(() => {
       if (!(await store.all<Item>('items')).some(i => i.id === key) && !(await store.all<CaptureJob>('captures')).some(j => j.id === key)) await store.put<CaptureJob>('captures', { id: key, submissionId: id, accountKey: cfg.accountKey, slug, observedAt: new Date().toISOString(), attempts: 0, nextAttemptAt: 0, diagnostic: null });
       return { scheduled: true };
     }
-    if (type === 'state') return { config: await config(), items: await store.all<Item>('items'), captures: await store.all<CaptureJob>('captures'), connected: Boolean(await token()), operations: await store.all<OperationJob>('operations'), diagnostics: parserDiagnostic ? [parserDiagnostic] : [] };
+    if (type === 'state') {
+      const items = await store.all<Item>('items');
+      return { config: await recordStreaks(await config(), items), items, captures: await store.all<CaptureJob>('captures'), connected: Boolean(await token()), operations: await store.all<OperationJob>('operations'), diagnostics: parserDiagnostic ? [parserDiagnostic] : [] };
+    }
+    if (type === 'streak-goal') {
+      const cfg = await recordStreaks(await config(), await store.all<Item>('items'));
+      invariant(cfg.accountKey, 'Choose your account first');
+      const goal = chooseGoal(message.target, currentGoal(cfg), (await store.all<Item>('items')).filter(i => i.submission.accountKey === cfg.accountKey), cfg.timezone);
+      await browser.storage.local.set({ config: { ...cfg, streakGoals: { ...cfg.streakGoals, [cfg.accountKey]: goal } } }); return goal;
+    }
     if (type === 'configure') {
       const cfg = await config(), patch = object(message.config);
       const rawAccount = patch.accountKey ?? cfg.accountKey;
@@ -179,7 +194,7 @@ export default defineBackground(() => {
       const value = text(message.token, 'GitHub token', 300);
       invariant(await browser.permissions.contains({ origins: ['https://api.github.com/*'] }), 'Grant GitHub API access first');
       const raw = object(message.destination);
-      const target = validateDestination({ owner: text(raw.owner, 'owner', 100), repo: text(raw.repo, 'repository', 100), branch: text(raw.branch, 'branch', 200), id: 0, visibility: 'private' as const });
+      const target = { ...repositoryInput(raw.owner === '' ? '' : text(raw.owner, 'owner', 100), text(raw.repo, 'repository name or URL', 500), text(raw.branch, 'branch', 200)), id: 0, visibility: 'private' as const };
       const destination = await new GitHub(target, value).validateAccess(true);
       await revokeApprovals(); await browser.storage.session.set({ token: value });
       await browser.storage.local.set({ config: { ...await config(), destination } }); return destination;
@@ -200,7 +215,7 @@ export default defineBackground(() => {
     if (type === 'export') return { schemaVersion: 2, config: await config(), items: await store.all<Item>('items'), captures: await store.all<CaptureJob>('captures'), operations: await store.all<OperationJob>('operations') };
     if (type === 'clear') {
       invariant(message.confirm === true && !draining && !(await store.all<Item>('items')).some(i => i.state === 'committing') && !(await store.all<OperationJob>('operations')).some(j => j.state === 'committing'), 'Wait for in-flight reconciliation before deleting history');
-      await store.clear(); await badge(); return {};
+      await store.clear(); await browser.storage.local.set({ config: { ...await config(), streakGoals: {} } }); await badge(); return {};
     }
     if (type === 'migration-scan') {
       const client = await github(), snapshot = await client.snapshot();

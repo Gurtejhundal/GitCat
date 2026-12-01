@@ -68,6 +68,7 @@ test('a solution review branch needs fresh approval and dashboard views expose a
   await page.goto(`chrome-extension://${extensionId}/dashboard.html`); await installMock(worker); await connect(page);
   expect((await page.evaluate(detail => chrome.runtime.sendMessage({ type: 'manual-import', submissionId: '601', detail, consent: true }), fixture)).ok).toBe(true);
   await page.getByRole('button', { name: '01 Overview' }).click(); await page.reload();
+  await page.getByRole('button', { name: 'Maybe later', exact: true }).click();
   await expect(page.getByRole('list', { name: 'Accepted activity by date' }).getByRole('listitem')).toHaveCount(365);
   await expect(page.getByRole('heading', { name: 'Compare approaches', exact: true })).toBeVisible();
   await page.getByRole('button', { name: /Two Sum/ }).click();

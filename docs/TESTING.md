@@ -2,7 +2,7 @@
 
 ## Automated checks
 
-Latest completed verification: 74 Vitest tests and 5 Python importer tests passed; the browser suite is also required separately. Final browser counts are recorded in `verification.json`.
+Latest completed verification: 79 Vitest tests and 5 Python importer tests passed; the browser suite is also required separately. Final browser counts are recorded in `verification.json`.
 
 Run `npm run check` for lint, strict typecheck, Vitest, Python importer tests, production build and packaged-output assertions. Run `npm run test:e2e` separately after installing Playwright Chromium. Development environment: Node 24.21.0, npm 11.19.0, Python 3.14.4, WXT 0.21.5, Chrome 155.0.8059.84. Exact dependency versions/integrities are in `package-lock.json`.
 
@@ -30,9 +30,11 @@ The build verifier checks MV3, exact permission allowlists, no manifest-register
 - Deterministic README snake/grid, actual UTC sync history/streaks, reduced-motion animation checks, paginated legacy scan and out-of-catalogue manual identity validation.
 - Calendar heatmap and actual distributions; browser migration/PR/rollback, repository folders, initialization, manual reduced motion and fresh solution-branch consent.
 
-## Toolbar cockpit checks (0.2.1)
+## Toolbar and local-mode checks (0.3.0)
 
-The production manifest points toolbar clicks at `popup.html`. Browser tests verify zero/populated speedometer modes, exact-repeat exclusion, timezone days, native unknown difficulty, persisted multi-digit targets, invalid target rejection, real needle movement, both reduced-motion controls, dark/light renders, a visible pinned workspace button at 400×600, no horizontal overflow, and keyboard opening of the actual Settings route. Counts are local records, not fabricated account totals.
+The production manifest points toolbar clicks at `popup.html`. Connection tests hold a real mocked request open to verify immediate spinner/status, busy semantics, duplicate-click prevention, URL normalization, success, HTTP 401 and blank-token feedback; no connection check writes. Tests check setup-only onboarding, account-only local setup, the optional-token guide, disabled remote preview and zero GitHub requests in local mode. Challenge tests cover 7/15/30 selection after the first solve, account isolation, reload persistence, no mid-challenge replacement, missed days/yesterday grace, timezone boundaries, duplicate days, future/pre-challenge exclusion, completed-goal preservation and 30 → 45/60/90 renewal. Dates are synthetic fixtures, not live submissions.
+
+The popup requests a broad 720×590 view (720×460 for setup). Chrome may constrain the native window to available space; the footer remains visible and the main area can scroll. A DevTools test opens an actual Chrome action popup and inspects dimensions/footer before and after setup. Tab fixtures verify no overflow at the requested size, full/reset/actual needle angles without changing readout values, multi-digit daily-target persistence/validation, light/dark and both reduced-motion controls. Share tests check editable/XML-escaped names, licensed bundled fonts, valid SVG and PNG signature/1200×675 dimensions, repository/token/source exclusion, Escape and focus restoration. No new dependency is required.
 
 ## Manual release gate (not performed)
 

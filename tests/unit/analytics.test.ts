@@ -1,4 +1,5 @@
 import { expect, it } from 'vitest';
+import { statsCard, statsCardSvg } from '../../src/core/share-card';
 import { practiceAnalysis, popupProgress } from '../../src/core/metrics';
 import { normalizeDetail } from '../../src/adapters/leetcode';
 import type { Item } from '../../src/core/domain';
@@ -26,4 +27,51 @@ it('popup pace dedupes exact implementations, uses local calendar days and keeps
   const data = popupProgress([a, b, c], 'Asia/Kolkata', new Date('2026-11-30T06:00:00Z'));
   expect(data.today).toBe(2); expect(data.synced).toBe(1); expect(data.difficulty).toEqual([{ label: 'Easy', count: 1 }, { label: 'Medium', count: 0 }, { label: 'Hard', count: 0 }, { label: 'Unknown', count: 1 }]);
   expect(popupProgress([a, b, c], 'UTC', new Date('2026-11-30T06:00:00Z')).today).toBe(0);
+});
+
+it('share card snapshots only aggregate local metrics and escapes editable identity', () => {
+  const a = item('1', '2026-12-01T10:00:00Z'), b = item('2', '2026-12-01T11:00:00Z'); b.state = 'duplicate';
+  const card = statsCard([a, b], 'Coder <&>', 'UTC', new Date('2026-12-01T12:00:00Z'));
+  expect(card).toMatchObject({ problems: 1, implementations: 1, today: 1, streak: 1, bestStreak: 1, activeDays: 1, languages: 1 });
+  const svg = statsCardSvg(card, { display: 'AA==', mono: 'AA==', license: 'SIL OPEN FONT LICENSE test notice' });
+  expect(svg).toContain('Coder &lt;&amp;&gt;'); expect(svg).toContain('manual declarations included'); expect(svg).not.toContain(a.submission.code); expect(svg).not.toContain(a.exactHash);
+  expect(svg).not.toMatch(/<script|foreignObject|(?:href|src)="https?:/);
+  expect(() => statsCardSvg({ ...card, name: '' }, { display: 'AA==', mono: 'AA==', license: 'SIL OPEN FONT LICENSE test notice' })).toThrow('display name');
+  expect(() => statsCardSvg(card, { display: 'url(javascript:bad)', mono: 'AA==', license: 'SIL OPEN FONT LICENSE test notice' })).toThrow('bundled font');
+  expect(() => statsCardSvg({ ...card, streak: -1 }, { display: 'AA==', mono: 'AA==', license: 'SIL OPEN FONT LICENSE test notice' })).toThrow('statistics');
+});
+
+
+it('streak commitments start today, count calendar days once, reset after missed days and renew after 30', async () => {
+  const { chooseGoal, recordGoalDays, goalProgress, goalOptions } = await import('../../src/core/streak-goal');
+  const start = new Date('2026-12-01T12:00:00Z'), first = item('1', start.toISOString());
+  expect(goalOptions()).toEqual([7, 15, 30]);
+  expect(() => chooseGoal(7, undefined, [], 'UTC', start)).toThrow('first accepted');
+  expect(() => chooseGoal(8, undefined, [first], 'UTC', start)).toThrow('available');
+  let goal = chooseGoal(30, undefined, [first, item('999', '2026-11-30T12:00:00Z')], 'UTC', start);
+  expect(goal.days).toEqual(['2026-12-01']); expect(goalOptions(goal)).toEqual([]);
+  expect(goalProgress(goal, new Date('2026-12-02T12:00:00Z'))).toEqual({ days: 1, completed: false });
+  expect(goalProgress(goal, new Date('2026-12-03T12:00:00Z'))).toEqual({ days: 0, completed: false });
+  const observations = Array.from({ length: 30 }, (_, n) => item(String(n + 1), new Date(start.getTime() + n * 86400000).toISOString()));
+  goal = recordGoalDays(goal, [...observations, first], new Date('2026-12-30T12:00:00Z'));
+  expect(goal.days).toHaveLength(30); expect(goalProgress(goal, new Date('2027-01-04T12:00:00Z'))).toEqual({ days: 30, completed: true });
+  expect(goalOptions(goal)).toEqual([45, 60, 90]);
+  // Completed goals survive code-retention pruning; fresh challenges do not reuse the previous month's days.
+  expect(recordGoalDays(goal, [])).toBe(goal);
+  expect(chooseGoal(45, goal, observations, 'UTC', new Date('2026-12-30T12:00:00Z')).days).toEqual(['2026-12-30']);
+});
+it('commitment calendars lock the chosen timezone and exclude future and pre-challenge records', async () => {
+  const { chooseGoal, recordGoalDays, goalProgress } = await import('../../src/core/streak-goal');
+  const now = new Date('2026-12-01T20:00:00Z');
+  const first = item('1', '2026-12-01T19:00:00Z');
+  const goal = chooseGoal(7, undefined, [first], 'Asia/Kolkata', now);
+  expect(goal.startedOn).toBe('2026-12-02'); expect(goalProgress(goal, now).days).toBe(1);
+  const updated = recordGoalDays(goal, [first, item('2', '2026-12-01T20:00:00Z'), item('3', '2026-12-05T12:00:00Z')], now);
+  expect(updated).toBe(goal); expect(goalProgress(JSON.parse(JSON.stringify(goal)), now)).toEqual({ days: 1, completed: false });
+});
+
+it('account goals ignore inherited object names', async () => {
+  const { currentGoal } = await import('../../src/core/streak-goal');
+  const { defaultConfig } = await import('../../src/core/domain');
+  expect(currentGoal({ ...defaultConfig, accountKey: 'constructor' })).toBeUndefined();
 });

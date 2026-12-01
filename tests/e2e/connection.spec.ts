@@ -1,0 +1,41 @@
+import { test, expect, installMock } from './fixtures';
+test.use({ grantedHosts: true });
+test('connection gives immediate loading, success and error feedback and accepts a pasted repository URL', async ({ page, worker, extensionId }) => {
+  await page.goto(`chrome-extension://${extensionId}/dashboard.html?page=Settings`); await installMock(worker);
+  await page.getByRole('button', { name: 'Validate & connect' }).click();
+  await expect(page.locator('.connection-feedback')).toContainText('Paste a GitHub token');
+  await page.getByLabel('Session token (optional)', { exact: true }).fill('test-token');
+  await page.getByLabel('Owner', { exact: true }).fill('other');
+  await page.getByLabel('Repository', { exact: true }).fill('https://github.com/fixture/solutions');
+  await page.getByRole('button', { name: 'Validate & connect' }).click();
+  await expect(page.locator('.connection-feedback')).toContainText('Owner does not match');
+  await page.getByLabel('Owner', { exact: true }).fill('');
+  await worker.evaluate(() => {
+    const fetcher = globalThis.fetch;
+    let release!: () => void; const pending = new Promise<void>(r => { release = r; });
+    (globalThis as unknown as { releaseConnection: () => void }).releaseConnection = release;
+    globalThis.fetch = async (input, init) => { if (String(input).startsWith('https://api.github.com/')) await pending; return fetcher(input, init); };
+  });
+  await page.getByRole('button', { name: 'Validate & connect' }).click();
+  await expect(page.getByRole('button', { name: 'Checking connection…', exact: true })).toBeDisabled();
+  await expect(page.locator('.github-connection')).toHaveAttribute('aria-busy', 'true');
+  await expect(page.locator('.connection-feedback')).toContainText('Checking token permissions, repository and branch');
+  await expect(page.locator('.connection-feedback .loading-spinner')).toBeVisible();
+  await page.screenshot({ path: 'test-results/github-connection-loading.png', fullPage: true });
+  await expect(page.getByLabel('Owner', { exact: true })).toHaveValue('fixture');
+  await expect(page.getByLabel('Repository', { exact: true })).toHaveValue('solutions');
+  await worker.evaluate(() => (globalThis as unknown as { releaseConnection: () => void }).releaseConnection());
+  await expect(page.locator('.connection-feedback')).toContainText('Connected to fixture/solutions · main. No files were changed.');
+  await expect(page.locator('.github-connection')).toHaveAttribute('aria-busy', 'false');
+  await expect(page.getByLabel('Session token (optional)', { exact: true })).toHaveValue('');
+  expect(await worker.evaluate(() => (globalThis as unknown as { mock: { writes: number } }).mock.writes)).toBe(0);
+  await worker.evaluate(() => {
+    const fetcher = globalThis.fetch;
+    globalThis.fetch = (input, init) => String(input).startsWith('https://api.github.com/') ? Promise.resolve(new Response('{}', { status: 401 })) : fetcher(input, init);
+  });
+  await page.getByLabel('Session token (optional)', { exact: true }).fill('expired-token');
+  await page.getByRole('button', { name: 'Validate & connect' }).click();
+  await expect(page.locator('.connection-feedback[role="alert"]')).toContainText('GitHub HTTP 401');
+  await expect(page.getByRole('button', { name: 'Validate & connect' })).toBeEnabled();
+  await expect(page.getByLabel('Session token (optional)', { exact: true })).toHaveValue('');
+});

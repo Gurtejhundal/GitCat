@@ -9,7 +9,13 @@ async function state(page: import('@playwright/test').Page) {
   });
 }
 async function manual(page: import('@playwright/test').Page, submissionId = '101') {
-  return page.evaluate(async ({ detail, submissionId }) => chrome.runtime.sendMessage({ type: 'manual-import', submissionId, detail, consent: true }), { detail: fixture, submissionId });
+  return page.evaluate(async ({ detail, submissionId }) => {
+    const result = await chrome.runtime.sendMessage({ type: 'manual-import', submissionId, detail, consent: true });
+    const state = await chrome.runtime.sendMessage({ type: 'state' });
+    // These cases exercise review/recovery; dedicated popup tests exercise the first-goal prompt.
+    if (result.ok && !state.data.config.streakGoals['fixture-user']) await chrome.runtime.sendMessage({ type: 'streak-goal', target: 7 });
+    return result;
+  }, { detail: fixture, submissionId });
 }
 async function configure(page: import('@playwright/test').Page) {
   const result = await page.evaluate(() => chrome.runtime.sendMessage({ type: 'configure', config: { accountKey: 'fixture-user' } }));
@@ -18,17 +24,18 @@ async function configure(page: import('@playwright/test').Page) {
 test('production extension loads with optional hosts, local fonts, and keyboard-safe empty states', async ({ page, extensionId }) => {
   const errors: string[] = []; page.on('pageerror', e => errors.push(e.message));
   await page.goto(`chrome-extension://${extensionId}/popup.html`);
-  await expect(page.getByText('Start with your account.')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Your next chapter. One quick setup.' })).toBeVisible();
+  await expect(page.getByRole('meter')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Set up GitCat' })).toBeVisible();
   expect(await page.evaluate(() => chrome.runtime.getManifest().host_permissions)).toBeUndefined();
-  await expect(page.getByRole('button', { name: /CF/ })).toBeDisabled();
-  await page.getByRole('button', { name: 'LeetCode', exact: true }).click();
-  await expect(page.getByRole('button', { name: 'LeetCode', exact: true })).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.getByRole('button', { name: 'All', exact: true })).toHaveAttribute('aria-pressed', 'false');
   expect(await page.evaluate(async () => { await document.fonts.ready; return document.fonts.check('700 20px "Bricolage Grotesque"') && document.fonts.check('400 13px "IBM Plex Sans"'); })).toBe(true);
-  await page.setViewportSize({ width: 400, height: 850 });
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= 400)).toBe(true);
-  await page.screenshot({ path: 'test-results/popup-dark.png', fullPage: true });
+  await page.setViewportSize({ width: 720, height: 460 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= 720)).toBe(true);
+  await page.screenshot({ path: 'test-results/popup-setup-dark.png' });
   await page.goto(`chrome-extension://${extensionId}/dashboard.html`); await expect(page.getByRole('heading', { name: /A place for every/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /Codeforces/ })).toBeDisabled();
+  await expect(page.getByRole('button', { name: /CodeChef/ })).toBeDisabled();
+  await expect(page.getByRole('button', { name: /HackerRank/ })).toBeDisabled();
   expect((await page.evaluate(() => chrome.runtime.sendMessage({ type: 'configure', config: { theme: 'light' } }))).ok).toBe(true); await page.reload();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
   await page.emulateMedia({ reducedMotion: 'reduce' });

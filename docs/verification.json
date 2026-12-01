@@ -1,24 +1,24 @@
 {
-  "date": "2026-11-30",
-  "completedAtUtc": "2026-11-30T10:52:18.193097+00:00",
+  "date": "2026-12-01",
+  "completedAtUtc": "2026-12-01T03:46:57.945405+00:00",
   "build": "local evaluation; production gates open",
   "checks": {
     "lint": "passed",
     "strictTypecheck": "passed",
     "vitest": {
-      "passed": 74
+      "passed": 79
     },
     "pythonImporter": {
       "passed": 5
     },
     "chromiumExtension": {
-      "passed": 12,
+      "passed": 18,
       "browser": "Chrome 155.0.8059.84 via DevTools Extensions.loadUnpacked",
       "hostConsent": "test-only pre-granted manifest for API tests; production optional-host manifest separately verified"
     },
     "productionBuild": "passed",
     "packagedPermissionCspIconChecks": "passed",
-    "npmAuditKnownVulnerabilities": 0,
+    "npmAuditKnownVulnerabilities": "0 in prior 2026-11-30 audit; dependencies unchanged in 0.3.0",
     "archiveCrcAndByteComparison": "passed",
     "websiteBrowser": {
       "passed": 2,
@@ -32,12 +32,12 @@
       "requests": "zero non-GET requests in consent simulation"
     },
     "githubActions": {
-      "conclusion": "0.2.1 CI not yet run at local packaging time; check the published main workflow separately",
+      "conclusion": "0.3.0 CI not yet run at local packaging time; check the published main workflow separately",
       "workflow": "https://github.com/Gurtejhundal/GitCat/actions/workflows/check.yml"
     }
   },
-  "artifact": "dist/gitcat-0.2.1-local-evaluation.zip",
-  "artifactSha256": "ab6b098529c0e96a7053d94cdbf5ca3e070ec4ae4c2353c94a7b48cdabb6225f",
+  "artifact": "dist/gitcat-0.3.0-local-evaluation.zip",
+  "artifactSha256": "b198a4455d5f8daa116cdb161a2d932e875add8ed220902c76943b3b73881ddd",
   "liveLeetCodeVerified": false,
   "liveGitHubWriteVerified": false,
   "releaseApproved": false,
@@ -48,9 +48,9 @@
   "artifactPublication": "local-only ignored archive; not a published release",
   "publicCatalogueRecords": 104,
   "localOnlySnapshotRecords": 3511,
-  "sourcePublication": "Local 0.2.1 verification snapshot; main push and CI results are checked separately during delivery.",
+  "sourcePublication": "Local 0.3.0 verification snapshot; main push and CI results are checked separately during delivery.",
   "pagesActivation": "public URL HTTP 404 on 2026-11-30; administration capability unavailable",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "implementedMilestones": [
     "selected legacy migration, optional deletion, backup/review refs, draft PR and inverse rollback",
     "explicit update/reclassification move",
@@ -60,7 +60,10 @@
     "schema upgrades with prior data preserved",
     "managed README sync streak/activity SVG snake",
     "paged scans and explicit user-confirmed problems outside the seed",
-    "toolbar cockpit: animated real-data speedometer modes, adjustable persisted daily target, streak/difficulty/review indicators, settings shortcut, keyboard and reduced motion"
+    "broad toolbar: setup-only onboarding, account-scoped 7/15/30-day streak commitments and longer renewals, startup sweep, persisted daily target and real local parameters",
+    "optional GitHub connection with local-only features and in-app fine-grained token guide",
+    "immediate connection loading/success/error status and validated GitHub repository URL normalization",
+    "editable aggregate user cards with actual PNG/SVG exports and bundled OFL notices"
   ],
   "liveCheckBlocker": "Browser attachment requires a network policy; no own-account identity/token supplied. No live acceptance or solution push fabricated."
 }

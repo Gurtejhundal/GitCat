@@ -11,18 +11,32 @@ npm run check
 
 Open `chrome://extensions`, enable **Developer mode**, choose **Load unpacked** and select `.output/chrome-mv3`. Pin GitCat in Chrome's Extensions menu and click its cat icon: the practice cockpit opens as a toolbar popup. Its settings button opens the Settings page in the full workspace.
 
-Alternatively run `npm run package:local`, extract `dist/gitcat-0.2.1-local-evaluation.zip`, and load the extracted folder containing `manifest.json`. Chrome does not install this ZIP directly. To upgrade, replace the built files in the **same folder** and press **Reload** on GitCat's extension card; retaining the folder keeps Chrome's unpacked identity and local history. Removing the extension clears its local data.
+Alternatively run `npm run package:local`, extract `dist/gitcat-0.3.0-local-evaluation.zip`, and load the extracted folder containing `manifest.json`. Chrome does not install this ZIP directly. To upgrade, replace the built files in the **same folder** and press **Reload** on GitCat's extension card; retaining the folder keeps Chrome's unpacked identity and local history. Removing the extension clears its local data.
 
 ## Connect and try it
 
 1. In Settings enter your exact LeetCode username, enable capture and grant its optional host access. Reload any existing LeetCode tabs.
-2. Connect your existing solutions repository with a fine-grained GitHub token restricted to that repo and **Contents read/write**. Add **Pull requests read/write** only if using draft PR creation. Enter the token in GitCat Settings, never a chat, screenshot or source file. It lasts for the browser session.
+2. **GitHub is optional.** Choose **Continue without GitHub** to use local capture, classification, streak commitments and share cards. Repository reads, exact push previews, sync, migration, README generation and PRs stay unavailable until connected. To enable them, connect your existing solutions repository with a fine-grained GitHub token restricted to that repo and **Contents read/write**. Add **Pull requests read/write** only if using draft PR creation. Enter the token in GitCat Settings, never a chat, screenshot or source file. It lasts for the browser session.
 3. Submit normally or open an immutable accepted submission detail you own. Compare the captured submission ID, language and exact code with that detail.
 4. Inspect all classification, complexity-basis, destination/visibility and file diffs. **Skip** and **Later** must write nothing. For a first live test choose the separate review-branch option; explicitly approve its exact changes, then inspect the branch before merging yourself.
 5. Repeat the same code: no second exact solution commit should appear. Try a different implementation/language and verify it survives separately. Restart the extension and confirm pending local records survive. Reconnect the token after a browser exit.
 6. To organize older files in the same repo, use **Migration → Scan selected branch**. Confirm each identity and approach, review one batch, approve the backup/review branch, inspect and merge it yourself, then rescan the base. Originals remain unless their deletion was explicitly selected. Try **Preview rollback** on a disposable reviewed batch; later edits must stop an unsafe rollback.
 
-The speedometer switches between today's unique captured implementations, active days in the last week and local sync confirmations. The daily target defaults to 3, is adjustable from 1–100, and saves on Enter or when leaving the field. Exact repeats do not advance the target. Streak/difficulty indicators describe recorded local data, including manual declarations; they do not imply all historical LeetCode activity was retrieved. Legacy original solve dates remain unknown. Sync progress is not a fresh remote verification.
+The main dial is your streak commitment. After the first recorded solve, GitCat asks for 7, 15 or 30 days; **Maybe later** leaves it unselected and asks again when you reopen the popup. Choosing a goal starts a fresh challenge on that local calendar day, including a solve already recorded that day. It never credits days before selection. One or more accepted observations count as one solve day. A missed calendar day resets active progress; yesterday remains current until today ends. Completed goals remain completed, even after a later missed day. Completing 7 days offers 15/30, completing 15 offers 30, and completing 30 offers 45/60/90. Later completions offer target +15/+30/+60 (up to 3,650). Nothing is automatically selected or renewed. Each challenge locks its timezone when chosen so later display-timezone changes cannot manufacture days.
+
+Solve-date-only challenge ledgers persist per account separately from source-code retention. They remain until local history is explicitly deleted. The main dial settles on actual challenge progress after its full/reset sweep; reduced motion skips the sweep. The odometer shows unique problems, with today/week/sync side parameters. Daily target defaults to 3, accepts 1–100 and saves on Enter/blur; exact repeats do not advance it. All counts describe retained local records (including labelled manual declarations), not all LeetCode history or fresh remote verification. Use **Share card** to review the display name and aggregate stats, then download PNG or SVG. No automatic post or upload occurs.
+
+### What is the optional session token?
+
+It is a **GitHub fine-grained personal access token**, not a LeetCode cookie or account password. GitCat stores its copy only for the browser session. GitHub’s own expiry/revocation still applies; browser exit does not revoke the token on GitHub.
+
+1. Open [Create a fine-grained token](https://github.com/settings/personal-access-tokens/new), choose a name, expiry and resource owner.
+2. Choose **Only select repositories**, then your existing solutions repository.
+3. Under repository permissions grant **Contents → Read and write**. Add **Pull requests → Read and write** only for draft PR creation. Organization-owned repositories may need approval.
+4. Generate and copy the token, paste it only in GitCat Settings, enter owner/repository/branch (the Repository field also accepts a full `https://github.com/owner/repo` URL), and choose **Validate & connect**. The button and adjacent status show checking, then success or an actionable error. A blank token explains local mode without requesting access. Validation makes read requests only; each subsequent write still needs an exact preview and approval.
+5. After browser exit, reconnect if you want GitHub features. **Disconnect** clears GitCat’s copy and revokes queued permissions; invalidate the token everywhere in GitHub’s token settings. Leaving the field blank keeps local features working.
+
+See [GitHub’s official token instructions](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens). Never paste tokens in chat, screenshots, source files or the LeetCode page.
 
 ## Run all automated checks
 
@@ -46,4 +60,4 @@ Source is already on GitHub. Store distribution is a separate publication.
 4. Complete Store listing, Privacy and Distribution: accurate purpose/features, app icon, actual screenshots, support contact and an accessible privacy-policy URL. Explain storage, alarms, scripting, optional LeetCode/GitHub hosts and handling of code/session credentials. Don't claim live verification or capabilities that have not passed. Resolve the website/Pages deployment before relying on it as a privacy URL.
 5. Start with private testing distribution, install that store-built package, repeat the own-account capture/review/branch workflow, and record results. Provide clear reviewer test instructions. Submit for Google's review and publish after approval when the release gates are satisfied. [Official publishing guide](https://developer.chrome.com/docs/webstore/publish) · [distribution options](https://developer.chrome.com/docs/webstore/cws-dashboard-distribution).
 
-No stable store release has been published. Version 0.2.1 remains a local evaluation build until the documented live and distribution gates pass.
+No stable store release has been published. Version 0.3.0 remains a local evaluation build until the documented live and distribution gates pass.

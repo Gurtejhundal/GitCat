@@ -1,6 +1,6 @@
-# Phase status — 2026-11-30
+# Phase status — 2026-12-01
 
-Version 0.2.1 is a **local evaluation build**. Executable milestones and fixture tests are complete for the LeetCode-first workflow below. The whole product's live release gates remain open; passing mocks does not establish platform compatibility.
+Version 0.3.0 is a **local evaluation build**. Executable milestones and fixture tests are complete for the LeetCode-first workflow below. The whole product's live release gates remain open; passing mocks does not establish platform compatibility.
 
 | Phase | Implemented and independently tested | Remaining gate |
 |---|---|---|
@@ -10,7 +10,7 @@ Version 0.2.1 is a **local evaluation build**. Executable milestones and fixture
 | Review and dedupe | Every before/after file, exact source, approach/topic, TC/SC basis, available metrics, destination/visibility, commit message, secret warning, digest-bound explicit approval; Skip/Later make no writes | Live accessibility/screen-reader checks; no secret detector guarantees |
 | GitHub and README | Atomic code/index/README transactions, exact dedupe, variants/languages preserved, explicit update or reclassification move, safe managed blocks, recorded sync streak/grid/snake SVG, races/lost-response reconciliation, read-only connection, separately approved empty-repo README initialization | Explicit own-repository live transaction, real branch protection and real network loss |
 | Migration | Paged scans, selected file identity/classification confirmation, explicit manual identity outside the seed, exact dry run, optional original removal, backup ref, separate review branch, optional draft PR, persisted retries/receipt recovery, inverse rollback with fresh review | Real legacy-repository migration/PR/rollback acceptance. No automatic merge or destructive history rewrite |
-| Dashboard | 365-day local activity, current/longest streak, native difficulty and topic/language distributions, complexity basis, sync health, same-problem/language comparisons, actual repository tree and safe text preview | Physical-device and assistive-technology QA |
+| Dashboard | Setup-only onboarding, optional GitHub connection/token guide, broad animated toolbar, account-scoped streak commitments, PNG/SVG share cards, 365-day local activity, current/longest streak, native difficulty and topic/language distributions, complexity basis, sync health, same-problem/language comparisons, actual repository tree and safe text preview | Physical-device and assistive-technology QA |
 | Security/release | Session-only token, trusted extension commands, optional hosts, fail-closed validation, IndexedDB v1→v2 preservation, schema 1→2 approved writes, audit, license inventory, verified local archive | Live gates, grammar binary provenance, owner license/brand decision, store review and explicit release approval |
 | Other adapters | Codeforces, CodeChef and HackerRank remain disabled | Each requires an independent permitted capture contract and acceptance suite after the LeetCode live gate |
 
@@ -21,6 +21,10 @@ Version 0.2.1 is a **local evaluation build**. Executable milestones and fixture
 - Migrated source has unknown acceptance time, verdict history and performance unless established independently; no accepted event or complexity is invented. Imported records use `legacy-import` provenance.
 - Existing schema 1 indexes are read without mutation. An approved write upgrades marker and index together to schema 2. Older clients cannot safely read schema 2: upgrade GitCat before reconnecting. Rollback restores the reviewed prior bytes.
 - Operations and their before/after source remain local until history is explicitly cleared, so rollback can be reviewed. A later edit to affected files stops rollback. No force push is used.
+
+## Accepted popup decisions (2026-12-01)
+
+GitHub is optional. A saved coding account completes local setup; no token or repository is needed for local features. This supersedes the previous account-plus-repository popup gate. The main dial measures a chosen streak commitment, superseding the earlier problem-total proposal; unique problems remain visible as an odometer and on share cards. The first recorded solve offers 7/15/30 days; finishing 30 offers a fresh 45/60/90 challenge. Dates count locally, one per calendar day, with timezone locked per challenge. No goal or push is automatically approved.
 
 ## Completion boundary
 

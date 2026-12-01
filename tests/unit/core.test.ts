@@ -65,3 +65,13 @@ it('recognizes a complete interval-halving binary search and rejects non-halving
   expect(run(code.replace('left=mid+1', 'left=left+1')).complexity.time).toBeNull();
   expect(run(code.replace('int mid=left+(right-left)/2;', 'int mid=expensive(nums);')).complexity.time).toBeNull();
 });
+
+it('repository connection accepts a name or GitHub root URL and rejects ambiguous destinations', async () => {
+  const { repositoryInput } = await import('../../src/core/paths');
+  expect(repositoryInput(' Gurtejhundal ', ' https://github.com/Gurtejhundal/leetCode/ ', ' main ')).toEqual({ owner: 'Gurtejhundal', repo: 'leetCode', branch: 'main' });
+  expect(repositoryInput('', 'https://github.com/owner/repo.git', 'main')).toEqual({ owner: 'owner', repo: 'repo', branch: 'main' });
+  expect(repositoryInput('owner', 'repo', 'main').repo).toBe('repo');
+  for (const repo of ['http://github.com/owner/repo', 'https://evil.test/owner/repo', 'https://github.com/owner/repo/tree/main', 'https://secret@github.com/owner/repo', 'https://github.com/owner/repo?token=secret', 'https://github.com/owner/repo#readme']) expect(() => repositoryInput('owner', repo, 'main')).toThrow('root URL');
+  expect(() => repositoryInput('other', 'https://github.com/owner/repo', 'main')).toThrow('Owner does not match');
+  expect(() => repositoryInput('owner', 'repo', '../unsafe')).toThrow('branch');
+});

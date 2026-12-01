@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.0 — 2026-12-01 (local evaluation)
+
+- Replace the narrow toolbar with a broad instrument cluster, setup-only first view, full/reset/actual startup sweep, visible workspace footer and reduced-motion/light-theme support.
+- After the first recorded solve, offer optional 7/15/30-day streak commitments. The main dial tracks the selected challenge; 30-day completion unlocks 45/60/90. Account-scoped solve-day ledgers survive code retention, browser restart and missed-day resets; no automatic push or goal renewal.
+- Show immediate inline connection progress, success and failure feedback; normalize pasted GitHub repository URLs and explain blank tokens before any request.
+- Make GitHub optional: continue with local capture, classification, streaks and sharing. Add a plain-language, repository-scoped token guide in Settings; keep remote actions gated on a connection.
+- Preview and export real local aggregate user cards as 1200×675 PNG/SVG, with editable names, embedded licensed fonts and no repository, source or token data.
+- Add goal-calendar, optional-connection, native toolbar sizing, animation, keyboard and card-export checks. No live-account or store-release completion is claimed.
+
 ## 0.2.1 — 2026-11-30 (local evaluation)
 
 - Redesign the toolbar popup as a carbon/lime practice cockpit with an animated speedometer, Today/Active Week/Sync Progress modes, adjustable persisted target, seven-day streak checks, native difficulty counts and a pinned workspace button.

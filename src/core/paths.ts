@@ -30,3 +30,14 @@ export function validateDestination<T extends { owner: string; repo: string; bra
   invariant(branch.length > 0 && branch.length <= 200 && !/[\u0000-\u0020\u007f~^:?*[\\]/.test(branch) && !branch.includes('..') && !branch.includes('@{') && !branch.includes('//') && !/^[/.]|[/.]$/.test(branch) && branch !== '@' && branch.split('/').every(s => !s.startsWith('.') && !s.endsWith('.lock')), 'Invalid branch');
   return destination;
 }
+export function repositoryInput(owner: string, repo: string, branch: string): { owner: string; repo: string; branch: string } {
+  owner = owner.trim(); repo = repo.trim(); branch = branch.trim();
+  if (/^https?:\/\//i.test(repo)) {
+    let url: URL; try { url = new URL(repo); } catch { throw new Error('Use a repository name or https://github.com/owner/repository'); }
+    const parts = url.pathname.replace(/\/$/, '').split('/').slice(1);
+    invariant(url.origin === 'https://github.com' && !url.username && !url.password && !url.search && !url.hash && parts.length === 2, 'Use the repository root URL: https://github.com/owner/repository');
+    invariant(!owner || owner.toLowerCase() === parts[0]!.toLowerCase(), 'Owner does not match the pasted repository URL');
+    owner = parts[0]!; repo = parts[1]!.replace(/\.git$/, '');
+  }
+  return validateDestination({ owner, repo, branch });
+}

@@ -45,12 +45,13 @@ export interface Solution {
 }
 export interface SyncEvent { operationId: string; at: string; kind: 'solution' | 'migration' | 'update' | 'move' }
 export interface RemoteIndex { schemaVersion: 1 | 2; solutions: Solution[]; activity?: SyncEvent[] }
+export interface StreakGoal { target: number; startedOn: string; timezone: string; days: string[] }
 export interface Config {
   leetcodeEnabled: boolean; accountKey: string; destination: Destination | null; timezone: string;
-  theme: 'dark' | 'light'; reducedMotion: boolean; retentionDays: number; dailyGoal: number;
+  theme: 'dark' | 'light'; reducedMotion: boolean; retentionDays: number; dailyGoal: number; streakGoals: Record<string, StreakGoal>;
 }
 export const defaultConfig: Config = {
-  leetcodeEnabled: false, accountKey: '', destination: null,
+  leetcodeEnabled: false, accountKey: '', destination: null, streakGoals: {},
   timezone: Intl.DateTimeFormat().resolvedOptions().timeZone, theme: 'dark', reducedMotion: false, retentionDays: 90, dailyGoal: 3,
 };
 export function invariant(condition: unknown, message: string): asserts condition {
