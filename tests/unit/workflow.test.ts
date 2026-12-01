@@ -81,3 +81,14 @@ it('migration scan distinguishes padded IDs, internal ID mismatches, unknown slu
   expect(result.find(x => x.path.startsWith('1-'))?.status).toBe('unknown');
   expect(await scanLegacy([{ path: '0136-single-number/a.cpp', code: 'a' }])).toEqual(await scanLegacy([{ path: '0136-single-number/a.cpp', code: 'a' }]));
 });
+
+it('GitHub requests preserve the native global receiver and distinguish network failures from HTTP errors', async () => {
+  const { GitHub } = await import('../../src/services/github');
+  const client = new GitHub(destination, 'test', async function(this: unknown) { expect(this).toBe(globalThis); return new Response('{}'); });
+  await expect(client.request('')).resolves.toEqual({});
+  const offline = new GitHub(destination, 'test', async () => { throw new TypeError('Failed to fetch'); });
+  await expect(offline.request('')).rejects.toMatchObject({ status: 0, kind: 'retryable' });
+  await expect(offline.request('')).rejects.toThrow('No response received from GitHub');
+  const timeout = new GitHub(destination, 'test', async () => { throw Object.assign(new Error('timeout'), { name: 'TimeoutError' }); });
+  await expect(timeout.request('')).rejects.toThrow('did not respond within 25 seconds');
+});

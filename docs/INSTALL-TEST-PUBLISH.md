@@ -11,11 +11,11 @@ npm run check
 
 Open `chrome://extensions`, enable **Developer mode**, choose **Load unpacked** and select `.output/chrome-mv3`. Pin GitCat in Chrome's Extensions menu and click its cat icon: the practice cockpit opens as a toolbar popup. Its settings button opens the Settings page in the full workspace.
 
-Alternatively run `npm run package:local`, extract `dist/gitcat-0.3.0-local-evaluation.zip`, and load the extracted folder containing `manifest.json`. Chrome does not install this ZIP directly. To upgrade, replace the built files in the **same folder** and press **Reload** on GitCat's extension card; retaining the folder keeps Chrome's unpacked identity and local history. Removing the extension clears its local data.
+Alternatively run `npm run package:local`, extract `dist/gitcat-0.3.1-local-evaluation.zip`, and load the extracted folder containing `manifest.json`. Chrome does not install this ZIP directly. To upgrade, replace the built files in the **same folder** and press **Reload** on GitCat's extension card; retaining the folder keeps Chrome's unpacked identity and local history. Removing the extension clears its local data.
 
 ## Connect and try it
 
-1. In Settings enter your exact LeetCode username, enable capture and grant its optional host access. Reload any existing LeetCode tabs.
+1. In Settings enter your exact LeetCode username, enable capture and grant its optional host access. The button changes to **Enabled for @your-name** and nearby feedback confirms the result; reload any existing LeetCode tabs. Enabling selects the capture account and does not verify your LeetCode login.
 2. **GitHub is optional.** Choose **Continue without GitHub** to use local capture, classification, streak commitments and share cards. Repository reads, exact push previews, sync, migration, README generation and PRs stay unavailable until connected. To enable them, connect your existing solutions repository with a fine-grained GitHub token restricted to that repo and **Contents read/write**. Add **Pull requests read/write** only if using draft PR creation. Enter the token in GitCat Settings, never a chat, screenshot or source file. It lasts for the browser session.
 3. Submit normally or open an immutable accepted submission detail you own. Compare the captured submission ID, language and exact code with that detail.
 4. Inspect all classification, complexity-basis, destination/visibility and file diffs. **Skip** and **Later** must write nothing. For a first live test choose the separate review-branch option; explicitly approve its exact changes, then inspect the branch before merging yourself.
@@ -32,7 +32,7 @@ It is a **GitHub fine-grained personal access token**, not a LeetCode cookie or 
 
 1. Open [Create a fine-grained token](https://github.com/settings/personal-access-tokens/new), choose a name, expiry and resource owner.
 2. Choose **Only select repositories**, then your existing solutions repository.
-3. Under repository permissions grant **Contents → Read and write**. Add **Pull requests → Read and write** only for draft PR creation. Organization-owned repositories may need approval.
+3. In Permissions click **Add permissions → Repository permissions**, search for **Contents**, add it and set the access dropdown to **Read and write**. Add **Pull requests → Read and write** only for draft PR creation. **Administration is not required** and can remain unselected; GitHub includes Metadata read access. Organization-owned repositories may need approval.
 4. Generate and copy the token, paste it only in GitCat Settings, enter owner/repository/branch (the Repository field also accepts a full `https://github.com/owner/repo` URL), and choose **Validate & connect**. The button and adjacent status show checking, then success or an actionable error. A blank token explains local mode without requesting access. Validation makes read requests only; each subsequent write still needs an exact preview and approval.
 5. After browser exit, reconnect if you want GitHub features. **Disconnect** clears GitCat’s copy and revokes queued permissions; invalidate the token everywhere in GitHub’s token settings. Leaving the field blank keeps local features working.
 
@@ -60,4 +60,10 @@ Source is already on GitHub. Store distribution is a separate publication.
 4. Complete Store listing, Privacy and Distribution: accurate purpose/features, app icon, actual screenshots, support contact and an accessible privacy-policy URL. Explain storage, alarms, scripting, optional LeetCode/GitHub hosts and handling of code/session credentials. Don't claim live verification or capabilities that have not passed. Resolve the website/Pages deployment before relying on it as a privacy URL.
 5. Start with private testing distribution, install that store-built package, repeat the own-account capture/review/branch workflow, and record results. Provide clear reviewer test instructions. Submit for Google's review and publish after approval when the release gates are satisfied. [Official publishing guide](https://developer.chrome.com/docs/webstore/publish) · [distribution options](https://developer.chrome.com/docs/webstore/cws-dashboard-distribution).
 
-No stable store release has been published. Version 0.3.0 remains a local evaluation build until the documented live and distribution gates pass.
+No stable store release has been published. Version 0.3.1 remains a local evaluation build until the documented live and distribution gates pass.
+
+## When connection fails
+
+Feedback stays beside the action and scrolls into view; other errors remain visible in a viewport-pinned notice. A capture button labelled **Enabled for @name** is already configured and deliberately disabled until you change the name or disable capture.
+
+**No response received** means no HTTP response arrived; it does not prove the token is wrong or that a rate limit was reached. Check connectivity, proxy/VPN and Chrome’s GitHub site access, then retry. A distinct timeout message reports the 25-second request limit. Real HTTP 401/403 means check token/repository permissions or expiry; a real rate-limit response retains its retry timing. Version 0.3.1 fixes a native fetch binding bug in earlier builds that could itself cause the no-response error. Update in the same folder and Reload before retrying. No additional Administration permission fixes a failed native request.

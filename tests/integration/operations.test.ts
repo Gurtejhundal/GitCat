@@ -58,7 +58,7 @@ it('same exact migrated source is a no-op on rerun and later edits block rollbac
 });
 it('PR lost response recovers the existing draft; missing permission leaves published branch intact', async () => {
   const { client, remote, plan, digest } = await setup(); await executeOperation(client, plan, digest, guard);
-  remote.losePrResponse = true; await expect(createOperationPr(client, plan, guard)).rejects.toThrow('HTTP 0');
+  remote.losePrResponse = true; await expect(createOperationPr(client, plan, guard)).rejects.toThrow('No response received from GitHub');
   expect(await createOperationPr(client, plan, guard)).toBe('https://github.com/test/solutions/pull/1'); expect(remote.pulls).toHaveLength(1);
   remote.rejectPr = true; await expect(createOperationPr(client, plan, guard)).rejects.toMatchObject({ kind: 'auth_required' }); expect(remote.refWrites).toBe(1);
 });

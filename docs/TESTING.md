@@ -2,7 +2,7 @@
 
 ## Automated checks
 
-Latest completed verification: 79 Vitest tests and 5 Python importer tests passed; the browser suite is also required separately. Final browser counts are recorded in `verification.json`.
+Latest completed verification: 80 Vitest tests and 5 Python importer tests passed; the browser suite is also required separately. Final browser counts are recorded in `verification.json`.
 
 Run `npm run check` for lint, strict typecheck, Vitest, Python importer tests, production build and packaged-output assertions. Run `npm run test:e2e` separately after installing Playwright Chromium. Development environment: Node 24.21.0, npm 11.19.0, Python 3.14.4, WXT 0.21.5, Chrome 155.0.8059.84. Exact dependency versions/integrities are in `package-lock.json`.
 
@@ -53,3 +53,9 @@ Migration writes, empty repository initialization, review-branch alternatives an
 ## Website checks
 
 Run `npm run test:site` (or set `GITCAT_CHROME=/usr/bin/google-chrome`). The separate suite serves the actual `/GitCat/` Pages subpath. It tests all three approach destinations; disabled approval before consent; consent reset after Later; Escape and Skip; repeat prevention across approach switches; zero non-GET requests; asset/font loads; copy-command success/fallback; reduced motion; and horizontal overflow at 320, 390, 768 and 1440 pixels. The site is a labelled simulation and is not a replacement for the extension E2E suite or live release gates.
+
+## Settings/native fetch regression (0.3.1)
+
+A direct Chrome extension-worker probe reproduced the prior client-method native fetch failure (`WorkerGlobalScope: Illegal invocation`); a global invocation of the same local data URL returned 200. The GitHub client now explicitly calls fetch with `globalThis`. The regression drives the real background connect command through a Proxy around native worker fetch, substituting local metadata data URLs while retaining native receiver enforcement. This catches the old bug without sending credentials or claiming live repository access. A receiver-enforcing unit test also protects injected transports; network and timeout messages preserve retryable job behavior. Lost-PR-response integration recovery still passes.
+
+Browser cases cover permission denial/pending capture setup, enabled username/idempotent button, reload persistence, disabling, nearby success/error feedback, a network failure while scrolled down, no duplicate top-level error, and other settings errors pinned in the viewport. The permission denial is a test stub; native user-consent prompts remain a manual gate. The token guide has explicit Add permissions and Administration-not-required text.

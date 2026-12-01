@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.1 — 2026-12-01 (local evaluation)
+
+- Fix GitHub's native browser fetch receiver: invoking it as a client method caused WorkerGlobalScope Illegal invocation before any request. Native-browser regression now preserves the native receiver check instead of relying solely on arrow-function mocks.
+- Show capture enabling/denial/success/disabled feedback beside the control, identify the enabled username and disable repeated enabling for the same account. Persisted configuration still controls the state after reload; login ownership is not inferred from enabling.
+- Keep connection failures beside Connect, scroll local feedback into view and show other errors as viewport-pinned notices. Separate network/no-response and timeout diagnostics from real HTTP/auth/rate-limit responses.
+- Expand the token guide: Add permissions → Repository permissions → Contents → Read and write, optional Pull requests permission, and no Administration requirement. No broader token permission or automatic push is introduced.
+
 ## 0.3.0 — 2026-12-01 (local evaluation)
 
 - Replace the narrow toolbar with a broad instrument cluster, setup-only first view, full/reset/actual startup sweep, visible workspace footer and reduced-motion/light-theme support.

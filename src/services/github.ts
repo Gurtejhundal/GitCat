@@ -3,8 +3,8 @@ import { approvalDigest, type Snapshot } from '../core/planner';
 import { validateDestination, validateRepoPath } from '../core/paths';
 export const githubApiVersion = '2026-03-10';
 export class GitHubError extends Error {
-  constructor(public status: number, public retryAt: number, public kind: 'auth_required' | 'retryable' | 'conflict' | 'failed') {
-    super(`GitHub HTTP ${status}: ${kind === 'auth_required' ? 'check repository token and permissions' : kind === 'conflict' ? 'branch changed or write is protected; review again' : kind === 'retryable' ? 'temporarily unavailable or rate limited' : 'request failed'}`);
+  constructor(public status: number, public retryAt: number, public kind: 'auth_required' | 'retryable' | 'conflict' | 'failed', reason?: 'network' | 'timeout') {
+    super(status === 0 ? reason === 'timeout' ? 'GitHub did not respond within 25 seconds. Check your connection or proxy/VPN, then retry.' : 'No response received from GitHub. Check your internet connection, proxy/VPN and GitHub site access in Chrome, then retry. Token validity and rate limits could not be checked.' : `GitHub HTTP ${status}: ${kind === 'auth_required' ? 'check repository token and permissions' : kind === 'conflict' ? 'branch changed or write is protected; review again' : kind === 'retryable' ? 'temporarily unavailable or rate limited' : 'request failed'}`);
   }
 }
 const sha = (value: unknown): string => { const s = text(value, 'Git object hash', 64); invariant(/^[a-f0-9]{40,64}$/.test(s), 'Invalid Git object hash'); return s; };
@@ -54,8 +54,8 @@ export class GitHub {
   async request(path: string, method = 'GET', body?: unknown): Promise<Record<string, unknown>> {
     let response: Response;
     try {
-      response = await this.fetcher(`https://api.github.com${this.root}${path}`, { method, headers: { Accept: 'application/vnd.github+json', Authorization: `Bearer ${this.token}`, 'X-GitHub-Api-Version': githubApiVersion, 'Content-Type': 'application/json' }, body: body === undefined ? undefined : JSON.stringify(body), redirect: 'error', signal: AbortSignal.timeout(25_000) });
-    } catch { throw new GitHubError(0, Date.now() + 60_000, 'retryable'); }
+      response = await this.fetcher.call(globalThis, `https://api.github.com${this.root}${path}`, { method, headers: { Accept: 'application/vnd.github+json', Authorization: `Bearer ${this.token}`, 'X-GitHub-Api-Version': githubApiVersion, 'Content-Type': 'application/json' }, body: body === undefined ? undefined : JSON.stringify(body), redirect: 'error', signal: AbortSignal.timeout(25_000) });
+    } catch (error) { throw new GitHubError(0, Date.now() + 60_000, 'retryable', error instanceof Error && error.name === 'TimeoutError' ? 'timeout' : 'network'); }
     if (!response.ok) {
       const retry = response.headers.get('Retry-After');
       const reset = response.headers.get('X-RateLimit-Reset');
