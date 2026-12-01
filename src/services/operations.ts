@@ -29,7 +29,7 @@ async function matches(client: GitHub, snapshot: Snapshot, writes: Write[], side
   for (const w of writes) {
     invariant(![...snapshot.files.keys()].some(p => p !== w.path && p.toLowerCase() === w.path.toLowerCase()), 'Case collision; review again');
     const file = snapshot.files.get(w.path), actual = file ? await client.blob(file.sha) : null;
-    invariant((!file || file.mode === '100644') && actual === w[side], `Operation ${side} bytes changed: ${w.path}; review again`);
+    invariant((!file || file.mode === '100644') && actual === w[side], side === 'after' ? `Published operation verification mismatch: ${w.path}. The branch may already be published; use Verify published files before starting another operation.` : `Operation before bytes changed: ${w.path}; review again`);
   }
 }
 async function refAt(client: GitHub, branch: string): Promise<string | null> {
@@ -42,6 +42,16 @@ async function ensureRef(client: GitHub, branch: string, head: string, guard: ()
   await guard();
   try { await client.request('/git/refs', 'POST', { ref: `refs/heads/${branch}`, sha: head }); }
   catch (e) { if (await refAt(client, branch) !== head) throw e; }
+}
+export async function verifyPublishedOperation(client: GitHub, plan: OperationPlan, digest: string): Promise<string> {
+  invariant(await operationDigest(plan) === digest, 'Operation approval changed; review again');
+  invariant(plan.kind !== 'initialize', 'Initialization uses its own recovery');
+  await client.validateAccess();
+  invariant(canonical(client.destination) === canonical(plan.destination), 'Repository identity/visibility changed; review again');
+  const target = client.atBranch(plan.branch), after = await target.snapshot();
+  invariant(after.files.has(receiptPath(plan.operationId)), 'This operation is not published on its review branch. Generate a fresh preview; no writes were made.');
+  await matches(target, after, plan.writes, 'after');
+  return after.head;
 }
 export async function executeOperation(client: GitHub, plan: OperationPlan, digest: string, guard: () => Promise<void>): Promise<string> {
   invariant(await operationDigest(plan) === digest, 'Operation approval changed; review again');

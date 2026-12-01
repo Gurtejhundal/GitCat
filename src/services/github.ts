@@ -54,7 +54,7 @@ export class GitHub {
   async request(path: string, method = 'GET', body?: unknown): Promise<Record<string, unknown>> {
     let response: Response;
     try {
-      response = await this.fetcher.call(globalThis, `https://api.github.com${this.root}${path}`, { method, headers: { Accept: 'application/vnd.github+json', Authorization: `Bearer ${this.token}`, 'X-GitHub-Api-Version': githubApiVersion, 'Content-Type': 'application/json' }, body: body === undefined ? undefined : JSON.stringify(body), redirect: 'error', signal: AbortSignal.timeout(25_000) });
+      response = await this.fetcher.call(globalThis, `https://api.github.com${this.root}${path}`, { method, headers: { Accept: 'application/vnd.github+json', Authorization: `Bearer ${this.token}`, 'X-GitHub-Api-Version': githubApiVersion, 'Content-Type': 'application/json' }, body: body === undefined ? undefined : JSON.stringify(body), redirect: 'error', cache: 'no-store', signal: AbortSignal.timeout(25_000) });
     } catch (error) { throw new GitHubError(0, Date.now() + 60_000, 'retryable', error instanceof Error && error.name === 'TimeoutError' ? 'timeout' : 'network'); }
     if (!response.ok) {
       const retry = response.headers.get('Retry-After');

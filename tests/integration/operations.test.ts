@@ -1,10 +1,12 @@
 import 'fake-indexeddb/auto';
+import { resolve } from 'node:path';
+import { classify, initializeCpp } from '../../src/core/classification';
 import { expect, it } from 'vitest';
 import { Remote, destination } from '../fixtures/git-remote';
 import { GitHub } from '../../src/services/github';
 import { Store } from '../../src/services/storage';
 import { operationDigest, planMigration, planRollback, planInitialization, type MigrationChoice, type OperationJob } from '../../src/core/operations';
-import { approveOperation, createOperationPr, executeOperation, loadOperationFiles, saveOperation } from '../../src/services/operations';
+import { approveOperation, createOperationPr, executeOperation, loadOperationFiles, saveOperation, verifyPublishedOperation } from '../../src/services/operations';
 const choice: MigrationChoice = { path: '0136-single-number/solution.cpp', problemKey: 'leetcode:136', language: 'cpp', topicId: 'bit-manipulation', approachId: 'xor', removeOriginal: false, confirmIdentity: true };
 const guard = async () => {};
 async function setup(removeOriginal = false) {
@@ -119,4 +121,58 @@ it('existing repository sources migrate into all eight requested category folder
   expect(after.index.solutions.map(s => s.path.split('/')[0]).sort()).toEqual(categories.map(([, folder]) => folder).sort());
   for (const c of choices) expect(after.files.has(c.path)).toBe(true);
   expect(after.index.solutions.every(s => s.acceptedAt === null && s.approachId === 'manual-review')).toBe(true);
+});
+
+
+it('bypasses browser-cached mutable refs when verifying the just-published migration', async () => {
+  const { remote, plan, digest } = await setup();
+  const cache = new Map<string, Response>(); let freshRefReads = 0;
+  const fetcher: typeof fetch = async (input, init) => {
+    const url = String(input), ref = url.includes('/git/ref/heads/');
+    if (ref && init?.cache !== 'no-store' && cache.has(url)) return cache.get(url)!.clone();
+    if (ref && init?.cache === 'no-store') freshRefReads++;
+    const response = await remote.fetch(input, init);
+    if (ref && response.ok) cache.set(url, response.clone());
+    return response;
+  };
+  const client = new GitHub(destination, 'test-session-token', fetcher);
+  const commit = await executeOperation(client, plan, digest, guard);
+  expect(commit).toBe(remote.refs.get(plan.branch)); expect(freshRefReads).toBeGreaterThan(0);
+  expect(remote.commitsCreated).toBe(1); expect(remote.refWrites).toBe(1);
+});
+it('read-only published-file recovery verifies the exact receipt and does not create another commit or PR', async () => {
+  const { client, remote, plan, digest } = await setup();
+  const head = await executeOperation(client, plan, digest, guard), writes = remote.writes;
+  expect(await verifyPublishedOperation(client, plan, digest)).toBe(head);
+  expect(remote.writes).toBe(writes); expect(remote.commitsCreated).toBe(1); expect(remote.pulls).toHaveLength(0);
+  await expect(verifyPublishedOperation(client, { ...plan, message: 'tampered' }, digest)).rejects.toThrow('approval changed');
+  expect(remote.writes).toBe(writes);
+});
+it('published-file recovery fails closed for missing receipts or genuinely changed source', async () => {
+  const { client, remote, plan, digest } = await setup();
+  const before = remote.writes;
+  await expect(verifyPublishedOperation(client, plan, digest)).rejects.toMatchObject({ status: 404 });
+  expect(remote.writes).toBe(before);
+  await executeOperation(client, plan, digest, guard);
+  const main = remote.head; remote.head = remote.refs.get(plan.branch)!;
+  remote.addFile(plan.writes.find(w => w.path.endsWith('.cpp') && w.after !== null)!.path, 'later edit');
+  remote.refs.set(plan.branch, remote.head); remote.head = main;
+  const writes = remote.writes;
+  await expect(verifyPublishedOperation(client, plan, digest)).rejects.toThrow(/changed|missing/);
+  expect(remote.writes).toBe(writes);
+});
+it('unsupported implementations keep Uncategorized/manual-review paths and unknown complexity', async () => {
+  const { client, remote } = await setup();
+  const code = 'int singleNumber(vector<int>& values) { return unknown(values); }';
+  remote.addFile(choice.path, code);
+  const snapshot = await client.snapshot(); await loadOperationFiles(client, snapshot, [choice.path]);
+  await initializeCpp(resolve('public/parser/web-tree-sitter.wasm'), resolve('public/parser/tree-sitter-cpp.wasm'));
+  const { classification } = classify({ problemKey: choice.problemKey, slug: 'single-number', language: 'cpp', code, tags: ['Array', 'Hash Table'] });
+  expect(classification.topicId).toBe('uncategorized');
+  const plan = await planMigration(destination, snapshot, 'fixture-user', [{ ...choice, topicId: classification.topicId, approachId: classification.approachId }], { allowAppend: true, branch: 'gitcat/unknown-test', createPr: false });
+  const path = 'Uncategorized/LeetCode/0136-single-number/manual-review.cpp';
+  expect(plan.writes.find(w => w.path === path)?.after).toBe(snapshot.contents.get(choice.path));
+  expect(plan.warnings.some(w => w.includes('unverified'))).toBe(true); expect(remote.writes).toBe(0);
+  await executeOperation(client, plan, await operationDigest(plan), guard);
+  expect((await client.atBranch(plan.branch).snapshot()).index.solutions[0]).toMatchObject({ path, complexity: { time: null, space: null, basis: 'unknown' } });
 });

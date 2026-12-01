@@ -8,7 +8,7 @@ import { displayId, solutionPath, repositoryInput } from '../core/paths';
 import { approvalDigest, planSolution, secretWarnings } from '../core/planner';
 import { messageSource, validateMessage, type Sender } from '../core/security';
 import { migrationLanguage, operationDigest, planSolutionBranch, planMigration, planRollback, planInitialization, type MigrationChoice, type OperationJob, type OperationPlan } from '../core/operations';
-import { approveOperation, createOperationPr, executeOperation, loadOperationFiles, saveOperation } from '../services/operations';
+import { approveOperation, createOperationPr, executeOperation, loadOperationFiles, saveOperation, verifyPublishedOperation } from '../services/operations';
 import { problems, topics } from '../core/registry';
 import { scanLegacy } from '../core/migration';
 import { validateRegistry } from '../core/registry';
@@ -286,6 +286,14 @@ export default defineBackground(() => {
       if (type === 'operation-review-pr') {
         invariant(job.commitSha && job.plan.createPr && !job.prUrl && job.state !== 'committing' && canonical(job.plan.destination) === canonical(cfg.destination), 'No pending PR in this destination');
         await store.updateOperation(id, j => ({ ...j, state: 'review_pending', approvedAt: null, attempts: 0, nextAttemptAt: 0 })); return {};
+      }
+      if (type === 'operation-verify') {
+        invariant(['conflict', 'failed'].includes(job.state) && canonical(job.plan.destination) === canonical(cfg.destination), 'Operation is not awaiting published-file verification');
+        const commitSha = await verifyPublishedOperation(await github(job.plan.destination), job.plan, job.digest);
+        const needsPr = job.plan.createPr && !job.prUrl;
+        await store.updateOperation(id, j => ({ ...j, commitSha, state: needsPr ? 'pr_pending' : 'synced', approvedAt: needsPr ? null : j.approvedAt, diagnostic: null }));
+        if (!needsPr && job.plan.sourceItemId) await store.update(job.plan.sourceItemId, i => ['queued', 'committing', 'synced'].includes(i.state) ? i : ({ ...i, state: 'deferred', diagnostic: `Published to review branch ${job.plan.branch}. Merge and verify the selected base branch before counting it as synced.` }));
+        return {};
       }
       if (type === 'operation-retry') {
         invariant(job.approvedAt && ['failed', 'retryable', 'auth_required', 'pr_pending'].includes(job.state), 'Review and approve this operation again');

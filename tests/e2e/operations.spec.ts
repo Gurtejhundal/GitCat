@@ -13,7 +13,7 @@ async function connect(page: import('@playwright/test').Page) {
 async function approve(page: import('@playwright/test').Page) {
   await page.getByLabel('I have permission to publish/migrate').check();
   await page.getByLabel('I reviewed every file').check();
-  await page.getByRole('button', { name: /Approve exact operation|Approve & push migration/ }).click();
+  await page.getByRole('button', { name: /Approve exact operation|Approve & push migration|Approve remaining PR/ }).click();
 }
 test('migration UI gates all writes, publishes a review branch/PR, and offers an exact rollback', async ({ page, worker, extensionId }) => {
   await page.goto(`chrome-extension://${extensionId}/dashboard.html`); await installMock(worker);
@@ -34,7 +34,7 @@ test('migration UI gates all writes, publishes a review branch/PR, and offers an
   await page.getByLabel('Also create a draft pull request').check();
   await page.getByRole('button', { name: 'Review organized changes', exact: true }).click();
   await expect(page.getByRole('dialog')).toBeVisible();
-  await expect(page.getByRole('button', { name: /Approve exact operation|Approve & push migration/ })).toBeDisabled();
+  await expect(page.getByRole('button', { name: /Approve exact operation|Approve & push migration|Approve remaining PR/ })).toBeDisabled();
   expect(await worker.evaluate(() => (globalThis as unknown as { mock: { writes: number } }).mock.writes)).toBe(0);
   await page.keyboard.press('Escape'); await expect(page.getByRole('dialog')).not.toBeVisible();
   await page.getByRole('button', { name: /migration · review pending/ }).click();
@@ -80,7 +80,7 @@ test('a solution review branch needs fresh approval and dashboard views expose a
   await page.getByLabel('Include a draft pull request').check();
   await page.getByRole('button', { name: 'Preview branch operation' }).click();
   await expect(page.getByRole('heading', { name: 'Review solution', exact: true })).toBeVisible();
-  await expect(page.getByRole('button', { name: /Approve exact operation|Approve & push migration/ })).toBeDisabled();
+  await expect(page.getByRole('button', { name: /Approve exact operation|Approve & push migration|Approve remaining PR/ })).toBeDisabled();
   expect(await worker.evaluate(() => (globalThis as unknown as { mock: { writes: number } }).mock.writes)).toBe(0);
   await approve(page); await expect.poll(async () => (await jobs(page))[0]?.state).toBe('synced');
   expect(await worker.evaluate(() => (globalThis as unknown as { mock: { head: string } }).mock.head)).toBe('1'.padStart(40, '0'));
@@ -236,4 +236,44 @@ test('nineteen legacy sources populate eight approach categories instead of Unca
   await expect(dialog).toContainText('Dynamic-Programming/LeetCode/0053-maximum-subarray/kadane.java');
   await expect(dialog).not.toContainText('Uncategorized/');
   expect(await worker.evaluate(() => (globalThis as unknown as { mock: { writes: number } }).mock.writes)).toBe(0);
+});
+
+
+for (const needsPr of [false, true]) test(`read-only recovery of an old false conflict preserves the published commit; PR=${needsPr}`, async ({ page, worker, extensionId }) => {
+  await page.goto(`chrome-extension://${extensionId}/dashboard.html`); await installMock(worker);
+  await worker.evaluate(needsPr => {
+    const s = (globalThis as unknown as { mock: { head: string; blobs: Record<string, string>; trees: Record<string, Record<string, { sha: string; mode: string }>>; commits: Record<string, { tree: string }> } }).mock;
+    const sha = '3'.padStart(40, '0'); s.blobs[sha] = 'int singleNumber(vector<int>& nums) { int r=0; for(int n:nums) r^=n; return r; }';
+    s.trees[s.commits[s.head]!.tree]!['136-single-number/a.cpp'] = { sha, mode: '100644' };
+    if (needsPr) { const fetcher = globalThis.fetch; let denied = false; globalThis.fetch = async (input, init) => { if (String(input).endsWith('/pulls') && init?.method === 'POST' && !denied) { denied = true; return new Response('{}', { status: 403 }); } return fetcher(input, init); }; }
+  }, needsPr);
+  await connect(page); await page.getByRole('button', { name: '05 Migration' }).click(); await page.getByRole('button', { name: 'Scan', exact: true }).click();
+  await page.getByLabel('Select all sources on this page', { exact: true }).check();
+  if (needsPr) { await page.getByText('More options · branch, README, PR and dry run', { exact: true }).click(); await page.getByLabel('Also create a draft pull request').check(); }
+  await page.getByRole('button', { name: 'Review organized changes', exact: true }).click(); await approve(page);
+  await expect.poll(async () => (await jobs(page))[0]?.state).toBe(needsPr ? 'pr_pending' : 'synced');
+  const original = (await jobs(page))[0]!;
+  await worker.evaluate(async id => {
+    await new Promise<void>((resolve, reject) => {
+      const request = indexedDB.open('gitcat', 2); request.onerror = () => reject(request.error);
+      request.onsuccess = () => { const db = request.result, tx = db.transaction('operations', 'readwrite'), store = tx.objectStore('operations'), get = store.get(id);
+        get.onsuccess = () => store.put({ ...get.result, state: 'conflict', commitSha: null, diagnostic: 'Operation after bytes changed: Bit-Manipulation/LeetCode/0136-single-number/xor.cpp; review again' });
+        tx.oncomplete = () => { db.close(); resolve(); }; tx.onerror = () => reject(tx.error);
+      };
+    });
+  }, original.id);
+  await page.reload(); await page.getByRole('button', { name: '05 Migration' }).click(); await page.getByRole('button', { name: /migration · conflict/ }).click();
+  const writes = await worker.evaluate(() => (globalThis as unknown as { mock: { writes: number } }).mock.writes);
+  await page.getByRole('dialog').getByRole('button', { name: 'Verify published files' }).click();
+  await expect.poll(async () => (await jobs(page))[0]?.commitSha).toBe(original.commitSha);
+  expect(await worker.evaluate(() => (globalThis as unknown as { mock: { writes: number } }).mock.writes)).toBe(writes);
+  expect(await worker.evaluate(() => (globalThis as unknown as { mock: { head: string; refs: number } }).mock)).toMatchObject({ head: '1'.padStart(40, '0'), refs: 1 });
+  if (needsPr) {
+    expect((await jobs(page))[0]?.approvedAt).toBeNull();
+    const dialog = page.getByRole('dialog'); await expect(dialog.getByRole('button', { name: 'Retry approved operation' })).toHaveCount(0);
+    await dialog.getByRole('button', { name: 'Review remaining PR step' }).click();
+    await expect(dialog.getByRole('button', { name: 'Approve remaining PR' })).toBeDisabled();
+    await approve(page); await expect.poll(async () => (await jobs(page))[0]?.state).toBe('synced');
+    expect(await worker.evaluate(() => (globalThis as unknown as { mock: { refs: number } }).mock.refs)).toBe(1);
+  } else await expect(page.getByRole('heading', { name: 'Migration pushed' })).toBeVisible();
 });

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.5 — 2026-12-01 (local evaluation)
+
+- Bypass the browser HTTP cache for GitHub requests so post-write verification does not reuse an earlier branch head. Add a deterministic cached-ref regression. Genuine byte/index changes still fail closed.
+- Recover persisted conflict/failed operations through read-only Verify published files: validate destination, approval digest, exact receipt and every after-image before recording the existing commit locally. No duplicate commit, branch update, merge or implicit PR creation. An unfinished PR requires a fresh review/approval.
+- Show explicit verification progress and publication-aware mismatch guidance, including for older saved conflict diagnostics. Keep published branch information visible during remaining PR review.
+- Confirm the unknown-code migration fallback: Uncategorized/manual-review with unknown complexity, without promotion from metadata tags.
+- Inspect the user-approved public migration commit read-only: all 40 receipt-listed files match SHA-256, all 19 originals retain their Git blob hashes, and main remains unchanged. This is not full live capture/release acceptance.
+
 ## 0.3.4 — 2026-12-01 (local evaluation)
 
 - Fix the all-Uncategorized result for the inspected legacy repository: add 17 conservative C++ whole-program shapes with per-function variable normalization and a separately parsed Java Kadane shape. Match every call, operator, bound and return; reject altered or extra work rather than route by problem tags. Old broader structural rules remain available.

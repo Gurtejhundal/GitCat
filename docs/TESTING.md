@@ -2,7 +2,7 @@
 
 ## Automated checks
 
-Latest completed verification: 141 Vitest tests and 5 Python importer tests passed; the browser suite is also required separately. Final browser counts are recorded in `verification.json`.
+Latest completed verification: 145 Vitest tests and 5 Python importer tests passed; the browser suite is also required separately. Final browser counts are recorded in `verification.json`.
 
 Run `npm run check` for lint, strict typecheck, Vitest, Python importer tests, production build and packaged-output assertions. Run `npm run test:e2e` separately after installing Playwright Chromium. Development environment: Node 24.21.0, npm 11.19.0, Python 3.14.4, WXT 0.21.5, Chrome 155.0.8059.84. Exact dependency versions/integrities are in `package-lock.json`.
 
@@ -80,3 +80,11 @@ The category regression uses existing synthetic repository files to verify Array
 Seventeen independent C++ algorithm fixtures test complete-program recognition, renamed variables/comments, rejection of extra executable work and unrelated problem identities. Additional negatives change sorting calls, compaction writes, prefix accumulation, Kadane recurrence and recursive child traversal. Java has a separate real WASM parser test for Kadane plus wrong recurrence/call/extra work/parse-error/unsupported-language rejection. Namespace qualification is tested. Complexity is medium-confidence with explicit assumptions. The temporary own-repository audit verified all nineteen Git blob hashes and classified the actual sources without adding those source files to the project.
 
 A real Chrome MV3 fixture scan contains nineteen independently authored files representing these approaches. It verifies eight exact category counts, no Uncategorized result, separate Java and C++ paths, an output-prefix destination and zero GitHub writes before review. Standard parser-unavailable, worker restart, race, duplicate and approval regressions remain required. Build verification checks both grammar files' WASM headers and bundled MIT notices. No new screenshot is needed for this classifier-only change.
+
+## Published verification and unknown fallback (0.3.5)
+
+- Model a browser HTTP cache retaining a successful old ref response; the just-published operation verifies correctly using no-store, with one commit and one ref update.
+- Verify published files read-only, reject altered digests, missing receipts and genuinely changed indexed source, and assert no additional writes/commits/PRs.
+- Classify an unsupported C++ implementation with misleading Array/Hash Table tags, then migrate its exact bytes under Uncategorized/manual-review. Confirm unknown TC/SC and retained unverified warning.
+- Browser fixtures seed an old false-conflict job around a genuinely published mock commit. Verify recovery with and without an unfinished PR: existing commit preserved, no verification writes, unchanged main/ref count, and a fresh explicit PR approval before any remaining PR write.
+- Independently inspect the actual public migration commit/receipt: 40 SHA-256 after-images match and 19 original Git blobs remain unchanged. This read-only audit does not prove the user's Chrome cache caused the original error or complete live extension recovery.
