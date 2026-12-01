@@ -1,0 +1,616 @@
+{
+  "version": 1,
+  "classifierVersion": "semantic-4:2026-11-27:4113a4d8eb34:2026-12-01.1",
+  "corpus": "Authored synthetic fixtures, not a representative sample of all accepted programs",
+  "cases": 75,
+  "knownPositiveCases": 35,
+  "correct": 75,
+  "classified": 35,
+  "falsePositiveCases": 0,
+  "limits": [
+    "Graph and unmodelled DP examples deliberately remain unknown.",
+    "Parser availability is not technique coverage. No global accuracy or full approach coverage is claimed."
+  ],
+  "results": [
+    {
+      "id": "legacy-1",
+      "language": "cpp",
+      "expected": "arrays/brute-force",
+      "actual": "arrays/brute-force",
+      "correct": true,
+      "classified": true
+    },
+    {
+      "id": "hidden-work-1",
+      "language": "cpp",
+      "expected": "uncategorized/manual-review",
+      "actual": "uncategorized/manual-review",
+      "correct": true,
+      "classified": false
+    },
+    {
+      "id": "legacy-136",
+      "language": "cpp",
+      "expected": "bit-manipulation/xor",
+      "actual": "bit-manipulation/xor",
+      "correct": true,
+      "classified": true
+    },
+    {
+      "id": "hidden-work-136",
+      "language": "cpp",
+      "expected": "uncategorized/manual-review",
+      "actual": "uncategorized/manual-review",
+      "correct": true,
+      "classified": false
+    },
+    {
+      "id": "legacy-977",
+      "language": "cpp",
+      "expected": "sorting/sort-squares",
+      "actual": "sorting/sort-squares",
+      "correct": true,
+      "classified": true
+    },
+    {
+      "id": "hidden-work-977",
+      "language": "cpp",
+      "expected": "uncategorized/manual-review",
+      "actual": "uncategorized/manual-review",
+      "correct": true,
+      "classified": false
+    },
+    {
+      "id": "legacy-13",
+      "language": "cpp",
+      "expected": "strings/subtractive-scan",
+      "actual": "strings/subtractive-scan",
+      "correct": true,
+      "classified": true
+    },
+    {
+      "id": "hidden-work-13",
+      "language": "cpp",
+      "expected": "uncategorized/manual-review",
+      "actual": "uncategorized/manual-review",
+      "correct": true,
+      "classified": false
+    },
+    {
+      "id": "legacy-1365",
+      "language": "cpp",
+      "expected": "arrays/brute-force",
+      "actual": "arrays/brute-force",
+      "correct": true,
+      "classified": true
+    },
+    {
+      "id": "hidden-work-1365",
+      "language": "cpp",
+      "expected": "uncategorized/manual-review",
+      "actual": "uncategorized/manual-review",
+      "correct": true,
+      "classified": false
+    },
+    {
+      "id": "legacy-1431",
+      "language": "cpp",
+      "expected": "arrays/max-then-scan",
+      "actual": "arrays/max-then-scan",
+      "correct": true,
+      "classified": true
+    },
+    {
+      "id": "hidden-work-1431",
+      "language": "cpp",
+      "expected": "uncategorized/manual-review",
+      "actual": "uncategorized/manual-review",
+      "correct": true,
+      "classified": false
+    },
+    {
+      "id": "legacy-1470",
+      "language": "cpp",
+      "expected": "arrays/interleave",
+      "actual": "arrays/interleave",
+      "correct": true,
+      "classified": true
+    },
+    {
+      "id": "hidden-work-1470",
+      "language": "cpp",
+      "expected": "uncategorized/manual-review",
+      "actual": "uncategorized/manual-review",
+      "correct": true,
+      "classified": false
+    },
+    {
+      "id": "legacy-1480",
+      "language": "cpp",
+      "expected": "prefix-sum/output-prefix",
+      "actual": "prefix-sum/output-prefix",
+      "correct": true,
+      "classified": true
+    },
+    {
+      "id": "hidden-work-1480",
+      "language": "cpp",
+      "expected": "uncategorized/manual-review",
+      "actual": "uncategorized/manual-review",
+      "correct": true,
+      "classified": false
+    },
+    {
+      "id": "legacy-1512",
+      "language": "cpp",
+      "expected": "arrays/brute-force",
+      "actual": "arrays/brute-force",
+      "correct": true,
+      "classified": true
+    },
+    {
+      "id": "hidden-work-1512",
+      "language": "cpp",
+      "expected": "uncategorized/manual-review",
+      "actual": "uncategorized/manual-review",
+      "correct": true,
+      "classified": false
+    },
+    {
+      "id": "legacy-1672",
+      "language": "cpp",
+      "expected": "arrays/row-sum",
+      "actual": "arrays/row-sum",
+      "correct": true,
+      "classified": true
+    },
+    {
+      "id": "hidden-work-1672",
+      "language": "cpp",
+      "expected": "uncategorized/manual-review",
+      "actual": "uncategorized/manual-review",
+      "correct": true,
+      "classified": false
+    },
+    {
+      "id": "legacy-1920",
+      "language": "cpp",
+      "expected": "arrays/indexed-copy",
+      "actual": "arrays/indexed-copy",
+      "correct": true,
+      "classified": true
+    },
+    {
+      "id": "hidden-work-1920",
+      "language": "cpp",
+      "expected": "uncategorized/manual-review",
+      "actual": "uncategorized/manual-review",
+      "correct": true,
+      "classified": false
+    },
+    {
+      "id": "legacy-1929",
+      "language": "cpp",
+      "expected": "arrays/double-copy",
+      "actual": "arrays/double-copy",
+      "correct": true,
+      "classified": true
+    },
+    {
+      "id": "hidden-work-1929",
+      "language": "cpp",
+      "expected": "uncategorized/manual-review",
+      "actual": "uncategorized/manual-review",
+      "correct": true,
+      "classified": false
+    },
+    {
+      "id": "legacy-217",
+      "language": "cpp",
+      "expected": "sorting/sort-scan",
+      "actual": "sorting/sort-scan",
+      "correct": true,
+      "classified": true
+    },
+    {
+      "id": "hidden-work-217",
+      "language": "cpp",
+      "expected": "uncategorized/manual-review",
+      "actual": "uncategorized/manual-review",
+      "correct": true,
+      "classified": false
+    },
+    {
+      "id": "legacy-26",
+      "language": "cpp",
+      "expected": "two-pointers/compaction",
+      "actual": "two-pointers/compaction",
+      "correct": true,
+      "classified": true
+    },
+    {
+      "id": "hidden-work-26",
+      "language": "cpp",
+      "expected": "uncategorized/manual-review",
+      "actual": "uncategorized/manual-review",
+      "correct": true,
+      "classified": false
+    },
+    {
+      "id": "legacy-283",
+      "language": "cpp",
+      "expected": "two-pointers/compaction",
+      "actual": "two-pointers/compaction",
+      "correct": true,
+      "classified": true
+    },
+    {
+      "id": "hidden-work-283",
+      "language": "cpp",
+      "expected": "uncategorized/manual-review",
+      "actual": "uncategorized/manual-review",
+      "correct": true,
+      "classified": false
+    },
+    {
+      "id": "legacy-53",
+      "language": "cpp",
+      "expected": "dynamic-programming/kadane",
+      "actual": "dynamic-programming/kadane",
+      "correct": true,
+      "classified": true
+    },
+    {
+      "id": "hidden-work-53",
+      "language": "cpp",
+      "expected": "uncategorized/manual-review",
+      "actual": "uncategorized/manual-review",
+      "correct": true,
+      "classified": false
+    },
+    {
+      "id": "legacy-94",
+      "language": "cpp",
+      "expected": "trees/recursive-inorder",
+      "actual": "trees/recursive-inorder",
+      "correct": true,
+      "classified": true
+    },
+    {
+      "id": "hidden-work-94",
+      "language": "cpp",
+      "expected": "uncategorized/manual-review",
+      "actual": "uncategorized/manual-review",
+      "correct": true,
+      "classified": false
+    },
+    {
+      "id": "xor-cpp-0",
+      "language": "cpp",
+      "expected": "bit-manipulation/xor",
+      "actual": "bit-manipulation/xor",
+      "correct": true,
+      "classified": true
+    },
+    {
+      "id": "invalid-xor-cpp-0",
+      "language": "cpp",
+      "expected": "uncategorized/manual-review",
+      "actual": "uncategorized/manual-review",
+      "correct": true,
+      "classified": false
+    },
+    {
+      "id": "xor-cpp-1",
+      "language": "cpp",
+      "expected": "bit-manipulation/xor",
+      "actual": "bit-manipulation/xor",
+      "correct": true,
+      "classified": true
+    },
+    {
+      "id": "invalid-xor-cpp-1",
+      "language": "cpp",
+      "expected": "uncategorized/manual-review",
+      "actual": "uncategorized/manual-review",
+      "correct": true,
+      "classified": false
+    },
+    {
+      "id": "xor-cpp-2",
+      "language": "cpp",
+      "expected": "bit-manipulation/xor",
+      "actual": "bit-manipulation/xor",
+      "correct": true,
+      "classified": true
+    },
+    {
+      "id": "invalid-xor-cpp-2",
+      "language": "cpp",
+      "expected": "uncategorized/manual-review",
+      "actual": "uncategorized/manual-review",
+      "correct": true,
+      "classified": false
+    },
+    {
+      "id": "xor-java-3",
+      "language": "java",
+      "expected": "bit-manipulation/xor",
+      "actual": "bit-manipulation/xor",
+      "correct": true,
+      "classified": true
+    },
+    {
+      "id": "invalid-xor-java-3",
+      "language": "java",
+      "expected": "uncategorized/manual-review",
+      "actual": "uncategorized/manual-review",
+      "correct": true,
+      "classified": false
+    },
+    {
+      "id": "xor-java-4",
+      "language": "java",
+      "expected": "bit-manipulation/xor",
+      "actual": "bit-manipulation/xor",
+      "correct": true,
+      "classified": true
+    },
+    {
+      "id": "invalid-xor-java-4",
+      "language": "java",
+      "expected": "uncategorized/manual-review",
+      "actual": "uncategorized/manual-review",
+      "correct": true,
+      "classified": false
+    },
+    {
+      "id": "xor-python3-5",
+      "language": "python3",
+      "expected": "bit-manipulation/xor",
+      "actual": "bit-manipulation/xor",
+      "correct": true,
+      "classified": true
+    },
+    {
+      "id": "invalid-xor-python3-5",
+      "language": "python3",
+      "expected": "uncategorized/manual-review",
+      "actual": "uncategorized/manual-review",
+      "correct": true,
+      "classified": false
+    },
+    {
+      "id": "xor-python3-6",
+      "language": "python3",
+      "expected": "bit-manipulation/xor",
+      "actual": "bit-manipulation/xor",
+      "correct": true,
+      "classified": true
+    },
+    {
+      "id": "invalid-xor-python3-6",
+      "language": "python3",
+      "expected": "uncategorized/manual-review",
+      "actual": "uncategorized/manual-review",
+      "correct": true,
+      "classified": false
+    },
+    {
+      "id": "xor-javascript-7",
+      "language": "javascript",
+      "expected": "bit-manipulation/xor",
+      "actual": "bit-manipulation/xor",
+      "correct": true,
+      "classified": true
+    },
+    {
+      "id": "invalid-xor-javascript-7",
+      "language": "javascript",
+      "expected": "uncategorized/manual-review",
+      "actual": "uncategorized/manual-review",
+      "correct": true,
+      "classified": false
+    },
+    {
+      "id": "xor-javascript-8",
+      "language": "javascript",
+      "expected": "bit-manipulation/xor",
+      "actual": "bit-manipulation/xor",
+      "correct": true,
+      "classified": true
+    },
+    {
+      "id": "invalid-xor-javascript-8",
+      "language": "javascript",
+      "expected": "uncategorized/manual-review",
+      "actual": "uncategorized/manual-review",
+      "correct": true,
+      "classified": false
+    },
+    {
+      "id": "xor-javascript-9",
+      "language": "javascript",
+      "expected": "bit-manipulation/xor",
+      "actual": "bit-manipulation/xor",
+      "correct": true,
+      "classified": true
+    },
+    {
+      "id": "invalid-xor-javascript-9",
+      "language": "javascript",
+      "expected": "uncategorized/manual-review",
+      "actual": "uncategorized/manual-review",
+      "correct": true,
+      "classified": false
+    },
+    {
+      "id": "xor-typescript-10",
+      "language": "typescript",
+      "expected": "bit-manipulation/xor",
+      "actual": "bit-manipulation/xor",
+      "correct": true,
+      "classified": true
+    },
+    {
+      "id": "invalid-xor-typescript-10",
+      "language": "typescript",
+      "expected": "uncategorized/manual-review",
+      "actual": "uncategorized/manual-review",
+      "correct": true,
+      "classified": false
+    },
+    {
+      "id": "xor-typescript-11",
+      "language": "typescript",
+      "expected": "bit-manipulation/xor",
+      "actual": "bit-manipulation/xor",
+      "correct": true,
+      "classified": true
+    },
+    {
+      "id": "invalid-xor-typescript-11",
+      "language": "typescript",
+      "expected": "uncategorized/manual-review",
+      "actual": "uncategorized/manual-review",
+      "correct": true,
+      "classified": false
+    },
+    {
+      "id": "java-kadane",
+      "language": "java",
+      "expected": "dynamic-programming/kadane",
+      "actual": "dynamic-programming/kadane",
+      "correct": true,
+      "classified": true
+    },
+    {
+      "id": "rotation-reversal",
+      "language": "cpp",
+      "expected": "arrays/reversal",
+      "actual": "arrays/reversal",
+      "correct": true,
+      "classified": true
+    },
+    {
+      "id": "rotation-missing-reversal",
+      "language": "cpp",
+      "expected": "uncategorized/manual-review",
+      "actual": "uncategorized/manual-review",
+      "correct": true,
+      "classified": false
+    },
+    {
+      "id": "binary-search",
+      "language": "cpp",
+      "expected": "searching/binary-search",
+      "actual": "searching/binary-search",
+      "correct": true,
+      "classified": true
+    },
+    {
+      "id": "graph-unmodelled",
+      "language": "python3",
+      "expected": "uncategorized/manual-review",
+      "actual": "uncategorized/manual-review",
+      "correct": true,
+      "classified": false
+    },
+    {
+      "id": "dp-unmodelled",
+      "language": "javascript",
+      "expected": "uncategorized/manual-review",
+      "actual": "uncategorized/manual-review",
+      "correct": true,
+      "classified": false
+    },
+    {
+      "id": "js-for-in-keys",
+      "language": "javascript",
+      "expected": "uncategorized/manual-review",
+      "actual": "uncategorized/manual-review",
+      "correct": true,
+      "classified": false
+    },
+    {
+      "id": "xor-wrong-index",
+      "language": "cpp",
+      "expected": "uncategorized/manual-review",
+      "actual": "uncategorized/manual-review",
+      "correct": true,
+      "classified": false
+    },
+    {
+      "id": "contains-duplicate-hash-set-range",
+      "language": "cpp",
+      "expected": "hashing/hash-set",
+      "actual": "hashing/hash-set",
+      "correct": true,
+      "classified": true
+    },
+    {
+      "id": "contains-duplicate-hash-set-indexed",
+      "language": "cpp",
+      "expected": "hashing/hash-set",
+      "actual": "hashing/hash-set",
+      "correct": true,
+      "classified": true
+    },
+    {
+      "id": "move-zeroes-swap",
+      "language": "cpp",
+      "expected": "two-pointers/swap-compaction",
+      "actual": "two-pointers/swap-compaction",
+      "correct": true,
+      "classified": true
+    },
+    {
+      "id": "move-zeroes-wrong-swap-index",
+      "language": "cpp",
+      "expected": "uncategorized/manual-review",
+      "actual": "uncategorized/manual-review",
+      "correct": true,
+      "classified": false
+    },
+    {
+      "id": "contains-duplicate-inverted-result",
+      "language": "cpp",
+      "expected": "uncategorized/manual-review",
+      "actual": "uncategorized/manual-review",
+      "correct": true,
+      "classified": false
+    },
+    {
+      "id": "maximum-subarray-brute-manual",
+      "language": "cpp",
+      "expected": "uncategorized/manual-review",
+      "actual": "uncategorized/manual-review",
+      "correct": true,
+      "classified": false
+    },
+    {
+      "id": "binary-search-python-manual",
+      "language": "python3",
+      "expected": "uncategorized/manual-review",
+      "actual": "uncategorized/manual-review",
+      "correct": true,
+      "classified": false
+    },
+    {
+      "id": "graph-dfs-complete-manual",
+      "language": "python3",
+      "expected": "uncategorized/manual-review",
+      "actual": "uncategorized/manual-review",
+      "correct": true,
+      "classified": false
+    },
+    {
+      "id": "dp-climbing-stairs-complete-manual",
+      "language": "javascript",
+      "expected": "uncategorized/manual-review",
+      "actual": "uncategorized/manual-review",
+      "correct": true,
+      "classified": false
+    }
+  ]
+}

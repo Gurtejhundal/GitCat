@@ -1,11 +1,10 @@
 /* oxlint-disable no-control-regex -- Trust-boundary validators deliberately reject control characters. */
 import { invariant, object, text, validateCode, type Submission } from '../core/domain';
+import { PendingVerdict, RejectedSubmission, type PlatformAdapter } from './platform';
+export { PendingVerdict, RejectedSubmission } from './platform';
 import { safeSegment } from '../core/paths';
 export const adapterVersion = 'leetcode-detail-1';
-export interface PlatformAdapter { id: 'leetcode'; capabilities: { capture: boolean; history: boolean; metadata: boolean }; normalize(raw: unknown): Promise<Submission> }
 export const capabilities = { capture: true, history: false, metadata: true } as const;
-export class PendingVerdict extends Error {}
-export class RejectedSubmission extends Error {}
 const numberOrNull = (value: unknown, max = Number.MAX_SAFE_INTEGER): number | null => {
   if (value === undefined || value === null) return null;
   invariant(typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= max, 'Invalid judge metric');
@@ -75,3 +74,5 @@ export function submissionIdFromUrl(url: string): string | null {
   if (parsed.origin !== 'https://leetcode.com') return null;
   return parsed.pathname.match(/^\/(?:problems\/[a-z0-9-]+\/)?submissions\/(?:detail\/)?([1-9][0-9]*)\/?$/)?.[1] ?? null;
 }
+
+export const leetcodeAdapter: PlatformAdapter<CaptureContext> = { id: 'leetcode', version: adapterVersion, capabilities, normalize: normalizeDetail, fetchAccepted };

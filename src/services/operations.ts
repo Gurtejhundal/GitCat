@@ -1,7 +1,7 @@
 import { canonical, invariant, object, type Write } from '../core/domain';
 import { operationDigest, receiptPath, type OperationPlan } from '../core/operations';
 import type { Snapshot } from '../core/planner';
-import { GitHub, GitHubError } from './github';
+import { assertIndexedFiles, GitHub, GitHubError } from './github';
 import type { Store } from './storage';
 
 export async function saveOperation(store: Store, accountKey: string, plan: OperationPlan): Promise<string> {
@@ -48,7 +48,7 @@ export async function verifyPublishedOperation(client: GitHub, plan: OperationPl
   invariant(plan.kind !== 'initialize', 'Initialization uses its own recovery');
   await client.validateAccess();
   invariant(canonical(client.destination) === canonical(plan.destination), 'Repository identity/visibility changed; review again');
-  const target = client.atBranch(plan.branch), after = await target.snapshot();
+  const target = client.atBranch(plan.branch), after = await target.snapshot(undefined, plan.allowInconsistentResult === true);
   invariant(after.files.has(receiptPath(plan.operationId)), 'This operation is not published on its review branch. Generate a fresh preview; no writes were made.');
   await matches(target, after, plan.writes, 'after');
   return after.head;
@@ -73,26 +73,26 @@ export async function executeOperation(client: GitHub, plan: OperationPlan, dige
   const target = client.atBranch(plan.branch);
   const targetHead = await refAt(client, plan.branch);
   if (targetHead) {
-    const after = await target.snapshot();
-    if (after.files.has(receiptPath(plan.operationId))) { await matches(target, after, plan.writes, 'after'); return after.head; }
+    const after = await target.snapshot(undefined, plan.kind === 'reconcile' || plan.allowInconsistentResult === true);
+    if (after.files.has(receiptPath(plan.operationId))) { if (!plan.allowInconsistentResult) assertIndexedFiles(after.index, after.files); await matches(target, after, plan.writes, 'after'); return after.head; }
     invariant(targetHead === plan.baseHead, 'Review branch changed without this operation; create a new preview');
   }
   invariant(plan.preparedAt.slice(0, 10) === new Date().toISOString().slice(0, 10), 'Operation preview expired; generate a new review');
-  const base = await client.snapshot(); invariant(base.head === plan.baseHead, 'Base branch advanced; scan and review again');
+  const base = await client.snapshot(undefined, plan.kind === 'reconcile'); invariant(base.head === plan.baseHead, 'Base branch advanced; scan and review again');
   await matches(client, base, plan.writes, 'before');
   invariant(plan.backupBranch && plan.baseHead, 'Missing backup head');
   await ensureRef(client, plan.backupBranch, plan.baseHead, guard);
   await ensureRef(client, plan.branch, plan.baseHead, guard);
-  const latest = await target.snapshot(); await matches(target, latest, plan.writes, 'before');
+  const latest = await target.snapshot(undefined, plan.kind === 'reconcile'); await matches(target, latest, plan.writes, 'before');
   const commit = await target.writeCommit(plan.writes, latest.tree, latest.head, plan.message);
   await client.validateAccess(); invariant(canonical(client.destination) === canonical(plan.destination), 'Visibility changed before publication');
   await guard();
   try { await target.request(`/git/refs/heads/${encodeURIComponent(plan.branch)}`, 'PATCH', { sha: commit, force: false }); }
   catch (e) {
-    const after = await target.snapshot(); if (!after.files.has(receiptPath(plan.operationId))) throw e;
+    const after = await target.snapshot(undefined, plan.allowInconsistentResult === true); if (!after.files.has(receiptPath(plan.operationId))) throw e;
     await matches(target, after, plan.writes, 'after'); return after.head;
   }
-  const after = await target.snapshot(); await matches(target, after, plan.writes, 'after'); return after.head;
+  const after = await target.snapshot(undefined, plan.allowInconsistentResult === true); await matches(target, after, plan.writes, 'after'); return after.head;
 }
 export async function createOperationPr(client: GitHub, plan: OperationPlan, guard: () => Promise<void>, expectedHead?: string): Promise<string> {
   invariant(!expectedHead || await refAt(client, plan.branch) === expectedHead, 'Published branch advanced before PR creation; review it manually');

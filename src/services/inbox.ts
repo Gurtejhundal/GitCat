@@ -5,10 +5,12 @@ import { approvalDigest } from '../core/planner';
 import { Store } from './storage';
 export async function captureItem(submission: Submission, store: Store): Promise<Item> {
   const id = eventKey(submission);
-  const existing = (await store.all<Item>('items')).find(i => i.id === id);
+  const existing = await store.get<Item>('items', id) ?? await store.get<Item>('history', id);
   if (existing) {
-    invariant(existing.submission.code === submission.code && existing.submission.problemKey === submission.problemKey && existing.submission.language === submission.language, 'Immutable submission changed; capture refused');
-    return existing;
+    invariant(existing.exactHash === await sha256(submission.code) && existing.submission.problemKey === submission.problemKey && existing.submission.language === submission.language, 'Immutable submission changed; capture refused');
+    const restored = { ...existing, submission };
+    if (!existing.submission.code) await store.put('items', restored);
+    return restored;
   }
   const { classification, candidates } = classify(submission);
   const item: Item = {

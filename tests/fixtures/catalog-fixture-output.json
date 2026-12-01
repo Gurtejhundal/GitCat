@@ -27,7 +27,7 @@
         {
           "topicId": "arrays",
           "approachId": "brute-force",
-          "time": "O(n²)",
+          "time": "O(n\u00b2)",
           "space": "O(1)",
           "basis": "rule-estimate",
           "status": "candidate"
@@ -80,6 +80,14 @@
           "approachId": "extra-array",
           "time": "O(n)",
           "space": "O(n)",
+          "basis": "rule-estimate",
+          "status": "candidate"
+        },
+        {
+          "topicId": "two-pointers",
+          "approachId": "swap-compaction",
+          "time": "O(n)",
+          "space": "O(1)",
           "basis": "rule-estimate",
           "status": "candidate"
         }

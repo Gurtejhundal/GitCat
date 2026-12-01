@@ -1,19 +1,19 @@
 import { canonical, gitBlobSha, invariant, sha256, type Destination, type Write, type Plan } from './domain';
 import { activitySvg, appendSyncEvent } from './activity';
 import { implementationKey, variantPath } from './dedupe';
-import { safeSegment, solutionPath, validateDestination, validateRepoPath } from './paths';
+import { platforms, safeSegment, solutionPath, validateDestination, validateRepoPath } from './paths';
 import { managedBlock, problemReadme, rootReadme } from './readme';
-import { problems } from './registry';
+import { problems, topics } from './registry';
 import { userClassification } from './classification';
 import { migrationLanguage } from './migration';
 import type { Snapshot } from './planner';
 
 export interface MigrationChoice { path: string; problemKey: string; topicId: string; approachId: string; language: string; removeOriginal: boolean; confirmIdentity: boolean; manualProblem?: { frontendId: string; slug: string; title: string } }
 export interface OperationPlan {
-  operationId: string; kind: 'migration' | 'rollback' | 'initialize' | 'solution'; destination: Destination;
+  operationId: string; kind: 'migration' | 'rollback' | 'initialize' | 'solution' | 'reconcile'; destination: Destination;
   baseHead: string | null; branch: string; backupBranch: string | null; createPr: boolean;
   writes: Write[]; message: string; warnings: string[]; preparedAt: string;
-  sourceItemId?: string;
+  sourceItemId?: string; allowInconsistentResult?: boolean;
 }
 export interface OperationJob {
   id: string; accountKey: string; plan: OperationPlan; digest: string; approvedAt: string | null;
@@ -112,7 +112,7 @@ export async function planRollback(original: OperationPlan, destination: Destina
     writes.push({ path: w.path, before: w.after, after: w.before });
   }
   const id = crypto.randomUUID();
-  return finish({ operationId: id, kind: 'rollback', destination, baseHead: snapshot.head, branch, backupBranch: `gitcat/backup/${id}`, createPr, writes, message: `gitcat: revert migration ${original.operationId}\n\nGitCat operation: ${id}`, warnings: ['Creates a new revert commit on a review branch. Existing Git history and the original receipt are preserved.'], preparedAt: new Date().toISOString() });
+  return finish({ operationId: id, kind: 'rollback', destination, baseHead: snapshot.head, branch, backupBranch: `gitcat/backup/${id}`, createPr, writes, message: `gitcat: revert migration ${original.operationId}\n\nGitCat operation: ${id}`, ...(original.kind === 'reconcile' ? { allowInconsistentResult: true } : {}), warnings: ['Creates a new revert commit on a review branch. Existing Git history and the original receipt are preserved.', ...(original.kind === 'reconcile' ? ['Restores the prior inconsistent index; inspect and reconcile it again before syncing. Source files remain unchanged.'] : [])], preparedAt: new Date().toISOString() });
 }
 export async function planSolutionBranch(plan: Plan, branch: string, createPr: boolean): Promise<OperationPlan> {
   return finish({ operationId: plan.operationId, kind: 'solution', destination: plan.destination, sourceItemId: plan.itemId, baseHead: plan.baseHead, branch, backupBranch: `gitcat/backup/${plan.operationId}`, createPr, writes: structuredClone(plan.writes), message: plan.message, warnings: [...plan.warnings, 'Publish to a separate review branch; the selected base branch is unchanged until you merge.'], preparedAt: plan.solution.pushedAt });
@@ -121,4 +121,54 @@ export function planInitialization(destination: Destination, readme: string): Op
   invariant(readme.trim() && readme.length <= 100_000 && readme.isWellFormed() && !readme.includes('\0'), 'Enter a valid initial README');
   const id = crypto.randomUUID();
   return { operationId: id, kind: 'initialize', destination, baseHead: null, branch: destination.branch, backupBranch: null, createPr: false, writes: [{ path: 'README.md', before: null, after: `${readme}\n\n<!-- gitcat:init:${id} -->\n` }], message: `gitcat: initialize repository\n\nGitCat operation: ${id}`, warnings: ['Creates the initial README commit on the displayed default branch. No solution is published.'], preparedAt: new Date().toISOString() };
+}
+
+
+export interface ReconcileChoice { solutionId: string; action: 'adopt' | 'rename' | 'remove-record'; path?: string }
+export function repositoryIssues(snapshot: Snapshot) {
+  const indexed = new Set(snapshot.index.solutions.map(s => s.path));
+  return snapshot.index.solutions.filter(s => snapshot.files.get(s.path)?.mode !== '100644' || snapshot.files.get(s.path)?.sha !== s.blobSha1).map(s => ({
+    solution: s, status: snapshot.files.has(s.path) ? 'modified' : 'missing',
+    renamedPaths: [...snapshot.files].filter(([path, file]) => file.mode === '100644' && file.sha === s.blobSha1 && !indexed.has(path) && path.split('/')[1] === platforms[s.platform] && topics.some(t => t.folder === path.split('/')[0])).map(([path]) => path),
+  }));
+}
+export async function planReconciliation(destination: Destination, snapshot: Snapshot, choices: ReconcileChoice[], branch: string, allowAppend: boolean): Promise<OperationPlan> {
+  invariant(choices.length > 0 && choices.length <= 50 && new Set(choices.map(c => c.solutionId)).size === choices.length, 'Choose 1–50 distinct reconciliation actions');
+  const id = crypto.randomUUID(), preparedAt = new Date().toISOString(), solutions = [...snapshot.index.solutions], affected = new Map<string, string>();
+  const issues = repositoryIssues(snapshot);
+  invariant(issues.every(issue => choices.some(c => c.solutionId === issue.solution.id)), 'Reconcile every inconsistent record in this batch before publishing a valid index');
+  invariant(issues.length <= 50, 'More than 50 inconsistent records; export and reconcile the index manually before using GitCat');
+  for (const choice of choices) {
+    const issue = issues.find(i => i.solution.id === choice.solutionId); invariant(issue, 'Record is no longer inconsistent; rescan');
+    const old = issue.solution; affected.set(old.path.slice(0, old.path.lastIndexOf('/')), old.problemKey);
+    const index = solutions.findIndex(s => s.id === old.id); solutions.splice(index, 1);
+    if (choice.action === 'remove-record') continue;
+    invariant(choice.action === 'adopt' && issue.status === 'modified' || choice.action === 'rename' && choice.path && issue.renamedPaths.includes(choice.path), 'Choose an inspected modified file or exact renamed copy');
+    const path = choice.action === 'adopt' ? old.path : choice.path!; validateRepoPath(path);
+    const file = snapshot.files.get(path), code = snapshot.contents.get(path);
+    invariant(file?.mode === '100644' && code !== undefined && code.length <= 512_000 && code.isWellFormed() && !code.includes('\0') && await gitBlobSha(code) === file.sha, 'Read and verify the actual regular source before reconciliation');
+    const hash = await sha256(code), topic = topics.find(t => t.folder === path.split('/')[0]);
+    invariant(topic && path.split('/')[1] === platforms[old.platform] && migrationLanguage(path) === old.language, 'Keep a supported topic/platform/language path');
+    invariant(!solutions.some(s => s.path.toLowerCase() === path.toLowerCase() || implementationKey(s) === implementationKey({ ...old, exactHash: hash })), 'Reconciliation would duplicate another indexed implementation');
+    solutions.push({ ...old, id: await sha256(implementationKey({ ...old, exactHash: hash })), path, exactHash: hash, blobSha1: file.sha, topicId: topic.id,
+      ...(hash !== old.exactHash ? { approachId: 'manual-review', submissionId: `external:${hash.slice(0, 20)}`, acceptedAt: null, provenance: 'legacy-import' as const, runtimeMs: null, memoryBytes: null, runtimePercentile: null, memoryPercentile: null, complexity: { time: null, space: null, basis: 'unknown' as const, assumptions: [] } } : {}), operationId: id, pushedAt: preparedAt });
+    affected.set(path.slice(0, path.lastIndexOf('/')), old.problemKey);
+  }
+  const writes: Write[] = [];
+  const add = (path: string, content: string) => {
+    const file = snapshot.files.get(path), before = snapshot.contents.get(path) ?? null;
+    invariant(!file || file.mode === '100644' && before !== null, `Read regular managed file before reconciliation: ${path}`);
+    if (before !== content) writes.push({ path, before, after: content });
+  };
+  solutions.sort((a, b) => a.id.localeCompare(b.id));
+  const activity = appendSyncEvent(snapshot.index, { operationId: id, at: preparedAt, kind: 'reconcile' });
+  add('.gitcat/index.json', JSON.stringify({ schemaVersion: 2, solutions, activity }, null, 2) + '\n');
+  add('.gitcat/schema-version.json', '{"schemaVersion":2}\n'); add('.gitcat/activity.svg', activitySvg(activity, preparedAt));
+  add('README.md', managedBlock(snapshot.contents.get('README.md') ?? null, rootReadme(solutions, activity, preparedAt), allowAppend));
+  for (const [directory, problemKey] of affected) {
+    const rows = solutions.filter(s => s.problemKey === problemKey);
+    add(`${directory}/README.md`, managedBlock(snapshot.contents.get(`${directory}/README.md`) ?? null, rows.length ? problemReadme(rows, directory) : 'No active GitCat implementations remain for this problem. External files and personal notes are preserved.', allowAppend));
+  }
+  return finish({ operationId: id, kind: 'reconcile', destination, baseHead: snapshot.head, branch, backupBranch: `gitcat/backup/${id}`, createPr: false, writes,
+    message: `gitcat: reconcile reviewed repository metadata\n\nGitCat operation: ${id}`, warnings: ['This operation changes only the index and managed documentation. It never deletes, overwrites or restores external source code.', 'Adopting modified bytes resets verdict, performance, approach and complexity to unverified. An unchanged rename preserves established provenance. Merge and verify the review branch yourself.'], preparedAt });
 }

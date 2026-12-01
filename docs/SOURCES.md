@@ -51,3 +51,11 @@ Java WASM is copied unchanged from the existing `@repomix/tree-sitter-wasms@0.1.
 The user supplied their public solutions repository for diagnosis. All 19 source files were read and blob-verified locally at the documented commit; no source file or third-party problem statement is redistributed in this project. New algorithm fixtures/shapes are authored locally. The evidence document contains only public file paths/blob hashes, approach labels and verification boundaries. No GitHub solution-repository write occurred.
 
 The Java binary is generated into ignored `public/parser/tree-sitter-java.wasm` during `npm prepare` from the pinned installed package, so a fresh `npm ci` supplies the same grammar before WXT types/build run. The ZIP bundles it and the MIT notice.
+
+## v0.4 metadata and progressive parsers
+
+The complete official metadata acquisition attempted on 2026-12-01 returned HTTP 403 at https://leetcode.com/api/problems/all/. The importer can consume a permitted official-style export, but no complete export was obtained or redistributed. Runtime candidate additions are authored GitCat rules, versioned separately from the original seed input. The manifest binds the actual distributed JSON files and grammar hashes.
+
+Python, JavaScript and TypeScript WASM are copied unchanged from the already pinned @repomix/tree-sitter-wasms@0.1.17 package. Its wrapper declares tree-sitter-python ^0.25.0, tree-sitter-javascript ^0.25.0 and tree-sitter-typescript ^0.23.2. Their upstream MIT notices were reviewed and bundled in public/licenses; the same resolved-source-revision reproducibility gate applies to all bundled grammars. No dependency upgrade, remote parser execution or copied third-party solution implementation was added.
+
+Actual v0.4 fixture screenshots are in docs/screenshots/v0.4.0. They show synthetic account/repository data and contain no real token or user solution. Platform/auth research primary references are linked in PLATFORM-INTEGRATION-PLANS.md and GITHUB-APP-AUTH.md. They describe availability boundaries, not implemented additional adapters.

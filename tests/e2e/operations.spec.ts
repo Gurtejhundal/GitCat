@@ -22,7 +22,7 @@ test('migration UI gates all writes, publishes a review branch/PR, and offers an
     const hash = '3'.padStart(40, '0'); s.blobs[hash] = 'int singleNumber(vector<int>& nums) { int result=0; for(int n:nums) result^=n; return result; }';
     s.trees[s.commits[s.head]!.tree]!['0136-single-number/solution.cpp'] = { sha: hash, mode: '100644' };
   });
-  await connect(page); await page.getByRole('button', { name: '05 Migration' }).click();
+  await connect(page); await page.getByRole('button', { name: '05 Repository' }).click(); await page.getByRole('button', { name: 'Organize', exact: true }).click();
   await page.getByRole('button', { name: 'Scan', exact: true }).click();
   await page.getByLabel('Include this source').check(); await page.getByText('Review identity & approach', { exact: true }).click();
   await expect(page.getByLabel('Primary topic')).toHaveValue('bit-manipulation');
@@ -49,7 +49,7 @@ test('migration UI gates all writes, publishes a review branch/PR, and offers an
   await expect(page.getByRole('heading', { name: 'Review rollback' })).toBeVisible();
   await approve(page); await expect.poll(async () => (await jobs(page)).find(j => j.plan.kind === 'rollback')?.state).toBe('synced');
   await page.getByRole('button', { name: 'Close operation review' }).click();
-  await page.getByRole('button', { name: '04 Repository' }).click(); await page.getByRole('button', { name: 'Read repository' }).click();
+  await page.getByRole('button', { name: '05 Repository' }).click(); await page.getByRole('button', { name: 'Read repository' }).click();
   await expect(page.getByRole('heading', { name: '1 problems · 1 active solutions' })).toBeVisible();
   await page.getByRole('button', { name: /Bit-Manipulation\// }).click();
   await expect(page.getByRole('button', { name: /LeetCode\// })).toBeVisible();
@@ -70,10 +70,12 @@ test('empty repository initialization requires its own exact review and keeps so
 test('a solution review branch needs fresh approval and dashboard views expose actual local data', async ({ page, worker, extensionId }) => {
   await page.goto(`chrome-extension://${extensionId}/dashboard.html`); await installMock(worker); await connect(page);
   expect((await page.evaluate(detail => chrome.runtime.sendMessage({ type: 'manual-import', submissionId: '601', detail, consent: true }), fixture)).ok).toBe(true);
-  await page.getByRole('button', { name: '01 Overview' }).click(); await page.reload();
+  await page.getByRole('button', { name: 'Maybe later', exact: true }).click(); await page.getByRole('button', { name: '01 Overview' }).click(); await page.reload();
   await page.getByRole('button', { name: 'Maybe later', exact: true }).click();
+  await page.getByRole('button', { name: '04 Analytics' }).click();
   await expect(page.getByRole('list', { name: 'Accepted activity by date' }).getByRole('listitem')).toHaveCount(365);
   await expect(page.getByRole('heading', { name: 'Compare approaches', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: '01 Overview' }).click();
   await page.getByRole('button', { name: /Two Sum/ }).click();
   await page.getByText('Use a separate review branch / protected-branch alternative', { exact: true }).click();
   await page.getByLabel('Solution review branch').fill('gitcat/solution-fixture');
@@ -105,7 +107,7 @@ test('large legacy repositories scan in pages and support explicit identities ou
     const sha = '3'.padStart(40, '0'); s.blobs[sha] = 'int solve() { return 1; }';
     for (let n = 0; n < 51; n++) s.trees[s.commits[s.head]!.tree]![`old/solution-${String(n).padStart(2, '0')}.cpp`] = { sha, mode: '100644' };
   });
-  await connect(page); await page.getByRole('button', { name: '05 Migration' }).click(); await page.getByRole('button', { name: 'Scan', exact: true }).click();
+  await connect(page); await page.getByRole('button', { name: '05 Repository' }).click(); await page.getByRole('button', { name: 'Organize', exact: true }).click(); await page.getByRole('button', { name: 'Scan', exact: true }).click();
   await expect(page.getByLabel('Include this source')).toHaveCount(50); await page.getByLabel('Select all sources on this page', { exact: true }).check(); await page.getByRole('button', { name: 'Scan next 50 files', exact: false }).click();
   await expect(page.getByLabel('Include this source')).toHaveCount(1); await expect(page.getByLabel('Select all sources on this page', { exact: true })).not.toBeChecked(); await page.getByLabel('Include this source').check(); await page.getByText('Review identity & approach', { exact: true }).click();
   await page.getByLabel('Verified problem').selectOption('manual');
@@ -130,7 +132,7 @@ test('scan groups actual sources, bulk selection is reversible, and unknown iden
     (globalThis as unknown as { finishScan: () => void }).finishScan = release;
     globalThis.fetch = async (input, init) => { if (String(input).includes('/git/blobs/')) await pending; return fetcher(input, init); };
   }, fixture);
-  await connect(page); await page.getByRole('button', { name: '05 Migration' }).click();
+  await connect(page); await page.getByRole('button', { name: '05 Repository' }).click(); await page.getByRole('button', { name: 'Organize', exact: true }).click();
   await page.getByRole('button', { name: 'Scan', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Scanning…', exact: true })).toBeDisabled();
   await expect(page.locator('.migration-status')).toContainText('Reading repository files');
@@ -195,7 +197,7 @@ test('a denied migration write pauses the orbit and guides fresh access without 
     const fetcher = globalThis.fetch;
     globalThis.fetch = async (input, init) => String(input).endsWith('/git/refs') && init?.method === 'POST' ? new Response(JSON.stringify({ message: 'Resource not accessible by personal access token' }), { status: 403 }) : fetcher(input, init);
   });
-  await connect(page); await page.getByRole('button', { name: '05 Migration' }).click();
+  await connect(page); await page.getByRole('button', { name: '05 Repository' }).click(); await page.getByRole('button', { name: 'Organize', exact: true }).click();
   await page.getByRole('button', { name: 'Scan', exact: true }).click();
   await page.getByLabel('Select all sources on this page', { exact: true }).check();
   await page.getByRole('button', { name: 'Review organized changes', exact: true }).click();
@@ -223,7 +225,7 @@ test('nineteen legacy sources populate eight approach categories instead of Unca
     const s = (globalThis as unknown as { mock: { head: string; blobs: Record<string, string>; trees: Record<string, Record<string, { sha: string; mode: string }>>; commits: Record<string, { tree: string }> } }).mock;
     rows.forEach((row, n) => { const sha = String(300 + n).padStart(40, '0'); s.blobs[sha] = row.code; s.trees[s.commits[s.head]!.tree]![row.path] = { sha, mode: '100644' }; });
   }, rows);
-  await connect(page); await page.getByRole('button', { name: '05 Migration' }).click(); await page.getByRole('button', { name: 'Scan', exact: true }).click();
+  await connect(page); await page.getByRole('button', { name: '05 Repository' }).click(); await page.getByRole('button', { name: 'Organize', exact: true }).click(); await page.getByRole('button', { name: 'Scan', exact: true }).click();
   await expect(page.locator('.orbit-counter')).toHaveText('19');
   const legend = page.getByRole('list', { name: 'Category folder destinations' });
   await expect(legend.getByRole('listitem')).toHaveCount(8);
@@ -249,7 +251,7 @@ for (const needsPr of [false, true]) test(`read-only recovery of an old false co
     s.trees[s.commits[s.head]!.tree]!['136-single-number/a.cpp'] = { sha, mode: '100644' };
     if (needsPr) { const fetcher = globalThis.fetch; let denied = false; globalThis.fetch = async (input, init) => { if (String(input).endsWith('/pulls') && init?.method === 'POST' && !denied) { denied = true; return new Response('{}', { status: 403 }); } return fetcher(input, init); }; }
   }, needsPr);
-  await connect(page); await page.getByRole('button', { name: '05 Migration' }).click(); await page.getByRole('button', { name: 'Scan', exact: true }).click();
+  await connect(page); await page.getByRole('button', { name: '05 Repository' }).click(); await page.getByRole('button', { name: 'Organize', exact: true }).click(); await page.getByRole('button', { name: 'Scan', exact: true }).click();
   await page.getByLabel('Select all sources on this page', { exact: true }).check();
   if (needsPr) { await page.getByText('More options · branch, README, PR and dry run', { exact: true }).click(); await page.getByLabel('Also create a draft pull request').check(); }
   await page.getByRole('button', { name: 'Review organized changes', exact: true }).click(); await approve(page);
@@ -257,14 +259,14 @@ for (const needsPr of [false, true]) test(`read-only recovery of an old false co
   const original = (await jobs(page))[0]!;
   await worker.evaluate(async id => {
     await new Promise<void>((resolve, reject) => {
-      const request = indexedDB.open('gitcat', 2); request.onerror = () => reject(request.error);
-      request.onsuccess = () => { const db = request.result, tx = db.transaction('operations', 'readwrite'), store = tx.objectStore('operations'), get = store.get(id);
-        get.onsuccess = () => store.put({ ...get.result, state: 'conflict', commitSha: null, diagnostic: 'Operation after bytes changed: Bit-Manipulation/LeetCode/0136-single-number/xor.cpp; review again' });
+      const request = indexedDB.open('gitcat', 4); request.onerror = () => reject(request.error);
+      request.onsuccess = () => { const db = request.result, tx = db.transaction(['operations', 'operation-heads'], 'readwrite'), store = tx.objectStore('operations'), get = store.get(id);
+        get.onsuccess = () => { const changed = { ...get.result, state: 'conflict', commitSha: null, diagnostic: 'Operation after bytes changed: Bit-Manipulation/LeetCode/0136-single-number/xor.cpp; review again' }; store.put(changed); tx.objectStore('operation-heads').put({ ...changed, plan: { ...changed.plan, writes: [] } }); };
         tx.oncomplete = () => { db.close(); resolve(); }; tx.onerror = () => reject(tx.error);
       };
     });
   }, original.id);
-  await page.reload(); await page.getByRole('button', { name: '05 Migration' }).click(); await page.getByRole('button', { name: /migration · conflict/ }).click();
+  await page.reload(); await page.getByRole('button', { name: '05 Repository' }).click(); await page.getByRole('button', { name: 'Organize', exact: true }).click(); await page.getByRole('button', { name: /migration · conflict/ }).click();
   const writes = await worker.evaluate(() => (globalThis as unknown as { mock: { writes: number } }).mock.writes);
   await page.getByRole('dialog').getByRole('button', { name: 'Verify published files' }).click();
   await expect.poll(async () => (await jobs(page))[0]?.commitSha).toBe(original.commitSha);
@@ -290,7 +292,7 @@ test('clean review filters exact deletions, archives legacy notes and stays usab
       const sha = n!.padStart(40, '0'); s.blobs[sha] = code!; tree[path!] = { sha, mode: '100644' };
     }
   });
-  await connect(page); await page.getByRole('button', { name: '05 Migration' }).click(); await page.getByRole('button', { name: 'Scan', exact: true }).click();
+  await connect(page); await page.getByRole('button', { name: '05 Repository' }).click(); await page.getByRole('button', { name: 'Organize', exact: true }).click(); await page.getByRole('button', { name: 'Scan', exact: true }).click();
   await page.getByLabel('Select all sources on this page', { exact: true }).check();
   await expect(page.getByLabel('Move selected originals')).not.toBeChecked(); await page.getByLabel('Move selected originals').check();
   await page.getByRole('button', { name: 'Review organized changes', exact: true }).click();
@@ -313,4 +315,35 @@ test('clean review filters exact deletions, archives legacy notes and stays usab
   const plan = (await jobs(page))[0]!.plan;
   expect(plan.writes.find(w => w.path === '.gitcat/legacy-notes/0136-single-number/README.md')?.after).toBe('# Old notes\nKeep this explanation.');
   await page.keyboard.press('Escape'); await expect(dialog).not.toBeVisible();
+});
+
+test('external edits reconcile without source writes and closing an approved operation preserves its exact approval', async ({ page, worker, extensionId }) => {
+  await page.goto(`chrome-extension://${extensionId}/dashboard.html`); await installMock(worker); await connect(page);
+  const imported = await page.evaluate(detail => chrome.runtime.sendMessage({ type: 'manual-import', submissionId: '861', detail, consent: true }), fixture);
+  const id = imported.data.id;
+  expect((await page.evaluate(id => chrome.runtime.sendMessage({ type: 'preview', id, allowAppend: true }), id)).ok).toBe(true);
+  const item = (await page.evaluate(() => chrome.runtime.sendMessage({ type: 'state' }))).data.items[0];
+  expect((await page.evaluate(({ id, digest }) => chrome.runtime.sendMessage({ type: 'approve', id, digest, publicationAllowed: true, secretsReviewed: true }), { id, digest: item.previewDigest })).ok).toBe(true);
+  await expect.poll(async () => (await page.evaluate(() => chrome.runtime.sendMessage({ type: 'state' }))).data.items[0].state).toBe('synced');
+  await page.getByRole('button', { name: 'Maybe later', exact: true }).click();
+  const changedPath = await worker.evaluate(async () => {
+    const s = (globalThis as unknown as { mock: { head: string; blobs: Record<string, string>; trees: Record<string, Record<string, { sha: string; mode: string }>>; commits: Record<string, { tree: string }> } }).mock;
+    const files = s.trees[s.commits[s.head]!.tree]!, path = Object.keys(files).find(p => p.endsWith('.cpp'))!;
+    const content = 'int externallyEdited() { return 42; }', bytes = new TextEncoder().encode(content), header = new TextEncoder().encode(`blob ${bytes.length}\0`), data = new Uint8Array(header.length + bytes.length); data.set(header); data.set(bytes, header.length);
+    const sha = [...new Uint8Array(await crypto.subtle.digest('SHA-1', data))].map(n => n.toString(16).padStart(2, '0')).join(''); s.blobs[sha] = content; files[path] = { sha, mode: '100644' }; return path;
+  });
+  await page.getByRole('button', { name: '05 Repository' }).click(); await page.getByRole('button', { name: 'Scan external changes' }).click();
+  await expect(page.getByRole('status').filter({ hasText: '1 inconsistent records' })).toBeVisible();
+  await page.getByRole('combobox', { name: `Reconcile ${changedPath}` }).selectOption('adopt');
+  await page.getByRole('button', { name: 'Review reconciliation changes' }).click();
+  await expect(page.getByRole('heading', { name: 'Review reconcile', exact: true })).toBeVisible();
+  const job = (await jobs(page))[0]!; expect(job.plan.writes.some(w => w.path === changedPath)).toBe(false);
+  await worker.evaluate(() => { const fetcher = globalThis.fetch; let release!: () => void; const wait = new Promise<void>(resolve => { release = resolve; }); (globalThis as unknown as { releaseReconcile: () => void }).releaseReconcile = release; globalThis.fetch = async (url, init) => { if (String(url).endsWith('/git/blobs') && init?.method === 'POST') await wait; return fetcher(url, init); }; });
+  await approve(page); await expect.poll(async () => (await jobs(page))[0]?.state).toBe('committing');
+  const before = (await jobs(page))[0]!;
+  expect((await page.evaluate(id => chrome.runtime.sendMessage({ type: 'operation-cancel', id }), before.id)).ok).toBe(false);
+  await page.getByRole('button', { name: 'Close operation review' }).click(); await expect(page.getByRole('dialog')).not.toBeVisible();
+  expect((await jobs(page))[0]?.approvedAt).toBe(before.approvedAt); expect((await jobs(page))[0]?.digest).toBe(before.digest);
+  await worker.evaluate(() => (globalThis as unknown as { releaseReconcile: () => void }).releaseReconcile());
+  await expect.poll(async () => (await jobs(page))[0]?.state).toBe('synced');
 });

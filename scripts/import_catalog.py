@@ -46,6 +46,20 @@ def read_rows(path):
         return data, None
     if not isinstance(data, dict):
         raise ValueError('catalogue must be an array or object')
+    if 'stat_status_pairs' in data:
+        pairs = data['stat_status_pairs']
+        if not isinstance(pairs, list):
+            raise ValueError('invalid official problem metadata list')
+        rows = []
+        for pair in pairs:
+            if not isinstance(pair, dict) or not isinstance(pair.get('stat'), dict) or not isinstance(pair.get('difficulty'), dict):
+                raise ValueError('invalid official metadata entry')
+            stat = pair['stat']
+            level = pair['difficulty'].get('level')
+            if type(level) is not int or level not in (1, 2, 3):
+                raise ValueError('invalid official difficulty')
+            rows.append(dict(frontendQuestionId=stat.get('frontend_question_id'), questionId=stat.get('question_id'), title=stat.get('question__title'), titleSlug=stat.get('question__title_slug'), difficulty={1: 'Easy', 2: 'Medium', 3: 'Hard'}[level], topicTags=[]))
+        return rows, data.get('num_total')
     obj = data.get('data', data)
     if not isinstance(obj, dict):
         raise ValueError('invalid data object')

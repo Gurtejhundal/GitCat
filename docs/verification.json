@@ -1,25 +1,30 @@
 {
-  "date": "2026-12-01",
-  "completedAtUtc": "2026-12-01T05:56:27.642969+00:00",
-  "build": "local evaluation; production gates open",
+  "version": "0.4.0",
+  "checkedAt": "2026-12-01",
+  "status": "local evaluation; stable release gates open",
+  "environment": {
+    "node": "24.21.0",
+    "npm": "11.19.0",
+    "python": "3.14.4",
+    "chrome": "155.0.8059.84",
+    "wxt": "0.21.5"
+  },
   "checks": {
     "lint": "passed",
-    "strictTypecheck": "passed",
+    "strictTypeScript": "passed",
     "vitest": {
-      "passed": 150
+      "passed": 240,
+      "files": 11
     },
     "pythonImporter": {
-      "passed": 5
+      "passed": 6
     },
-    "chromiumExtension": {
-      "passed": 27,
-      "browser": "Chrome 155.0.8059.84 via DevTools Extensions.loadUnpacked",
-      "hostConsent": "test-only pre-granted manifest for API tests; production optional-host manifest separately verified"
+    "extensionBrowser": {
+      "passed": 34,
+      "actualNativeActionPopup": true,
+      "persistentProfileBrowserRestart": true,
+      "api": "synthetic own-account/GitHub mock fixtures; test-only pre-granted manifest copies"
     },
-    "productionBuild": "passed",
-    "packagedPermissionCspIconChecks": "passed",
-    "npmAuditKnownVulnerabilities": "0 in 2026-11-30 audit; dependency versions unchanged through 0.3.6",
-    "archiveCrcAndByteComparison": "passed",
     "websiteBrowser": {
       "passed": 2,
       "widths": [
@@ -28,107 +33,58 @@
         768,
         1440
       ],
-      "basePath": "/GitCat/",
-      "requests": "zero non-GET requests in consent simulation"
+      "basePath": "/GitCat/"
     },
-    "githubActions": {
-      "conclusion": "0.3.6 CI pending at local packaging time; published main verified separately during delivery",
-      "workflow": "https://github.com/Gurtejhundal/GitCat/actions/workflows/check.yml"
-    }
+    "productionBuild": "passed",
+    "permissionCspWasmLicenseIconChecks": "passed",
+    "npmAuditKnownVulnerabilities": 0,
+    "archiveCrcAndByteComparison": "passed"
   },
-  "artifact": "dist/gitcat-0.3.6-local-evaluation.zip",
-  "artifactSha256": "ae5b1b8401e6edd925fbd5365b29aae7610a31b7b771c6cfc0688712677e0600",
+  "classifierBenchmark": {
+    "version": 1,
+    "cases": 75,
+    "knownPositiveCases": 35,
+    "correctExpectedOutcomes": 75,
+    "falsePositiveCases": 0,
+    "representativeGlobalAccuracy": false,
+    "evidence": "classifier-benchmark.json"
+  },
+  "catalogue": {
+    "version": "2026-12-01.1",
+    "records": 104,
+    "candidateApproaches": 168,
+    "completeOfficialCatalogue": false,
+    "blockedBy": "HTTP 403 from official metadata endpoint; no bypass or redistributed ignored snapshot",
+    "manifest": "../registry/manifest.json"
+  },
+  "artifact": "dist/gitcat-0.4.0-local-evaluation.zip",
+  "artifactSha256": "96549c65db0b2a6dcca934f1f43f9e6096f191189a4da60eeab03af6b63c8aea",
+  "artifactFiles": 48,
+  "artifactBytes": 1066143,
+  "artifactPublication": "local ignored evaluation ZIP; not store/stable release",
+  "screenshots": {
+    "directory": "screenshots/v0.4.0",
+    "count": 5,
+    "actualChrome": true,
+    "visuallyInspected": true,
+    "syntheticFixtureData": true
+  },
   "liveLeetCodeVerified": false,
   "liveGitHubWriteVerified": false,
   "releaseApproved": false,
-  "unimplemented": [
-    "broader independently tested algorithm shapes and additional language parsers; Java currently supports only the tested Kadane shape",
-    "Codeforces/CodeChef/HackerRank adapters"
+  "otherAdaptersEnabled": false,
+  "databaseVersion": 4,
+  "repositorySchemaVersion": 2,
+  "schemaCompatibility": "reconcile events require v0.4-aware clients; older strict clients may reject them",
+  "unresolved": [
+    "complete permitted official catalogue",
+    "broader independently tested algorithm/language coverage",
+    "live account/CSP/native permission/private disposable repo/network/rules acceptance",
+    "physical-device and assistive-technology review",
+    "resolved grammar source revision and app/brand distribution license",
+    "registered GitHub App/auth broker investigation; not implemented",
+    "Chrome Web Store publication"
   ],
-  "artifactPublication": "local-only ignored archive; not a published release",
-  "publicCatalogueRecords": 104,
-  "localOnlySnapshotRecords": 3511,
-  "sourcePublication": "Local 0.3.6 verification snapshot; source main push and CI checked separately during delivery.",
-  "pagesActivation": "public URL HTTP 404 on 2026-11-30; administration capability unavailable",
-  "version": "0.3.6",
-  "implementedMilestones": [
-    "selected legacy migration, optional deletion, backup/review refs, draft PR and inverse rollback",
-    "explicit update/reclassification move",
-    "separate empty repository initialization",
-    "protected-branch solution review alternative",
-    "dashboard heatmap/comparison/repository browser",
-    "schema upgrades with prior data preserved",
-    "managed README sync streak/activity SVG snake",
-    "paged scans and explicit user-confirmed problems outside the seed",
-    "broad toolbar: setup-only onboarding, account-scoped 7/15/30-day streak commitments and longer renewals, startup sweep, persisted daily target and real local parameters",
-    "optional GitHub connection with local-only features and in-app fine-grained token guide",
-    "immediate connection loading/success/error status and validated GitHub repository URL normalization",
-    "editable aggregate user cards with actual PNG/SVG exports and bundled OFL notices",
-    "native WorkerGlobalScope fetch receiver fix; nearby capture/connection feedback and viewport-pinned errors; explicit token permission steps",
-    "migration Scan/select-all/topic summaries/exact review/push result; connected destination button state; unique recorded local problem total",
-    "category-based orbital file organization animation with actual scan/plan source counts and safe GitHub 403 recovery guidance",
-    "17 complete-program C++ shapes and independently parsed Java Kadane; all 19 supplied public repository sources verified read-only across eight categories",
-    "uncached GitHub verification and read-only recovery of persisted published conflicts; unfinished PR needs fresh approval; unrecognized-code Uncategorized fallback regression",
-    "compact searchable exact file review, bounded root portfolio and real first-day activity pulse; explicit bulk move with already-indexed copy verification, archived legacy README notes and tested inverse rollback"
-  ],
-  "liveCheckBlocker": "Browser attachment requires a network policy; no own-account identity/token supplied. No live acceptance or solution push fabricated.",
-  "nativeFetchRegression": "Pre-fix client-method Illegal invocation reproduced in Chrome; background connect tested with native fetch receiver enforcement and local metadata data URLs. No live credential/repository request in regression test.",
-  "migrationUXVerification": "Held scan read verifies pending cloud motion and unknown count; actual approach-based Arrays/Hashing/Bit-Manipulation categories and file-flight transforms; category preview, 400px fit, OS/manual reduced motion, denied approved ref write with stopped animation and Settings recovery, preserved originals/base and zero pre-approval writes passed. Synthetic integration also routes files into all eight requested categories. One orbital screenshot visually inspected; no live user-repository write verified.",
-  "publicRepositoryReadVerification": {
-    "repo": "Gurtejhundal/leetCode",
-    "commit": "be007bbf5095a77479f9af22e33b65e8eae917f7",
-    "sources": 19,
-    "uniqueProblems": 17,
-    "blobBytesVerified": true,
-    "classifiedSources": 19,
-    "remoteWrites": 0,
-    "rawSourcesRedistributed": false,
-    "categories": {
-      "Arrays": 8,
-      "Sorting": 2,
-      "Two-Pointers": 2,
-      "Bit-Manipulation": 2,
-      "Dynamic-Programming": 2,
-      "Strings": 1,
-      "Prefix-Sum": 1,
-      "Trees": 1
-    },
-    "evidence": "REPOSITORY-CLASSIFICATION-CHECK.md"
-  },
-  "javaGrammar": {
-    "package": "@repomix/tree-sitter-wasms@0.1.17",
-    "sha256": "84e70408b5f5e693f77768930ee0f56dd1a21f40b4bd63b16c39d477fceea60c",
-    "license": "upstream MIT notice reviewed and bundled",
-    "generated": "npm prepare copies from pinned installed package",
-    "provenanceGate": "wrapper does not record exact resolved grammar source revision"
-  },
-  "observedPublicMigration": {
-    "repo": "Gurtejhundal/leetCode",
-    "operationId": "08e1bcdd-eee9-4c1f-9dd6-aa593a870825",
-    "branch": "gitcat/migration-2026-12-01-5c253658",
-    "commit": "81b09ad22af72c22562f95fff8f930100cbd5759",
-    "baseAndBackupAtInspection": "be007bbf5095a77479f9af22e33b65e8eae917f7",
-    "receiptAfterImagesVerified": 40,
-    "mismatches": 0,
-    "originalSourceBlobsPreserved": 19,
-    "agentWrites": 0,
-    "performedBy": "user-approved extension operation, independently inspected read-only",
-    "originalBrowserCacheInstrumented": false,
-    "fullLocalRecoveryVerifiedOnUsersBrowser": false
-  },
-  "recoveryVerification": "Cached-ref fixture passes with no-store. Two browser recovery cases preserve the existing commit and main/ref count, make zero verification writes, and require fresh PR approval when applicable. Missing receipts, changed source and tampered digests fail closed. Unsupported code with misleading tags migrates only through the reviewed Uncategorized/manual-review path with unknown complexity.",
-  "cleanupVerification": {
-    "fixtureTests": "already-merged source cleanup, exact CRLF note preservation, backup/base protection, no duplicate solution, inverse restoration, unrelated-file retention, changed-copy and archive-conflict rejection, equal source batch dedupe",
-    "browserTests": "opt-in Move, exact deletion filter and before/after details, archived notes, path search, collapsed map/technical details, fixed review header/footer, 400px/light/reduced-motion and Escape/zero writes",
-    "rootReadme": "2000 solutions remain below 4000 characters with category links and five latest implementations; all details retained in problem folders/index",
-    "liveCleanupVerified": false,
-    "visualInspection": "one final desktop review capture inspected; no external image generation"
-  },
-  "mergedRepositoryInspection": {
-    "repo": "Gurtejhundal/leetCode",
-    "main": "85d04e63e327a2729820b5c5ac81370dd2864b3c",
-    "retainedOriginalSources": 19,
-    "legacyProblemFolders": 18,
-    "agentWrites": 0
-  }
+  "sourcePublication": "Main source publication and CI verified separately during delivery; this file does not imply a store release",
+  "report": "../TEST-REPORT.md"
 }

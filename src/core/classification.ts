@@ -3,9 +3,14 @@ import { Language, Parser, type Node } from 'web-tree-sitter';
 import { invariant, type Classification, type ClassificationResult, type Submission } from './domain';
 import { candidatesFor, metadataTopics, registryVersion, topics } from './registry';
 import { safeSegment } from './paths';
+import { semanticRule, syntaxFeatures } from './semantic-analysis';
 import { matchStructuralShape } from './structuralShapes';
 
-export const classifierVersion = `structural-3:${registryVersion}`;
+export const classifierVersion = `semantic-4:${registryVersion}`;
+const extraParsers = new Map<string, Parser>();
+export async function initializeLanguage(language: 'python' | 'javascript' | 'typescript', runtimeWasm: string, grammarWasm: string): Promise<void> {
+  await Parser.init({ locateFile: () => runtimeWasm }); const parser = new Parser(); parser.setLanguage(await Language.load(grammarWasm)); extraParsers.set(language, parser);
+}
 let parser: Parser | undefined;
 let javaParser: Parser | undefined;
 let javaInitialization: Promise<void> | undefined;
@@ -152,15 +157,18 @@ export function classify(submission: Pick<Submission, 'problemKey' | 'slug' | 'l
     evidence: ['Metadata provides candidates only; select the technique used by this implementation.'],
     complexity: { time: null, space: null, basis: 'unknown', assumptions: [] }, classifierVersion,
   };
-  const language = submission.language === 'java' ? 'java' : 'cpp', selectedParser = submission.language === 'java' ? javaParser : ['cpp', 'cpp17', 'cpp20', 'cpp23'].includes(submission.language) ? parser : undefined;
+  const language = ['cpp', 'cpp17', 'cpp20', 'cpp23'].includes(submission.language) ? 'cpp' : ['python', 'python3'].includes(submission.language) ? 'python' : submission.language;
+  const selectedParser = language === 'java' ? javaParser : language === 'cpp' ? parser : extraParsers.get(language);
   if (!selectedParser) return { classification: { ...unknown, evidence: ['Language parser unavailable or unsupported; manual classification required.'] }, candidates };
   const started = performance.now();
   const tree = selectedParser.parse(submission.code, null, { progressCallback: () => performance.now() - started > 200 });
   if (!tree) selectedParser.reset();
   if (!tree) return { classification: unknown, candidates };
   try {
+    if (tree.rootNode.descendantCount > 40_000) return { classification: { ...unknown, evidence: ['AST analysis size budget exceeded; manual classification required.'] }, candidates };
     if (tree.rootNode.hasError) return { classification: { ...unknown, evidence: ['Source parse contains errors; no structural classification asserted.'] }, candidates };
-    const matched = matchStructuralShape(tree.rootNode, submission.problemKey, submission.slug, language, selectedParser) ?? (language === 'cpp' ? submission.problemKey === 'leetcode:1' && submission.slug === 'two-sum' ? twoSumRule(tree.rootNode) : additionalRule(tree.rootNode, submission.problemKey, submission.slug) : null);
+    const features = syntaxFeatures(tree.rootNode); unknown.evidence.push(`Parsed features: ${features.loops} loops; maximum nesting ${features.maximumLoopNesting}; ${features.calls} calls; recursion ${features.recursive ? 'observed' : 'not observed'}. These facts alone do not prove complexity.`);
+    const matched = semanticRule(tree.rootNode, submission.problemKey, submission.slug, language) ?? (language === 'cpp' || language === 'java' ? matchStructuralShape(tree.rootNode, submission.problemKey, submission.slug, language, selectedParser) : null) ?? (language === 'cpp' ? submission.problemKey === 'leetcode:1' && submission.slug === 'two-sum' ? twoSumRule(tree.rootNode) : additionalRule(tree.rootNode, submission.problemKey, submission.slug) : null);
     if (!matched) return { classification: unknown, candidates };
     const candidate = candidates.find(c => c.topicId === matched.topicId && c.approachId === matched.approachId);
     if (!candidate) return { classification: unknown, candidates };
@@ -172,4 +180,34 @@ export function userClassification(topicId: string, approachId: string, time: st
   invariant([time, space].every(x => x === null || typeof x === 'string' && x.length <= 160 && !/[\u0000-\u001f]/.test(x)), 'Invalid complexity');
   invariant(assumptions.length <= 20 && assumptions.every(a => typeof a === 'string' && a.length <= 500 && !/[\u0000-\u001f]/.test(a)), 'Invalid assumptions');
   return { ...previous, topicId, approachId, confidence: 'high', evidence: ['Topic and approach selected by the user.'], complexity: { time, space, basis: time || space ? 'user-confirmed' : 'unknown', assumptions }, secondaryTopics: previous.secondaryTopics.filter(t => t !== topicId) };
+}
+
+export function sourceSimilarity(code: string, other: string, language: string): 'eol' | 'tokens' | 'structure' | 'similar-tokens' | null {
+  if (code === other) return null;
+  if (code.replace(/\r\n?/g, '\n') === other.replace(/\r\n?/g, '\n')) return 'eol';
+  const selected = ['cpp', 'cpp17', 'cpp20', 'cpp23'].includes(language) ? parser : language === 'java' ? javaParser : extraParsers.get(language === 'python3' ? 'python' : language);
+  if (!selected) return null;
+  const print = (source: string) => {
+    const started = performance.now(), tree = selected.parse(source, null, { progressCallback: () => performance.now() - started > 200 });
+    if (!tree) { selected.reset(); return null; }
+    try {
+      if (tree.rootNode.hasError || tree.rootNode.descendantCount > 40_000) return null;
+      const tokens: string[] = [], shape: string[] = [], pending: (Node | string)[] = [tree.rootNode];
+      while (pending.length) {
+        const node = pending.pop()!; if (typeof node === 'string') { shape.push(node); continue; }
+        if (['comment', 'line_comment', 'block_comment'].includes(node.type)) continue;
+        shape.push(node.type, '('); pending.push(')');
+        if (!node.childCount) { tokens.push(`${node.type}:${node.text}`); shape.push(node.type === 'identifier' ? '@' : node.text); }
+        else for (const child of node.children.reverse()) pending.push(child);
+      }
+      return { tokens, shape: shape.join('\x1f') };
+    } finally { tree.delete(); }
+  };
+  const a = print(code), b = print(other); if (!a || !b) return null;
+  if (a.tokens.join('\x1f') === b.tokens.join('\x1f')) return 'tokens';
+  if (a.shape === b.shape) return 'structure';
+  if (Math.min(a.tokens.length, b.tokens.length) < 30 || Math.max(a.tokens.length, b.tokens.length) / Math.min(a.tokens.length, b.tokens.length) > 1.1) return null;
+  const grams = (tokens: string[]) => new Set(tokens.slice(0, -4).map((_, n) => tokens.slice(n, n + 5).join('\x1f')));
+  const left = grams(a.tokens), right = grams(b.tokens), overlap = [...left].filter(t => right.has(t)).length;
+  return overlap / (left.size + right.size - overlap) >= .92 ? 'similar-tokens' : null;
 }

@@ -92,3 +92,14 @@ it('GitHub requests preserve the native global receiver and distinguish network 
   const timeout = new GitHub(destination, 'test', async () => { throw Object.assign(new Error('timeout'), { name: 'TimeoutError' }); });
   await expect(timeout.request('')).rejects.toThrow('did not respond within 25 seconds');
 });
+
+it('confirmation grants isolate the exact account, source tab, frame and expiry', async () => {
+  const { confirmationAccess } = await import('../../src/core/security');
+  const nonce = 'a'.repeat(36), now = Date.now(), grant = { itemId: 'own-item', accountKey: 'own-account', tabId: 7, expiresAt: now + 1000 };
+  const sender = { id: 'extension', url: `chrome-extension://extension/confirmation.html?nonce=${nonce}`, frameId: 2, tab: { id: 7, url: 'https://leetcode.com/problems/two-sum/' } };
+  expect(confirmationAccess(sender, 'extension', { [nonce]: grant }, 'own-account', now)).toBe(grant);
+  for (const changed of [{ ...sender, id: 'other' }, { ...sender, frameId: 0 }, { ...sender, tab: { id: 8, url: sender.tab.url } }, { ...sender, url: 'https://leetcode.com/' }]) expect(() => confirmationAccess(changed, 'extension', { [nonce]: grant }, 'own-account', now)).toThrow();
+  expect(() => confirmationAccess(sender, 'extension', { [nonce]: grant }, 'different-account', now)).toThrow('account/tab');
+  expect(() => confirmationAccess(sender, 'extension', { [nonce]: grant }, 'own-account', now + 2000)).toThrow('expired');
+  expect(() => confirmationAccess(sender, 'extension', {}, 'own-account', now)).toThrow();
+});

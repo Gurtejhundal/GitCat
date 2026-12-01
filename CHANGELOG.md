@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.4.0 — 2026-12-01 (local evaluation)
+
+- Recover exhausted/expired captures individually; persist source-free history independently of source retention. Upgrade IndexedDB to v4 without clearing data.
+- Make review dismissal read-only, retain exact approvals during in-flight writes, require explicit advanced cancellation, and refresh remote counts after sync.
+- Replace full-state polling with revision events, bounded metadata pages and on-demand source/operation details. Add reviewed external file reconciliation and safe rollback.
+- Add bounded semantic variations, Python/JS/TS parsers, versioned provenance/75-case benchmark and warning-only token/structural similarity. The complete official catalogue remains blocked; no completeness claim.
+- Replace the wide cockpit with a compact 400px toolbar and isolated exact-plan submission card. Add six-section navigation, durable analytics, topic targets and bounded rich README summaries.
+- Add shared adapter contract, disabled-provider integration plans, GitHub App feasibility, security/restart regressions and actual UI evidence. No automatic push, embedded secret, enabled future adapter or stable store release.
+
 ## 0.3.6 — 2026-12-01 (local evaluation)
 
 - Replace the long migration review with destination/change counts, searchable file navigation, type filters and one exact before/after view; technical notes and animated category map are expandable. Preserve explicit consent and reduced motion.

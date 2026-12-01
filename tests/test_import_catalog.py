@@ -47,6 +47,18 @@ class CatalogTests(unittest.TestCase):
         self.assertEqual(result['problems'][0]['problemKey'], 'leetcode:LCR 001')
         self.assertEqual(result['problems'][0]['curatedApproaches'], [])
 
+    def test_official_metadata_export_uses_declared_count_and_never_invents_tags(self):
+        payload = dict(num_total=1, stat_status_pairs=[dict(stat=dict(frontend_question_id=1, question_id=1, question__title='Two Sum', question__title_slug='two-sum'), difficulty=dict(level=1), paid_only=False)])
+        result = self.build(payload)
+        self.assertEqual(result['recordCount'], 1)
+        self.assertEqual(result['problems'][0]['sourceTags'], [])
+        self.assertEqual(result['problems'][0]['internalId'], '1')
+        payload['num_total'] = 2
+        with self.assertRaises(ValueError): self.build(payload)
+        payload['num_total'] = 1
+        payload['stat_status_pairs'][0]['difficulty']['level'] = True
+        with self.assertRaises(ValueError): self.build(payload)
+
     def test_refresh_retains_missing_ids(self):
         previous = self.build([self.row()])
         row = self.row(); row.update(frontendQuestionId='2', titleSlug='add-two-numbers')

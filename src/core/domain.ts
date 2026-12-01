@@ -32,7 +32,7 @@ export interface Plan {
 export interface Approval { digest: string; plan: Plan; approvedAt: string }
 export interface Item {
   id: string; submission: Submission; exactHash: string; eolHash: string;
-  classification: Classification; candidates: Candidate[]; state: State; duplicateOf: string | null;
+  classification: Classification; candidates: Candidate[]; state: State; duplicateOf: string | null; duplicatePrevented?: boolean;
   approval: Approval | null; preview: Plan | null; previewDigest: string | null; attempts: number; nextAttemptAt: number; diagnostic: string | null;
 }
 export interface Solution {
@@ -43,15 +43,15 @@ export interface Solution {
   runtimeMs: number | null; memoryBytes: number | null; runtimePercentile: number | null; memoryPercentile: number | null;
   provenance: Submission['provenance'] | 'legacy-import'; operationId: string;
 }
-export interface SyncEvent { operationId: string; at: string; kind: 'solution' | 'migration' | 'update' | 'move' }
+export interface SyncEvent { operationId: string; at: string; kind: 'solution' | 'migration' | 'update' | 'move' | 'reconcile' }
 export interface RemoteIndex { schemaVersion: 1 | 2; solutions: Solution[]; activity?: SyncEvent[] }
 export interface StreakGoal { target: number; startedOn: string; timezone: string; days: string[] }
 export interface Config {
   leetcodeEnabled: boolean; accountKey: string; destination: Destination | null; timezone: string;
-  theme: 'dark' | 'light'; reducedMotion: boolean; retentionDays: number; dailyGoal: number; streakGoals: Record<string, StreakGoal>;
+  theme: 'dark' | 'light'; reducedMotion: boolean; retentionDays: number; dailyGoal: number; topicTargets: Record<string, number>; streakGoals: Record<string, StreakGoal>;
 }
 export const defaultConfig: Config = {
-  leetcodeEnabled: false, accountKey: '', destination: null, streakGoals: {},
+  leetcodeEnabled: false, accountKey: '', destination: null, streakGoals: {}, topicTargets: {},
   timezone: Intl.DateTimeFormat().resolvedOptions().timeZone, theme: 'dark', reducedMotion: false, retentionDays: 90, dailyGoal: 3,
 };
 export function invariant(condition: unknown, message: string): asserts condition {

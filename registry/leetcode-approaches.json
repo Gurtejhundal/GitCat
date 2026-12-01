@@ -1632,6 +1632,14 @@
           "space": "O(n)",
           "basis": "rule-estimate",
           "status": "candidate"
+        },
+        {
+          "topicId": "two-pointers",
+          "approachId": "swap-compaction",
+          "time": "O(n)",
+          "space": "O(1)",
+          "basis": "rule-estimate",
+          "status": "candidate"
         }
       ]
     },
@@ -2171,5 +2179,6 @@
         }
       ]
     }
-  ]
+  ],
+  "registryVersion": "2026-12-01.1"
 }

@@ -10,7 +10,7 @@
 
 **Solve. Sync. Commit.** A local-first Manifest V3 extension that captures your accepted LeetCode submission, classifies its actual approach, and asks before every GitHub push.
 
-This is a working **local evaluation build**, not a production-complete release. Version **0.3.6** includes the classifier/importer, experimental exact-ID LeetCode adapter, durable review inbox, explicit approval, dedupe, atomic sync, managed READMEs, reviewed update/move actions, migration/rollback branches, optional draft PRs, a generated README activity snake and the activity/repository dashboard. Other platform adapters stay disabled until their independent live acceptance gates pass. See [phase status](docs/STATUS.md) for every open gate. Live capture and complete live recovery remain unverified; one user-approved public migration branch has been inspected read-only against all 40 receipt after-images. Publishing this source repository is separate from testing the extension’s sync.
+This is a working **local evaluation build**, not a production-complete release. Version **0.4.0** includes the classifier/importer, experimental exact-ID LeetCode adapter, durable review inbox, explicit approval, dedupe, atomic sync, managed READMEs, reviewed update/move actions, migration/rollback branches, optional draft PRs, a generated README activity snake and the activity/repository dashboard. Other platform adapters stay disabled until their independent live acceptance gates pass. See [phase status](docs/STATUS.md) for every open gate. Live capture and complete live recovery remain unverified; one user-approved public migration branch has been inspected read-only against all 40 receipt after-images. Publishing this source repository is separate from testing the extension’s sync.
 
 ## Run
 
@@ -27,13 +27,13 @@ Load `.output/chrome-mv3` through Chrome's **Extensions → Developer mode → L
 
 1. Enter your exact LeetCode username, enable capture and grant the optional platform permission. Reload existing LeetCode tabs. The adapter is experimental until verified on your own account.
 2. Connect a GitHub repository/branch with a fine-grained token restricted to that repository and Contents read/write. Optional draft PRs also require Pull requests read/write. Empty repositories offer a separate, explicitly reviewed initial README commit. Validation is read-only. The token stays in browser session storage and is cleared on browser exit or Disconnect.
-3. Submit normally or open your own immutable submission detail. GitCat follows the observed submission ID, never the latest submission list. Rejected results are excluded. An observed toast opens the trusted extension inbox; it cannot authorize a push.
+3. Submit normally or open your own immutable submission detail. GitCat follows the observed submission ID, never the latest submission list. Rejected results are excluded. After owner/verdict/code verification, a small isolated extension-origin card offers an exact preview. Unverified page hints cannot authorize a push.
 4. Review exact code, classification, TC/SC provenance, metrics, repo/branch/visibility, all before/after file changes and commit message. Confirm publication rules and secret review, then **Push exact changes**. Skip/Later never writes. There is no automatic-push mode.
-5. If capture is unavailable, use the separate manual import in Submissions. Its accepted verdict is labelled **manually declared**, not platform-verified.
+5. If capture is unavailable, use the separate manual import in Inbox. Its accepted verdict is labelled **manually declared**, not platform-verified.
 
 ### Classification and organization
 
-The universal taxonomy and 104 authored seed problems supply technique candidates. The public build ships the supplied 104-problem seed, not today’s complete live problem list. A 3,511-row historical snapshot was importer-tested locally and is excluded from publication pending provenance review. Tags alone never choose a solution's folder. The bundled classifier retains five earlier C++ rules and adds 17 reviewed whole-program shapes plus an independently parsed Java Kadane shape. It recognizes the approaches in the supplied 19-source legacy repository; see [exact read-only results](docs/REPOSITORY-CLASSIFICATION-CHECK.md). Unmatched shapes and languages remain reviewable with unknown complexity until the user classifies them. Unsupported file extensions halt safely.
+The versioned registry currently distributes 104 authored seed problems and 168 candidate approaches, not the complete official catalogue. A normal official metadata request returned HTTP 403; no bypass or unverified third-party data was substituted. C++, Java, Python, JavaScript and TypeScript have bundled parsers, with deliberately bounded technique coverage. The 75-case authored benchmark includes valid variations and unknown fallbacks. Tags never establish the actual technique or complexity. See [classification coverage](CLASSIFICATION-COVERAGE.md) and [registry provenance](registry/manifest.json).
 
 ```
 Hashing/LeetCode/0001-two-sum/hash-map.cpp
@@ -48,7 +48,7 @@ Same problem/language/exact bytes cannot be pushed twice. A different implementa
 
 ## Toolbar popup
 
-Click the pinned GitCat icon for the broad carbon/lime instrument cluster. Before setup it shows only onboarding. Save your LeetCode account and continue **without GitHub** for local capture, classification, streak goals and PNG/SVG share cards. After your first recorded solve, choose a **7, 15 or 30 day streak commitment**; this drives the main dial. Completing 30 days offers a fresh 45/60/90-day challenge. Side instruments show today’s unique implementations, active days and local sync confirmations; the Total problems solved parameter shows unique recorded local problems. Startup sweeps full → zero → actual progress and respects both reduced-motion controls. GitHub connection is optional; Settings explains exactly how to create a repository-scoped session token. Every repository write still needs exact review and permission. [Setup and token guide](docs/INSTALL-TEST-PUBLISH.md).
+Click the pinned icon for a compact **400px** summary: current/best streak, total recorded problems, implementations, daily target, seven days, difficulty and pending reviews. Setup stays simple; GitHub is optional. After the first solve choose 7, 15 or 30 days; completing 30 offers 45/60/90. A small linear commitment meter replaces the old speedometer. Share cards export real aggregate PNG/SVG stats locally. Short brand/sync feedback respects reduced motion. [Design system](DESIGN-SYSTEM.md).
 
 ## Migration and dashboard
 
@@ -56,7 +56,7 @@ Use your **existing solutions repository**—you do not need a new one. Migratio
 
 Each approved sync also updates the managed portfolio README and `.gitcat/activity.svg`: a 365-day UTC sync grid, streak at the last sync, longest recorded sync streak and an animated snake visiting actual active dates. No external workflow, service or extra token is needed. It preserves recorded sync days across updates/moves. Legacy files have unknown original solve dates; importing them counts as sync activity today, not a fabricated historical solve streak. The animation has a static reduced-motion fallback and refreshes only on an approved write.
 
-The dashboard shows actual local activity, a 365-day heatmap, native difficulty, languages/topics, complexity basis and sync health. Approach comparisons require the same problem and language. Repository browsing reads the actual selected branch and treats source/README content as text. Missing metrics remain unavailable.
+The six-section dashboard (Overview, Inbox, Solutions, Analytics, Repository, Settings) uses event-driven, paginated source-free history. Source cleanup preserves statistics and deduplication; closing an approved review preserves its push. Repository → Browse offers exact metadata reconciliation for externally changed/missing/renamed files without overwriting source. It also shows actual local activity, a 365-day heatmap, native difficulty, languages/topics, complexity basis and sync health. Approach comparisons require the same problem and language. Repository browsing reads the actual selected branch and treats source/README content as text. Missing metrics remain unavailable.
 
 ## Import or refresh metadata
 
@@ -68,7 +68,7 @@ python3 scripts/import_catalog.py /path/to/authorized.csv registry/leetcode-cata
   --expected-count ACTUAL_SOURCE_COUNT
 ```
 
-To retain IDs missing from a newer snapshot, first save the previous JSON and add `--previous /path/to/previous.json`. The importer validates identity, slug uniqueness, native difficulty, count, date and tags, retains the input SHA-256, and reports unknown tags. CSV, JSON arrays and authorized GraphQL metadata exports are supported. See [provenance and distribution limits](docs/SOURCES.md). Only the supplied seed is redistributed here. A larger catalogue requires a permitted local export and provenance review before distribution.
+To retain IDs missing from a newer snapshot, first save the previous JSON and add `--previous /path/to/previous.json`. The importer validates identity, slug uniqueness, native difficulty, count, date and tags, retains the input SHA-256, and reports unknown tags. CSV, JSON arrays, authorized GraphQL exports and official-style stat_status_pairs metadata exports are supported. Regenerate/review registry/manifest.json after a deliberate data update. See [provenance and distribution limits](docs/SOURCES.md). Only the supplied seed is redistributed here. A larger catalogue requires a permitted local export and provenance review before distribution.
 
 ## Checks
 
@@ -109,6 +109,8 @@ Publishing setup and verification: [website operations](docs/WEBSITE.md).
 
 Read [architecture](docs/ARCHITECTURE.md), [privacy and permissions](docs/PRIVACY.md), [phase status](docs/STATUS.md) and [sources/licenses](docs/SOURCES.md). The original product, registry and design specifications are preserved in [`mds/GitCat-Codex-Build-Kit/GitCat`](mds/GitCat-Codex-Build-Kit/GitCat).
 
-Known limits include experimental capture API compatibility; narrow automatic C++ rule coverage; manual classification for other algorithms/languages; unverified own-account live capture/sync and real migration/PR recovery; and no Codeforces, CodeChef, HackerRank or AI integration. No placeholder adapter is presented as connected or complete.
+Known limits include experimental capture API compatibility; bounded automatic technique coverage across five parsers; manual classification for unsupported algorithms/variations; unverified own-account live capture/sync and real migration/PR recovery; and no Codeforces, CodeChef, HackerRank or AI integration. No placeholder adapter is presented as connected or complete.
 
 Migration now starts with **Scan**, shows proposed topic groups, and supports **Select all sources on this page**. Review the organized source/README changes, then approve the push. Unknown identities require input and unknown approaches remain marked for review; publication uses a review branch with a compare link. Existing notes and original files are preserved by default.
+
+Engineering deliverables: [audit](AUDIT.md), [phase plan](IMPLEMENTATION-PLAN.md), [test report](TEST-REPORT.md), [metric definitions](docs/METRICS.md), [platform plans](docs/PLATFORM-INTEGRATION-PLANS.md), [GitHub App investigation](docs/GITHUB-APP-AUTH.md).

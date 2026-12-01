@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "version": "2026-12-01.1",
+  "updatedAt": "2026-12-01",
+  "catalogue": {
+    "path": "registry/leetcode-catalog.json",
+    "sha256": "f1a8fb66def5b0bcbceed7f78a71a71999ad6cf10d393903f9183bd673cdfd90",
+    "recordCount": 104,
+    "coverage": "authored seed, not complete official metadata",
+    "source": "Supplied GitCat authored seed; titles are display labels derived from supplied slugs, not an official catalogue",
+    "sourceSnapshotDate": "2026-11-27",
+    "sourceInputSha256": "4113a4d8eb34f63c80ace7986152c6b247b4458aabea8d132730e0e0ecef3bdd",
+    "officialAcquisition": {
+      "url": "https://leetcode.com/api/problems/all/",
+      "checkedAt": "2026-12-01",
+      "result": "HTTP 403; no bypass; complete catalogue import blocked"
+    }
+  },
+  "approaches": {
+    "path": "registry/leetcode-approaches.json",
+    "sha256": "11b51e13ee14c843abc6c705038dc96aab308693b82b9e8848e367355fdf00a8",
+    "version": "2026-12-01.1",
+    "problemCount": 104,
+    "candidateCount": 168,
+    "coverage": "candidate metadata, not implemented technique coverage"
+  },
+  "parsers": [
+    {
+      "language": "cpp",
+      "sha256": "212ed7c04c7a6e25702edf3148c2e65a096193fd8154f77a1c1ad1b940216d08",
+      "source": "@repomix/tree-sitter-wasms@0.1.17",
+      "license": "MIT; bundled upstream notice",
+      "resolvedGrammarRevision": "unverified release gate"
+    },
+    {
+      "language": "java",
+      "sha256": "84e70408b5f5e693f77768930ee0f56dd1a21f40b4bd63b16c39d477fceea60c",
+      "source": "@repomix/tree-sitter-wasms@0.1.17",
+      "license": "MIT; bundled upstream notice",
+      "resolvedGrammarRevision": "unverified release gate"
+    },
+    {
+      "language": "python",
+      "sha256": "36d25eee776af6293dc67bdf6f8f820af6a26bbc49e335cc4821dfd5a0dac685",
+      "source": "@repomix/tree-sitter-wasms@0.1.17",
+      "license": "MIT; bundled upstream notice",
+      "resolvedGrammarRevision": "unverified release gate"
+    },
+    {
+      "language": "javascript",
+      "sha256": "06ad932f038e999733c8aae0b7ff0c8bd22953c10a681d39c69c77e6e707c90e",
+      "source": "@repomix/tree-sitter-wasms@0.1.17",
+      "license": "MIT; bundled upstream notice",
+      "resolvedGrammarRevision": "unverified release gate"
+    },
+    {
+      "language": "typescript",
+      "sha256": "13677574a6375e1b12e98579850c55a4db5952ad8bacd673110007ac7cfd7e69",
+      "source": "@repomix/tree-sitter-wasms@0.1.17",
+      "license": "MIT; bundled upstream notice",
+      "resolvedGrammarRevision": "unverified release gate"
+    }
+  ]
+}

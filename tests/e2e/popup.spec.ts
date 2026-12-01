@@ -18,55 +18,38 @@ async function capture(page: import('@playwright/test').Page) {
   }, fixture);
   expect((await page.evaluate(() => chrome.runtime.sendMessage({ type: 'streak-goal', target: 30 }))).ok).toBe(true); await page.reload();
 }
-test('only setup appears before account is saved; repository is optional; intrinsic popup width does not collapse', async ({ page, context, extensionId }) => {
-  await page.setViewportSize({ width: 300, height: 600 }); await page.goto(`chrome-extension://${extensionId}/popup.html`);
-  expect(await page.evaluate(() => chrome.runtime.getManifest().action?.default_popup)).toBe('popup.html');
-  await expect(page.locator('body')).toHaveCSS('width', '720px');
+test('compact setup and keyboard navigation keep GitHub optional', async ({ page, context, extensionId }) => {
+  await page.setViewportSize({ width: 400, height: 420 }); await page.goto(`chrome-extension://${extensionId}/popup.html`);
+  await expect(page.locator('body')).toHaveCSS('width', '400px');
   await expect(page.getByRole('meter')).toHaveCount(0); await expect(page.getByRole('button', { name: 'Share card' })).toHaveCount(0);
   await expect(page.getByRole('heading', { name: 'Your next chapter. One quick setup.' })).toBeVisible();
-  await page.evaluate(() => chrome.runtime.sendMessage({ type: 'configure', config: { accountKey: 'fixture-user' } })); await page.reload();
-  await expect(page.getByRole('meter')).toHaveCount(4);
-  await expect(page.getByRole('button', { name: 'Connect GitHub (optional)' })).toBeVisible();
-  await page.evaluate(() => chrome.runtime.sendMessage({ type: 'configure', config: { accountKey: '' } })); await page.reload();
-  await page.setViewportSize({ width: 720, height: 460 }); expect(await page.evaluate(() => document.documentElement.scrollWidth <= 720 && document.documentElement.scrollHeight <= 460)).toBe(true);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   const opened = context.waitForEvent('page'); await page.getByRole('button', { name: 'Set up GitCat' }).focus(); await page.keyboard.press('Enter');
-  const settings = await opened; await settings.waitForLoadState(); await expect(settings).toHaveURL(/page=Settings/); await expect(settings.getByRole('heading', { name: 'Your code. Your call.' })).toBeVisible();
+  const settings = await opened; await expect(settings).toHaveURL(/page=Settings/); await expect(settings.getByRole('heading', { name: 'Your code. Your call.' })).toBeVisible();
 });
-test('broad cluster tracks the chosen streak commitment; full-reset-settle startup never changes the actual statistics', async ({ page, worker, extensionId }) => {
-  await page.setViewportSize({ width: 720, height: 590 }); await page.goto(`chrome-extension://${extensionId}/popup.html`); await configure(page, worker); await capture(page);
-  const main = page.getByRole('meter', { name: 'Streak commitment', exact: true }); await expect(main).toHaveAttribute('aria-valuenow', '1'); await expect(main).toHaveAttribute('aria-valuemax', '30');
-  await expect(page.getByRole('meter', { name: 'Today', exact: true })).toHaveAttribute('aria-valuenow', '2');
+test('compact summary shows true progress without gauges and persists daily targets', async ({ page, worker, extensionId }) => {
+  await page.setViewportSize({ width: 400, height: 560 }); await page.goto(`chrome-extension://${extensionId}/popup.html`); await configure(page, worker); await capture(page);
+  const goal = page.getByRole('progressbar', { name: 'Streak commitment', exact: true }); await expect(goal).toHaveAttribute('aria-valuenow', '1'); await expect(goal).toHaveAttribute('aria-valuemax', '30');
+  await expect(page.getByRole('meter', { name: 'Daily progress', exact: true })).toHaveAttribute('aria-valuenow', '2');
   await expect(page.getByRole('group', { name: 'Total problems solved', exact: true })).toContainText('2');
-  await expect(page.getByRole('group', { name: 'Total problems solved', exact: true })).toContainText('Recorded locally');
-  await expect(page.getByRole('meter', { name: 'Active week', exact: true })).toHaveAttribute('aria-valuenow', '1');
-  await page.waitForFunction(() => !!document.querySelector('.main-dial .instrument-needle')?.getAnimations().length);
-  const samples = await page.locator('.main-dial .instrument-needle').evaluate(e => {
-    const animation = e.getAnimations()[0]!; animation.pause();
-    return [0, 420, 868, 1399].map(ms => { animation.currentTime = ms; return getComputedStyle(e).transform; });
-  });
-  const angle = (matrix: string) => { const m = matrix.match(/matrix\(([^)]+)\)/)![1]!.split(',').map(Number); return Math.atan2(m[1]!, m[0]!) * 180 / Math.PI; };
-  expect(angle(samples[0]!)).toBeCloseTo(-130, 0); expect(angle(samples[1]!)).toBeCloseTo(130, 0); expect(angle(samples[2]!)).toBeCloseTo(-130, 0); expect(angle(samples[3]!)).toBeCloseTo(-121.33, 0);
-  await expect(main).toHaveAttribute('aria-valuenow', '1');
-  await page.locator('.main-dial .instrument-needle').evaluate(e => e.getAnimations().forEach(a => a.finish()));
+  await expect(page.locator('.instrument-dial')).toHaveCount(0);
   await page.getByLabel('Daily target', { exact: true }).fill('15'); await page.getByLabel('Daily target', { exact: true }).press('Tab');
-  await expect.poll(async () => page.evaluate(async () => (await chrome.runtime.sendMessage({ type: 'state' })).data.config.dailyGoal)).toBe(15);
+  await expect(page.getByRole('meter', { name: 'Daily progress', exact: true })).toHaveAttribute('aria-valuemax', '15');
   expect((await page.evaluate(() => chrome.runtime.sendMessage({ type: 'configure', config: { dailyGoal: 101 } }))).ok).toBe(false);
   expect(await worker.evaluate(() => (globalThis as unknown as { mock: { writes: number } }).mock.writes)).toBe(0);
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth && document.documentElement.scrollHeight <= innerHeight && document.querySelector('main')!.scrollHeight <= document.querySelector('main')!.clientHeight)).toBe(true);
-  await expect(page.locator('.startup-label')).toHaveCSS('visibility', 'hidden');
-  await page.screenshot({ path: 'test-results/popup-instruments-dark.png' });
-  await page.evaluate(() => chrome.runtime.sendMessage({ type: 'disconnect' })); await page.reload();
-  await expect(page.getByRole('button', { name: 'Reconnect GitHub' })).toBeVisible(); await expect(main).toHaveAttribute('aria-valuenow', '1');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true); expect(await page.locator('footer').evaluate(e => e.getBoundingClientRect().bottom <= innerHeight)).toBe(true);
+  await page.screenshot({ path: 'test-results/popup-compact-dark.png' });
+  await page.evaluate(() => chrome.runtime.sendMessage({ type: 'disconnect' })); await expect(page.getByRole('button', { name: 'Reconnect GitHub' })).toBeVisible();
 });
-test('reduced motion settles immediately in light and dark themes without a diagnostic sweep', async ({ page, worker, extensionId }) => {
-  await page.setViewportSize({ width: 720, height: 590 }); await page.goto(`chrome-extension://${extensionId}/popup.html`); await configure(page, worker); await capture(page);
-  await page.emulateMedia({ reducedMotion: 'reduce' }); await expect(page.locator('.main-dial .instrument-needle')).toHaveCSS('animation-name', 'none'); await expect(page.locator('.main-dial .instrument-needle')).toHaveCSS('transition-duration', '0s'); await expect(page.locator('.startup-label')).toHaveCSS('display', 'none');
+test('compact motion respects system and manual preferences in dark and light themes', async ({ page, worker, extensionId }) => {
+  await page.setViewportSize({ width: 400, height: 560 }); await page.goto(`chrome-extension://${extensionId}/popup.html`); await configure(page, worker); await capture(page);
+  await page.emulateMedia({ reducedMotion: 'reduce' }); await expect(page.locator('.popup-overview')).toHaveCSS('animation-name', 'none');
   await page.evaluate(() => chrome.runtime.sendMessage({ type: 'configure', config: { theme: 'light', reducedMotion: true } })); await page.reload(); await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await expect(page.locator('.main-dial .instrument-needle')).toHaveCSS('animation-name', 'none'); await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
-  await page.screenshot({ path: 'test-results/popup-instruments-light.png' });
+  await expect(page.locator('.popup-overview')).toHaveCSS('animation-name', 'none'); await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  await page.screenshot({ path: 'test-results/popup-compact-light.png' });
 });
 test('share card previews editable public stats and downloads valid SVG/PNG without repository data or writes', async ({ page, worker, extensionId }) => {
-  await page.setViewportSize({ width: 720, height: 590 }); await page.goto(`chrome-extension://${extensionId}/popup.html`); await configure(page, worker); await capture(page);
+  await page.setViewportSize({ width: 400, height: 560 }); await page.goto(`chrome-extension://${extensionId}/popup.html`); await configure(page, worker); await capture(page);
   await page.getByRole('button', { name: 'Share card', exact: false }).click(); await expect(page.getByRole('dialog')).toBeVisible();
   await page.getByLabel('Display name', { exact: true }).fill('Coder <&>'); await expect(page.getByRole('img', { name: /Practice card for Coder/ })).toBeVisible();
   await expect.poll(() => page.locator('.share-preview').evaluate((e: HTMLImageElement) => e.complete && e.naturalWidth)).toBe(1200);
@@ -106,11 +89,11 @@ test('actual Chrome toolbar window opens at the intended width before and after 
       return await value;
     } finally { await session.send('Target.closeTarget', { targetId: target.targetId }); await session.detach(); }
   }
-  expect(await nativeSize('.toolbar-setup')).toEqual({ width: 720, height: 460, scrollWidth: 720, meters: 0, footerVisible: true });
+  const setup = await nativeSize('.toolbar-setup'); expect(setup).toMatchObject({ width: 400, scrollWidth: 400, meters: 0, footerVisible: true }); expect(setup.height).toBeGreaterThanOrEqual(400); expect(setup.height).toBeLessThanOrEqual(450);
   await configure(page, worker);
-  const configured = await nativeSize('.instrument-overview');
-  expect(configured.width).toBeGreaterThanOrEqual(720); expect(configured.width).toBeLessThanOrEqual(800); expect(configured.height).toBeLessThanOrEqual(600);
-  expect(configured).toMatchObject({ scrollWidth: configured.width, meters: 4, footerVisible: true });
+  const configured = await nativeSize('.popup-overview');
+  expect(configured.width).toBeGreaterThanOrEqual(380); expect(configured.width).toBeLessThanOrEqual(420); expect(configured.height).toBeLessThanOrEqual(600);
+  expect(configured).toMatchObject({ scrollWidth: configured.width, meters: 1, footerVisible: true });
 });
 
 test('token-free setup continues locally, explains credentials, and offers a pledge only after a solve', async ({ page, context, extensionId }) => {
@@ -127,20 +110,20 @@ test('token-free setup continues locally, explains credentials, and offers a ple
   await expect(page.getByRole('dialog')).toHaveCount(0);
   expect((await page.evaluate(() => chrome.runtime.sendMessage({ type: 'streak-goal', target: 7 }))).ok).toBe(false);
   await page.goto(`chrome-extension://${extensionId}/popup.html`);
-  await expect(page.getByRole('meter', { name: 'Streak commitment' })).toHaveAttribute('aria-valuenow', '0');
+  await expect(page.getByRole('progressbar', { name: 'Streak commitment' })).toHaveCount(0);
   expect((await page.evaluate(detail => chrome.runtime.sendMessage({ type: 'manual-import', submissionId: '990', detail: { ...detail, timestamp: String(Math.floor(Date.now() / 1000)) }, consent: true }), fixture)).ok).toBe(true);
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Your first solve is in.' })).toBeVisible();
   for (const n of [7, 15, 30]) await expect(page.getByRole('button', { name: `${n} days`, exact: true })).toBeVisible();
   await page.getByRole('button', { name: '30 days', exact: true }).click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
-  await expect(page.getByRole('meter', { name: 'Streak commitment' })).toHaveAttribute('aria-valuenow', '1');
-  await page.reload(); await expect(page.getByRole('meter', { name: 'Streak commitment' })).toHaveAttribute('aria-valuemax', '30');
+  await expect(page.getByRole('progressbar', { name: 'Streak commitment' })).toHaveAttribute('aria-valuenow', '1');
+  await page.reload(); await expect(page.getByRole('progressbar', { name: 'Streak commitment' })).toHaveAttribute('aria-valuemax', '30');
   expect((await page.evaluate(() => chrome.runtime.sendMessage({ type: 'streak-goal', target: 7 }))).ok).toBe(false);
   await page.evaluate(() => chrome.runtime.sendMessage({ type: 'configure', config: { accountKey: 'another-user' } })); await page.reload();
-  await expect(page.getByRole('meter', { name: 'Streak commitment' })).toHaveAttribute('aria-valuenow', '0');
+  await expect(page.getByRole('progressbar', { name: 'Streak commitment' })).toHaveCount(0);
   await page.evaluate(() => chrome.runtime.sendMessage({ type: 'configure', config: { accountKey: 'fixture-user' } })); await page.reload();
-  await expect(page.getByRole('meter', { name: 'Streak commitment' })).toHaveAttribute('aria-valuemax', '30');
+  await expect(page.getByRole('progressbar', { name: 'Streak commitment' })).toHaveAttribute('aria-valuemax', '30');
   const next = context.waitForEvent('page'); await page.getByRole('button', { name: 'Review inbox' }).click(); const review = await next;
   await expect(review.getByRole('button', { name: 'Generate push preview' })).toBeDisabled();
   await expect(review.getByRole('button', { name: 'Confirm classification', exact: true })).toBeEnabled();
@@ -162,8 +145,8 @@ test('a restored 30-day commitment completes on the next recorded day and asks f
   for (const n of [45, 60, 90]) await expect(page.getByRole('button', { name: `${n} days`, exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: '30 days', exact: true })).toHaveCount(0);
   await page.getByRole('button', { name: '45 days', exact: true }).click();
-  await expect(page.getByRole('meter', { name: 'Streak commitment' })).toHaveAttribute('aria-valuemax', '45');
-  await expect(page.getByRole('meter', { name: 'Streak commitment' })).toHaveAttribute('aria-valuenow', '1');
+  await expect(page.getByRole('progressbar', { name: 'Streak commitment' })).toHaveAttribute('aria-valuemax', '45');
+  await expect(page.getByRole('progressbar', { name: 'Streak commitment' })).toHaveAttribute('aria-valuenow', '1');
   await page.reload(); await expect(page.getByRole('dialog')).toHaveCount(0);
   const saved = await page.evaluate(async () => (await chrome.runtime.sendMessage({ type: 'state' })).data.config.streakGoals['fixture-user']);
   expect(saved.target).toBe(45); expect(saved.days).toHaveLength(1);

@@ -31,6 +31,7 @@ export default defineConfig({
     optional_host_permissions: ['https://leetcode.com/*', 'https://api.github.com/*'],
     content_security_policy: { extension_pages: "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'" },
     icons: { 16: '/icons/16.png', 32: '/icons/32.png', 48: '/icons/48.png', 128: '/icons/128.png' },
+    web_accessible_resources: [{ resources: ['confirmation.html'], matches: ['https://leetcode.com/*'] }],
     minimum_chrome_version: '120'
   }
 });

@@ -1,24 +1,34 @@
 import { defineBackground } from 'wxt/utils/define-background';
 import { browser } from 'wxt/browser';
-import { classify, initializeCpp, initializeJava, userClassification } from '../core/classification';
-import { canonical, defaultConfig, invariant, object, text, type Config, type Destination, type Item } from '../core/domain';
+import { classify, sourceSimilarity, initializeCpp, initializeJava, initializeLanguage, userClassification } from '../core/classification';
+import { canonical, sha256, defaultConfig, invariant, object, text, type Config, type Destination, type Item } from '../core/domain';
+import { metrics, practiceAnalysis, popupProgress } from '../core/metrics';
+import { statsCard } from '../core/share-card';
 import { chooseGoal, currentGoal, recordGoalDays } from '../core/streak-goal';
 import { findDuplicate } from '../core/dedupe';
 import { displayId, solutionPath, repositoryInput } from '../core/paths';
 import { approvalDigest, planSolution, secretWarnings } from '../core/planner';
-import { messageSource, validateMessage, type Sender } from '../core/security';
-import { migrationLanguage, operationDigest, planSolutionBranch, planMigration, planRollback, planInitialization, type MigrationChoice, type OperationJob, type OperationPlan } from '../core/operations';
+import { confirmationAccess, type ConfirmationGrant, messageSource, validateMessage, type Sender } from '../core/security';
+import { repositoryIssues, planReconciliation, type ReconcileChoice, migrationLanguage, operationDigest, planSolutionBranch, planMigration, planRollback, planInitialization, type MigrationChoice, type OperationJob, type OperationPlan } from '../core/operations';
 import { approveOperation, createOperationPr, executeOperation, loadOperationFiles, saveOperation, verifyPublishedOperation } from '../services/operations';
 import { problems, topics } from '../core/registry';
 import { scanLegacy } from '../core/migration';
 import { validateRegistry } from '../core/registry';
-import { fetchAccepted, normalizeDetail, PendingVerdict, RejectedSubmission } from '../adapters/leetcode';
+import { leetcodeAdapter, normalizeDetail, PendingVerdict, RejectedSubmission } from '../adapters/leetcode';
 import { GitHub, GitHubError } from '../services/github';
+import { pruneFinishedSources } from '../services/retention';
+import { captureState, recoverCapture, throttleCapture } from '../services/capture-queue';
 import { Store, type CaptureJob } from '../services/storage';
 import { approveItem, captureItem, persistPreview } from '../services/inbox';
 
 export default defineBackground(() => {
-  const store = new Store();
+  let revision = 0, notification: ReturnType<typeof setTimeout> | undefined;
+  const notify = () => {
+    revision++;
+    if (notification) return;
+    notification = setTimeout(() => { notification = undefined; void browser.runtime.sendMessage({ type: 'gitcat-changed', revision }).catch(() => {}); }, 30);
+  };
+  const store = new Store('gitcat', notify);
   let serial = Promise.resolve();
   const exclusive = <T>(action: () => Promise<T>): Promise<T> => {
     const next = serial.then(action, action); serial = next.then(() => {}, () => {}); return next;
@@ -39,6 +49,10 @@ export default defineBackground(() => {
     catch { parserDiagnostic = 'C++ parser unavailable; C++ automatic classification disabled. Select a topic and approach manually.'; }
     try { await initializeJava(browser.runtime.getURL('/parser/web-tree-sitter.wasm'), browser.runtime.getURL('/parser/tree-sitter-java.wasm')); }
     catch { parserDiagnostic = [parserDiagnostic, 'Java parser unavailable; Java classification requires manual review.'].filter(Boolean).join(' '); }
+    for (const language of ['python', 'javascript', 'typescript'] as const) {
+      try { await initializeLanguage(language, browser.runtime.getURL('/parser/web-tree-sitter.wasm'), browser.runtime.getURL(`/parser/tree-sitter-${language}.wasm`)); }
+      catch { parserDiagnostic = [parserDiagnostic, `${language} parser unavailable; manual classification remains available.`].filter(Boolean).join(' '); }
+    }
     await browser.alarms.create('gitcat-work', { periodInMinutes: 1 });
   })();
   async function badge(): Promise<void> {
@@ -60,14 +74,28 @@ export default defineBackground(() => {
       { id: ids[1]!, matches: ['https://leetcode.com/*'], js: ['content-scripts/leetcode-bridge.js'], world: 'MAIN', runAt: 'document_start', allFrames: false, persistAcrossSessions: true },
     ]);
   }
+  async function showConfirmation(item: Item, tabId?: number): Promise<void> {
+    if (tabId === undefined || item.submission.provenance !== 'submission-detail') return;
+    try {
+      const tab = await browser.tabs.get(tabId); if (!tab.url || new URL(tab.url).origin !== 'https://leetcode.com') return;
+      const previous = (await browser.storage.session.get('inlineGrants')).inlineGrants as Record<string, ConfirmationGrant> | undefined;
+      const grants = Object.fromEntries(Object.entries(previous ?? {}).filter(([, g]) => g.expiresAt > Date.now()).slice(-99));
+      const nonce = crypto.randomUUID(); grants[nonce] = { itemId: item.id, accountKey: item.submission.accountKey, tabId, expiresAt: Date.now() + 20 * 60_000 };
+      await browser.storage.session.set({ inlineGrants: grants });
+      await browser.tabs.sendMessage(tabId, { type: 'gitcat-verified', url: browser.runtime.getURL('/confirmation.html') + '?nonce=' + nonce });
+    } catch { /* A closed/navigated tab leaves the verified submission in the durable inbox. */ }
+  }
   async function processCaptures(): Promise<void> {
     const cfg = await config(); if (!cfg.leetcodeEnabled) return;
-    for (const job of (await store.all<CaptureJob>('captures')).filter(j => j.accountKey === cfg.accountKey && j.attempts < 10 && j.nextAttemptAt <= Date.now()).slice(0, 4)) {
+    for (const job of (await store.all<CaptureJob>('captures')).filter(j => j.accountKey === cfg.accountKey && captureState(j) === 'pending' && j.nextAttemptAt <= Date.now()).slice(0, 4)) {
       if (job.accountKey !== cfg.accountKey || job.attempts >= 10 || job.nextAttemptAt > Date.now()) continue;
       try {
-        const submission = await fetchAccepted(job);
+        const submission = await leetcodeAdapter.fetchAccepted(job);
         const fresh = await config();
-        if (fresh.leetcodeEnabled && fresh.accountKey === job.accountKey) await exclusive(() => captureItem(submission, store));
+        if (fresh.leetcodeEnabled && fresh.accountKey === job.accountKey) await exclusive(async () => {
+          const latest = await config(); if (!latest.leetcodeEnabled || latest.accountKey !== job.accountKey) return;
+          const item = await captureItem(submission, store); await showConfirmation(item, job.tabId);
+        });
         await store.remove('captures', job.id);
       } catch (error) {
         if (error instanceof RejectedSubmission) { await store.remove('captures', job.id); continue; }
@@ -81,8 +109,8 @@ export default defineBackground(() => {
     if (draining) return; draining = true;
     try {
       await ready; await processCaptures(); await exclusive(async () => {
-        const cfg = await recordStreaks(await config(), await store.all<Item>('items'));
-        for (const item of await store.all<Item>('items')) if (['synced', 'skipped'].includes(item.state) && Date.parse(item.submission.observedAt) < Date.now() - cfg.retentionDays * 86_400_000) await store.remove('items', item.id);
+        const cfg = await recordStreaks(await config(), await store.all<Item>('history'));
+        await pruneFinishedSources(store, cfg.retentionDays);
       });
       for (const candidate of await store.all<Item>('items')) {
         if (!['queued', 'committing', 'retryable'].includes(candidate.state) || !candidate.approval || candidate.nextAttemptAt > Date.now()) continue;
@@ -106,6 +134,7 @@ export default defineBackground(() => {
           });
           await store.update(current.id, item => ({ ...item, state: 'synced', diagnostic: null }));
         } catch (error) {
+          if (error instanceof GitHubError && error.status === 401) await browser.storage.session.remove('token');
           const kind = error instanceof GitHubError ? error.kind : /Connect GitHub/.test(String(error)) ? 'auth_required' : 'conflict';
           const retry = kind === 'retryable' && current.attempts < 5;
           const nextAttemptAt = Math.max(Date.now() + Math.min(3_600_000, 60_000 * 2 ** current.attempts) + Math.random() * 1000, error instanceof GitHubError ? error.retryAt : 0);
@@ -139,6 +168,7 @@ export default defineBackground(() => {
         await store.updateOperation(current.id, j => ({ ...j, state: 'synced', commitSha, prUrl, diagnostic: null }));
         if (current.plan.sourceItemId) await store.update(current.plan.sourceItemId, i => ['queued', 'committing', 'synced'].includes(i.state) ? i : ({ ...i, state: 'deferred', diagnostic: `Published to review branch ${current.plan.branch}. Merge and verify the selected base branch before counting it as synced.` }));
       } catch (e) {
+        if (e instanceof GitHubError && e.status === 401) await browser.storage.session.remove('token');
         const kind = e instanceof GitHubError ? e.kind : 'conflict';
         await store.updateOperation(current.id, j => ({ ...j, commitSha, state: commitSha ? 'pr_pending' : kind === 'retryable' && current.attempts >= 5 ? 'failed' : kind, nextAttemptAt: Math.max(Date.now() + 60_000 * 2 ** current.attempts, e instanceof GitHubError ? e.retryAt : 0), diagnostic: e instanceof Error ? e.message : 'Operation failed' }));
       }
@@ -151,7 +181,17 @@ export default defineBackground(() => {
   async function handle(raw: unknown, sender: Sender): Promise<unknown> {
     await ready;
     const source = messageSource(sender, browser.runtime.id), message = validateMessage(raw), type = message.type;
-    if (type === 'open-review') { await browser.tabs.create({ url: browser.runtime.getURL('/dashboard.html') }); return {}; }
+    if (source === 'confirmation') {
+      const cfg = await config(), grants = (await browser.storage.session.get('inlineGrants')).inlineGrants as Record<string, ConfirmationGrant> ?? {};
+      const grant = confirmationAccess(sender, browser.runtime.id, grants, cfg.accountKey);
+      invariant(['confirmation-state', 'preview', 'approve', 'skip', 'later', 'open-review'].includes(String(type)), 'Command unavailable in submission confirmation');
+      invariant(message.id === undefined || message.id === grant.itemId, 'Confirmation belongs to another submission'); message.id = grant.itemId;
+      const item = await store.get<Item>('items', grant.itemId); invariant(item && item.submission.accountKey === cfg.accountKey, 'Source no longer retained; open your immutable submission again');
+      if (type === 'preview') { invariant(message.mode === undefined || message.mode === 'variant', 'Use workspace for updates and moves'); message.mode = 'variant'; message.approveUnknown = false; }
+      if (type === 'approve') invariant(item.preview && (item.preview.changeMode ?? 'variant') === 'variant' && !item.preview.writes.some(w => w.after === null) && item.classification.topicId !== 'uncategorized', 'Use workspace for uncertain or destructive changes');
+      if (type === 'confirmation-state') return { item, config: { theme: cfg.theme, reducedMotion: cfg.reducedMotion, accountKey: cfg.accountKey, destination: cfg.destination }, connected: Boolean(await token()) };
+    }
+    if (type === 'open-review') { await browser.tabs.create({ url: browser.runtime.getURL('/dashboard.html') + (source === 'confirmation' ? '?item=' + encodeURIComponent(String(message.id)) : '') }); return {}; }
     if (source === 'leetcode') {
       invariant(type === 'capture', 'Pages cannot approve, configure, or push');
       const cfg = await config(); invariant(cfg.leetcodeEnabled && cfg.accountKey && await browser.permissions.contains({ origins: ['https://leetcode.com/*'] }), 'LeetCode capture disabled');
@@ -159,19 +199,53 @@ export default defineBackground(() => {
       const correlationId = text(message.correlationId, 'correlation ID', 80); invariant(/^[a-f0-9-]{36}$/.test(correlationId), 'Invalid correlation ID');
       const slug = message.slug === null ? null : text(message.slug, 'problem slug', 160);
       invariant(slug === null || /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug), 'Invalid slug');
+      const throttle = (await browser.storage.session.get('captureThrottle')).captureThrottle as Record<string, number[]> ?? {};
+      await browser.storage.session.set({ captureThrottle: throttleCapture(throttle, sender.tab!.id!) });
       const key = JSON.stringify(['leetcode', cfg.accountKey, id]);
-      invariant((await store.all<CaptureJob>('captures')).length < 50 || (await store.all<CaptureJob>('captures')).some(j => j.id === key), 'Capture queue full; review diagnostics before adding more submissions');
-      if (!(await store.all<Item>('items')).some(i => i.id === key) && !(await store.all<CaptureJob>('captures')).some(j => j.id === key)) await store.put<CaptureJob>('captures', { id: key, submissionId: id, accountKey: cfg.accountKey, slug, observedAt: new Date().toISOString(), attempts: 0, nextAttemptAt: 0, diagnostic: null });
+      invariant((await store.all<CaptureJob>('captures')).filter(j => j.accountKey === cfg.accountKey && captureState(j) === 'pending').length < 50 || (await store.all<CaptureJob>('captures')).some(j => j.id === key), 'Capture queue full; review diagnostics before adding more submissions');
+      const existing = await store.get<Item>('items', key), captures = await store.all<CaptureJob>('captures');
+      const terminal = captures.filter(j => captureState(j) !== 'pending').sort((a, b) => Date.parse(a.observedAt) - Date.parse(b.observedAt));
+      for (const job of terminal.slice(0, Math.max(0, terminal.length - 200))) await store.remove('captures', job.id);
+      if (existing) await showConfirmation(existing, sender.tab?.id);
+      else if (!captures.some(j => j.id === key)) await store.put<CaptureJob>('captures', { id: key, submissionId: id, accountKey: cfg.accountKey, slug, observedAt: new Date().toISOString(), attempts: 0, nextAttemptAt: 0, diagnostic: null, tabId: sender.tab?.id });
       return { scheduled: true };
+    }
+    if (type === 'view') {
+      const cfg = await config(), offset = message.offset ?? 0, limit = message.limit ?? 50;
+      invariant(typeof offset === 'number' && typeof limit === 'number', 'Invalid page');
+      const query = typeof message.query === 'string' ? message.query.slice(0, 200).toLowerCase() : '';
+      const history = (await store.all<Item>('history')).filter(i => i.submission.accountKey === cfg.accountKey);
+      const pending = (i: Item) => ['review_pending', 'retryable', 'failed', 'auth_required', 'conflict'].includes(i.state);
+      const page = await store.page<Item>('history', offset, limit, i => i.submission.accountKey === cfg.accountKey && (message.pending !== true || pending(i)) && `${i.submission.title} ${i.classification.approachId} ${i.submission.language}`.toLowerCase().includes(query));
+      const jobs = await store.page<OperationJob>('operation-heads', 0, 50, j => j.accountKey === cfg.accountKey && j.plan.destination.id === cfg.destination?.id);
+      const captures = await store.page<CaptureJob>('captures', 0, 50, j => j.accountKey === cfg.accountKey);
+      return { config: await recordStreaks(cfg, history), items: page.rows, total: page.total, pendingCount: history.filter(pending).length, captures: captures.rows, captureTotal: captures.total, connected: Boolean(await token()), revision, stats: metrics(history, [], cfg.timezone), analysis: practiceAnalysis(history, cfg.timezone), progress: popupProgress(history, cfg.timezone), card: statsCard(history, cfg.accountKey || 'Coder', cfg.timezone), operations: jobs.rows.map(j => ({ ...j, plan: { ...j.plan, writes: [] } })), diagnostics: parserDiagnostic ? [parserDiagnostic] : [], syncVersion: await sha256(canonical([history.filter(i => i.state === 'synced').map(i => i.id), jobs.rows.filter(j => j.commitSha).map(j => j.commitSha)])) };
+    }
+    if (type === 'compare-approaches') {
+      const cfg = await config(), key = text(message.problemKey, 'problem key', 100), language = text(message.language, 'language', 40), offset = message.offset ?? 0;
+      invariant(typeof offset === 'number', 'Invalid comparison page');
+      return store.page<Item>('history', offset, 50, i => i.submission.accountKey === cfg.accountKey && i.submission.problemKey === key && i.submission.language === language);
+    }
+    if (type === 'item-detail') {
+      const cfg = await config(), id = text(message.id, 'inbox ID', 400);
+      const item = await store.get<Item>('items', id) ?? await store.get<Item>('history', id);
+      invariant(item?.submission.accountKey === cfg.accountKey, 'Submission outside selected account'); return item;
+    }
+    if (type === 'operation-detail') {
+      const cfg = await config(), job = await store.get<OperationJob>('operations', text(message.id, 'operation ID', 80));
+      invariant(job && job.accountKey === cfg.accountKey && job.plan.destination.id === cfg.destination?.id, 'Operation outside selected account/repository'); return job;
     }
     if (type === 'state') {
       const items = await store.all<Item>('items');
       return { config: await recordStreaks(await config(), items), items, captures: await store.all<CaptureJob>('captures'), connected: Boolean(await token()), operations: await store.all<OperationJob>('operations'), diagnostics: parserDiagnostic ? [parserDiagnostic] : [] };
     }
+    if (type === 'capture-retry' || type === 'capture-discard' || type === 'capture-expire') {
+      const cfg = await config(); await recoverCapture(store, cfg.accountKey, text(message.id, 'capture ID', 400), type.slice(8) as 'retry' | 'discard' | 'expire'); return {};
+    }
     if (type === 'streak-goal') {
-      const cfg = await recordStreaks(await config(), await store.all<Item>('items'));
+      const cfg = await recordStreaks(await config(), await store.all<Item>('history'));
       invariant(cfg.accountKey, 'Choose your account first');
-      const goal = chooseGoal(message.target, currentGoal(cfg), (await store.all<Item>('items')).filter(i => i.submission.accountKey === cfg.accountKey), cfg.timezone);
+      const goal = chooseGoal(message.target, currentGoal(cfg), (await store.all<Item>('history')).filter(i => i.submission.accountKey === cfg.accountKey), cfg.timezone);
       await browser.storage.local.set({ config: { ...cfg, streakGoals: { ...cfg.streakGoals, [cfg.accountKey]: goal } } }); return goal;
     }
     if (type === 'configure') {
@@ -188,7 +262,9 @@ export default defineBackground(() => {
       const retentionDays = patch.retentionDays ?? cfg.retentionDays;
       invariant(typeof retentionDays === 'number' && Number.isInteger(retentionDays) && retentionDays >= 1 && retentionDays <= 3650, 'Invalid retention days');
       invariant(typeof (patch.reducedMotion ?? cfg.reducedMotion) === 'boolean', 'Invalid reduced motion preference');
-      const next: Config = { ...cfg, reducedMotion: Boolean(patch.reducedMotion ?? cfg.reducedMotion), accountKey, timezone, dailyGoal, theme: (patch.theme ?? cfg.theme) as Config['theme'], leetcodeEnabled, retentionDays };
+      const topicTargets = patch.topicTargets === undefined ? cfg.topicTargets : object(patch.topicTargets);
+      invariant(Object.entries(topicTargets).every(([id, value]) => topics.some(t => t.id === id) && typeof value === 'number' && Number.isInteger(value) && value >= 1 && value <= 10_000), 'Topic targets must use registered topics and 1–10000 problems');
+      const next: Config = { ...cfg, topicTargets: topicTargets as Record<string, number>, reducedMotion: Boolean(patch.reducedMotion ?? cfg.reducedMotion), accountKey, timezone, dailyGoal, theme: (patch.theme ?? cfg.theme) as Config['theme'], leetcodeEnabled, retentionDays };
       if (cfg.accountKey !== next.accountKey) await revokeApprovals();
       await browser.storage.local.set({ config: next }); await setCaptureRegistration(leetcodeEnabled); return next;
     }
@@ -214,7 +290,10 @@ export default defineBackground(() => {
       const submission = normalizeDetail(message.detail, { submissionId: text(message.submissionId, 'submission ID', 16), accountKey: cfg.accountKey, slug: null, observedAt: new Date().toISOString() });
       submission.provenance = 'manual-declaration'; return captureItem(submission, store);
     }
-    if (type === 'export') return { schemaVersion: 2, config: await config(), items: await store.all<Item>('items'), captures: await store.all<CaptureJob>('captures'), operations: await store.all<OperationJob>('operations') };
+    if (type === 'export') return { schemaVersion: 2, config: await config(), items: await store.all<Item>('items'), history: await store.all<Item>('history'), captures: await store.all<CaptureJob>('captures'), operations: await store.all<OperationJob>('operations') };
+    if (type === 'retention-cleanup') {
+      const cfg = await recordStreaks(await config(), await store.all<Item>('history')); return { removed: await pruneFinishedSources(store, cfg.retentionDays) };
+    }
     if (type === 'clear') {
       invariant(message.confirm === true && !draining && !(await store.all<Item>('items')).some(i => i.state === 'committing') && !(await store.all<OperationJob>('operations')).some(j => j.state === 'committing'), 'Wait for in-flight reconciliation before deleting history');
       await store.clear(); await browser.storage.local.set({ config: { ...await config(), streakGoals: {} } }); await badge(); return {};
@@ -266,6 +345,19 @@ export default defineBackground(() => {
       await loadOperationFiles(client, snapshot, paths);
       return previewOperation(await planMigration(client.destination, snapshot, (await config()).accountKey, choices, { allowAppend: message.allowAppend === true, branch: text(message.branch, 'review branch', 200), createPr: message.createPr === true }));
     }
+    if (type === 'reconcile-scan') {
+      const snapshot = await (await github()).snapshot(undefined, true); return { head: snapshot.head, issues: repositoryIssues(snapshot) };
+    }
+    if (type === 'reconcile-preview') {
+      const client = await github(); await client.validateAccess(); const cfg = await config();
+      invariant(canonical(client.destination) === canonical(cfg.destination), 'Reconnect before reviewing changed repository visibility');
+      const snapshot = await client.snapshot(undefined, true); invariant(snapshot.head === message.head, 'Repository advanced; rescan before reconciliation');
+      invariant(Array.isArray(message.choices) && message.choices.length > 0 && message.choices.length <= 50, 'Select reconciliation actions');
+      const choices: ReconcileChoice[] = message.choices.map(raw => { const c = object(raw); invariant(['adopt', 'rename', 'remove-record'].includes(String(c.action)), 'Invalid reconciliation action'); return { solutionId: text(c.solutionId, 'solution ID', 100), action: c.action as ReconcileChoice['action'], ...(c.path ? { path: text(c.path, 'renamed path', 500) } : {}) }; });
+      const paths = choices.flatMap(c => { const s = snapshot.index.solutions.find(s => s.id === c.solutionId); invariant(s, 'Unknown indexed solution'); const path = c.action === 'rename' ? c.path! : s.path; return [path, s.path.slice(0, s.path.lastIndexOf('/')) + '/README.md', path.slice(0, path.lastIndexOf('/')) + '/README.md']; });
+      await loadOperationFiles(client, snapshot, paths);
+      return previewOperation(await planReconciliation(client.destination, snapshot, choices, text(message.branch, 'review branch', 200), message.allowAppend === true));
+    }
     if (type === 'repository') {
       const client = await github(), snapshot = await client.snapshot();
       return { solutions: snapshot.index.solutions, head: snapshot.head, files: [...snapshot.files].map(([path, file]) => ({ path, mode: file.mode })), readme: snapshot.contents.get('README.md') ?? '' };
@@ -284,6 +376,7 @@ export default defineBackground(() => {
         await approveOperation(store, id, text(message.digest, 'operation digest', 64), message.publicationAllowed === true && message.secretsReviewed === true); return {};
       }
       if (type === 'operation-cancel') {
+        invariant(message.confirm === true, 'Explicit cancellation confirmation required; closing a review does not cancel approval');
         invariant(job.state !== 'committing', 'Operation in flight; wait for reconciliation');
         await store.updateOperation(id, j => ({ ...j, state: 'cancelled', approvedAt: null })); return {};
       }
@@ -311,7 +404,7 @@ export default defineBackground(() => {
       throw new Error('Unsupported operation command');
     }
     const id = text(message.id, 'inbox ID', 400);
-    const item = (await store.all<Item>('items')).find(i => i.id === id);
+    const item = await store.get<Item>('items', id);
     invariant(item && item.submission.accountKey === (await config()).accountKey, 'Submission outside selected account');
     if (type === 'classify') {
       invariant(!['committing', 'queued', 'retryable'].includes(item.state), 'Cancel queued push before editing');
@@ -325,6 +418,8 @@ export default defineBackground(() => {
       const result = classify(item.submission); await store.update(id, current => ({ ...current, ...result, approval: null, preview: null, state: 'review_pending' })); return {};
     }
     if (type === 'skip' || type === 'later' || type === 'reopen') {
+      if (type === 'later' && item.approval) return {};
+      invariant(type !== 'reopen' || !item.approval, 'An approved push must be explicitly cancelled before reopening');
       invariant(item.state !== 'committing', 'Write in flight; reconcile before changing intent');
       await store.update(id, current => ({ ...current, state: type === 'skip' ? 'skipped' : type === 'later' ? 'deferred' : 'review_pending', approval: null, preview: null })); return {};
     }
@@ -337,7 +432,7 @@ export default defineBackground(() => {
       const mode = message.mode ?? 'variant'; invariant(['variant', 'update', 'move'].includes(String(mode)), 'Invalid change mode');
       const duplicate = mode === 'variant' ? findDuplicate(item, (await store.all<Item>('items')).filter(i => ['queued', 'committing', 'retryable'].includes(i.state) && canonical(i.approval?.plan.destination) === canonical(cfg.destination)), snapshot.index.solutions) : null;
       if (duplicate) {
-        await store.update(id, current => ({ ...current, state: 'duplicate', duplicateOf: duplicate, preview: null, approval: null }));
+        await store.update(id, current => ({ ...current, state: 'duplicate', duplicateOf: duplicate, duplicatePrevented: true, preview: null, approval: null }));
         return { duplicate };
       }
       const path = solutionPath(item.submission, item.classification, message.approveUnknown === true);
@@ -349,6 +444,12 @@ export default defineBackground(() => {
       if (previous) await loadOperationFiles(client, snapshot, [previous.path]);
       const plan = await planSolution(item, client.destination, snapshot, { allowAppend: message.allowAppend === true, approveUnknown: message.approveUnknown === true, mode: mode as 'variant' | 'update' | 'move', replaceId });
       plan.warnings.push(...secretWarnings(item.submission.code));
+      const related = snapshot.index.solutions.filter(s => s.problemKey === item.submission.problemKey && s.language === item.submission.language).slice(0, 20);
+      for (const previous of related) {
+        const file = snapshot.files.get(previous.path); if (!file || file.mode !== '100644') continue;
+        const relation = sourceSimilarity(item.submission.code, await client.blob(file.sha), item.submission.language);
+        if (relation) plan.warnings.push(`Related implementation (${relation}) at ${previous.path}. This is a review warning only: token/structure similarity does not prove equivalent behavior. Skip, retain a deliberate variant, or review an update; nothing is deleted automatically.`);
+      }
       if (type === 'branch-preview') {
         await store.update(id, i => ({ ...i, approval: null, preview: null, state: 'review_pending' }));
         return previewOperation(await planSolutionBranch(plan, text(message.branch, 'review branch', 200), message.createPr === true));
@@ -374,7 +475,7 @@ export default defineBackground(() => {
     for (const item of await store.all<Item>('items')) if (item.state !== 'committing' && item.state !== 'synced') await store.update(item.id, current => ({ ...current, state: ['queued', 'retryable', 'approved'].includes(current.state) ? 'review_pending' : current.state, approval: null, preview: null }));
   }
   browser.runtime.onMessage.addListener((raw: unknown, sender, respond) => {
-    void exclusive(() => handle(raw, sender)).then(data => { respond({ ok: true, data }); if ((raw as { type?: string }).type !== 'state') void badge(); if (['capture', 'approve', 'retry', 'operation-approve', 'operation-retry'].includes(String((raw as { type?: string }).type))) void drain(); }, error => respond({ ok: false, error: error instanceof Error ? error.message : 'Request failed' }));
+    void exclusive(() => handle(raw, sender)).then(data => { respond({ ok: true, data }); if (!['state', 'view', 'item-detail', 'operation-detail'].includes(String((raw as { type?: string }).type))) { notify(); void badge(); } if (['capture', 'capture-retry', 'approve', 'retry', 'operation-approve', 'operation-retry'].includes(String((raw as { type?: string }).type))) void drain(); }, error => respond({ ok: false, error: error instanceof Error ? error.message : 'Request failed' }));
     return true;
   });
   browser.alarms.onAlarm.addListener(() => { void drain(); });

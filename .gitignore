@@ -13,3 +13,7 @@ __pycache__/
 
 # Rebuilt from the pinned installed grammar package during npm prepare.
 /public/parser/tree-sitter-java.wasm
+
+/public/parser/tree-sitter-python.wasm
+/public/parser/tree-sitter-javascript.wasm
+/public/parser/tree-sitter-typescript.wasm

@@ -2,7 +2,7 @@
 
 ## Automated checks
 
-Latest completed verification: 150 Vitest tests and 5 Python importer tests passed; the browser suite is also required separately. Final browser counts are recorded in `verification.json`.
+Latest completed v0.4.0 verification: **240 Vitest + 6 Python + 34 Chrome extension + 2 website tests passed**. The 75 classifier benchmark cases are included in the Vitest total. See [TEST-REPORT.md](../TEST-REPORT.md) for phase evidence, inspected screenshots, actual artifact and unresolved gates.
 
 Run `npm run check` for lint, strict typecheck, Vitest, Python importer tests, production build and packaged-output assertions. Run `npm run test:e2e` separately after installing Playwright Chromium. Development environment: Node 24.21.0, npm 11.19.0, Python 3.14.4, WXT 0.21.5, Chrome 155.0.8059.84. Exact dependency versions/integrities are in `package-lock.json`.
 
@@ -34,7 +34,7 @@ The build verifier checks MV3, exact permission allowlists, no manifest-register
 
 The production manifest points toolbar clicks at `popup.html`. Connection tests hold a real mocked request open to verify immediate spinner/status, busy semantics, duplicate-click prevention, URL normalization, success, HTTP 401 and blank-token feedback; no connection check writes. Tests check setup-only onboarding, account-only local setup, the optional-token guide, disabled remote preview and zero GitHub requests in local mode. Challenge tests cover 7/15/30 selection after the first solve, account isolation, reload persistence, no mid-challenge replacement, missed days/yesterday grace, timezone boundaries, duplicate days, future/pre-challenge exclusion, completed-goal preservation and 30 → 45/60/90 renewal. Dates are synthetic fixtures, not live submissions.
 
-The popup requests a broad 720×590 view (720×460 for setup). Chrome may constrain the native window to available space; the footer remains visible and the main area can scroll. A DevTools test opens an actual Chrome action popup and inspects dimensions/footer before and after setup. Tab fixtures verify no overflow at the requested size, full/reset/actual needle angles without changing readout values, multi-digit daily-target persistence/validation, light/dark and both reduced-motion controls. Share tests check editable/XML-escaped names, licensed bundled fonts, valid SVG and PNG signature/1200×675 dimensions, repository/token/source exclusion, Escape and focus restoration. No new dependency is required.
+The v0.4 toolbar uses a 400px compact layout with true segmented/linear progress; this supersedes the old 720px cockpit and artificial needle sweep. A DevTools test opens the actual action window, checks its native width/footer before and after setup and handles available-height clamping. Tab fixtures separately verify dark/light, both reduced-motion preferences, daily target persistence and share-card PNG/SVG/focus. Actual fixture screenshots are retained in docs/screenshots/v0.4.0.
 
 ## Manual release gate (not performed)
 
@@ -42,13 +42,13 @@ Use only your own permitted account/submission and a private test repository. Do
 
 1. Load the exact production build. Verify native optional-host prompts, access revocation and reload of existing tabs. Capture one accepted submission and verify ID/code/language/frontend ID against its immutable detail.
 2. Test wrong/rejected/partial verdicts, two rapid submissions, SPA navigation, current-account switch, editing after submit, session expiration, offline and rate-limit states. Record sanitized current response shapes, never credentials or other users' source.
-3. Confirm that Skip/Later/close and a page-forged approval write nothing. Inspect every file diff, visibility, TC/SC basis and secret warning. Deliberately approve one private-repo push; verify exactly one commit and exact bytes remotely.
+3. Confirm that Skip/unapproved Later/page-forged approval write nothing. Confirm closing an already approved review preserves exactly that approved push without creating extra authority. Inspect every file diff, visibility, TC/SC basis and secret warning. Deliberately approve one private-repo push; verify exactly one commit and exact bytes remotely.
 4. Repeat a submission and a same-code resubmission; verify no second commit. Preserve different languages and genuine variants. Test unmanaged collisions, user notes, malformed README markers and changed remote code/index.
 5. Suspend/restart the actual worker during capture and each commit stage. Simulate a lost response after ref update and verify reconciliation without another visible commit. Verify protected branch, expired token, 404/moved repo and changing visibility. Browser exit must clear the token; disconnect must revoke non-in-flight approvals.
 6. Inspect keyboard focus restoration, screen-reader names/status announcements, long titles/paths, reduced motion, dark/light contrast and actual tiny icons. Automated screenshots do not establish physical-device or assistive-technology support.
 7. Complete catalogue/grammar upstream provenance and license review. Review bundled app/brand rights, privacy text, store screenshots and source attribution. Obtain explicit release publication approval.
 
-Migration writes, empty repository initialization, review-branch alternatives and update/move operations now have independent integration and browser checks. They still require live account/repository acceptance before a stable release. Extra language parsers and future adapters remain unavailable.
+Migration writes, empty repository initialization, review-branch alternatives and update/move operations now have independent integration and browser checks. They still require live account/repository acceptance before a stable release. Five progressive parsers are available with bounded technique coverage; future platform adapters remain unavailable.
 
 ## Website checks
 
@@ -97,3 +97,9 @@ Integration checks cover a 2,000-solution bounded root README with five recent i
 Cleanup after an already-merged migration verifies the organized Git blob against the selected original, produces no duplicate solution, archives exact old README bytes, and removes the old numeric folder only when all its other files are explicitly moved. Unrelated notes/assets retain their folder. Conflicting archived notes or missing/changed organized copies stop planning. A tested inverse commit restores both sources and old README bytes. Identical sources selected in one batch deduplicate safely. Existing race, permission, suspension and exact approval checks continue to apply.
 
 Browser checks exercise the separate opt-in Move checkbox, two exact deletions plus archived notes, file search/type filters and selected before/after views, collapsed technical/map sections, approval disabled before consent, Escape with zero writes, 400px layout, light theme and reduced motion. These use fixture GitHub data; no live cleanup or rollback of the user's repository is performed by this verification.
+
+## v0.4 reliability and metadata evidence
+
+Source-free history/operation-heads backfill atomically in IndexedDB v4. Browser retention verifies aggregate activity/statistics remain unchanged and history stays searchable after code removal. Tests compare held approval/digest before and after closing both source and reconciliation dialogs. Capture tests include terminal-queue capacity, scoped retry/expiry/discard and per-tab throttling. Browser restart launches a fresh Chrome process against the same profile, proving history/config/source survive while session credentials and frame grants do not.
+
+Reconciliation integration tests cover external modification/rename/deletion, no source overwrite, explicit provenance reset, stale material and reviewed inverse rollback. The extension browser test adopts an edited file through the real UI, holds the approved write and dismisses the dialog, then verifies completion without changing source. The isolated in-page card verifies exact submission grants, unknown/destructive workspace fallback, page command rejection and one explicit mock push. Read-only source-free queries remain bounded; the UI uses runtime/storage invalidation instead of a timer.

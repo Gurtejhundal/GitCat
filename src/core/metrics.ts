@@ -21,10 +21,13 @@ export function practiceAnalysis(items: Item[], timezone: string, now = new Date
     difficulty: count(problems.map(i => `${i.submission.platform} · ${i.submission.nativeDifficulty ?? (i.submission.nativeRating === null ? 'unavailable' : `rating ${i.submission.nativeRating}`)}`)),
     topics: count([...new Set(unique.map(i => `${i.classification.topicId}\0${i.submission.problemKey}`))].map(k => k.split('\0')[0]!)),
     complexity: count(unique.map(i => i.classification.complexity.basis)),
-    states: count(items.map(i => i.state)), duplicatesPrevented: items.filter(i => i.state === 'duplicate').length,
+    states: count(items.map(i => i.state)), duplicatesPrevented: items.filter(i => i.duplicatePrevented || i.state === 'duplicate').length,
+    platforms: count([...new Set(problems.map(i => `${i.submission.platform}\0${i.submission.problemKey}`))].map(k => k.split('\0')[0]!)),
+    approachDiversity: new Set(unique.filter(i => i.classification.approachId !== 'manual-review').map(i => i.classification.approachId)).size,
+    periods: { today: heatmap.at(-1)?.count ?? 0, week: heatmap.slice(-7).reduce((sum, day) => sum + day.count, 0), month: heatmap.slice(-30).reduce((sum, day) => sum + day.count, 0) },
   };
 }
-export function metrics(items: Item[], synced: Solution[], timezone: string, now = new Date()): { tracked: number; synced: number; implementations: number; currentStreak: number; longestStreak: number; activity: { day: string; count: number }[]; acceptanceRate: null } {
+export function metrics(items: Item[], synced: Solution[], timezone: string, now = new Date()): { tracked: number; synced: number; implementations: number; currentStreak: number; longestStreak: number; activity: { day: string; count: number }[]; acceptanceRate: null; verifiedAccepted: number; manuallyDeclared: number; deferred: number; failedPushes: number; duplicatesPrevented: number } {
   const acceptedDays = items.map(i => dayKey(i.submission.acceptedAt, timezone));
   const days = new Set(acceptedDays);
   const today = dayKey(now.toISOString(), timezone);
@@ -34,6 +37,7 @@ export function metrics(items: Item[], synced: Solution[], timezone: string, now
     tracked: new Set(items.map(i => i.submission.problemKey)).size, synced: new Set(synced.map(s => s.problemKey)).size,
     implementations: new Set(items.map(i => JSON.stringify([i.submission.problemKey, i.submission.language, i.exactHash]))).size,
     currentStreak, longestStreak, acceptanceRate: null,
+    verifiedAccepted: items.filter(i => i.submission.provenance === 'submission-detail').length, manuallyDeclared: items.filter(i => i.submission.provenance === 'manual-declaration').length, deferred: items.filter(i => i.state === 'deferred').length, failedPushes: items.filter(i => i.state === 'failed').length, duplicatesPrevented: items.filter(i => i.duplicatePrevented || i.state === 'duplicate').length,
     activity: Array.from({ length: 7 }, (_, i) => {
       const day = shift(today, i - 6);
       return { day, count: acceptedDays.filter(accepted => accepted === day).length };

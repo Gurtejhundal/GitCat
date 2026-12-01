@@ -75,3 +75,18 @@ it('account goals ignore inherited object names', async () => {
   const { defaultConfig } = await import('../../src/core/domain');
   expect(currentGoal({ ...defaultConfig, accountKey: 'constructor' })).toBeUndefined();
 });
+
+it('separates verified/manual observations and preserves distinct duplicate actions after reopening', () => {
+  const a = item('1', '2026-12-01T10:00:00Z'), b = item('2', '2026-12-01T11:00:00Z'); b.submission.provenance = 'manual-declaration'; b.duplicatePrevented = true;
+  const data = practiceAnalysis([a, b], 'UTC', new Date('2026-12-01T12:00:00Z'));
+  expect(data.periods).toEqual({ today: 2, week: 2, month: 2 }); expect(data.platforms).toEqual([{ label: 'leetcode', count: 1 }]); expect(data.duplicatesPrevented).toBe(1);
+});
+it('formats actual zero and unknown judge metrics without fabricating precision', async () => {
+  const { memory, runtime } = await import('../../src/core/format');
+  expect(memory(null)).toBe('unavailable'); expect(memory(0)).toBe('0 B'); expect(memory(1024)).toBe('1.0 KiB'); expect(memory(1048576)).toBe('1.0 MiB'); expect(runtime(0)).toBe('0 ms'); expect(runtime(null)).toBe('unavailable'); expect(runtime(1250)).toBe('1.25 s');
+});
+it('general metrics count immutable observations separately from manual claims and keep acceptance rate unavailable', async () => {
+  const { metrics } = await import('../../src/core/metrics');
+  const a = item('1', '2026-12-01T10:00:00Z'), b = item('2', '2026-12-01T11:00:00Z'); b.submission.provenance = 'manual-declaration'; b.state = 'deferred';
+  expect(metrics([a, b], [], 'UTC', new Date('2026-12-01T12:00:00Z'))).toMatchObject({ verifiedAccepted: 1, manuallyDeclared: 1, deferred: 1, acceptanceRate: null });
+});

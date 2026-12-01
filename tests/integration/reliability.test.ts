@@ -1,0 +1,125 @@
+import 'fake-indexeddb/auto';
+import { expect, it } from 'vitest';
+import { Store, historyEntry, type CaptureJob } from '../../src/services/storage';
+import { captureState, recoverCapture, throttleCapture } from '../../src/services/capture-queue';
+import { captureItem } from '../../src/services/inbox';
+import { normalizeDetail } from '../../src/adapters/leetcode';
+import { metrics, practiceAnalysis } from '../../src/core/metrics';
+import fixture from '../fixtures/leetcode-detail.json';
+import type { Item } from '../../src/core/domain';
+const make = (id = '100') => normalizeDetail(fixture, { submissionId: id, accountKey: 'fixture-user', slug: null, observedAt: new Date().toISOString() });
+it('retention removes source bytes without changing metrics, history or event deduplication across storage restart', async () => {
+  const name = crypto.randomUUID(), store = new Store(name), item = await captureItem(make(), store);
+  await store.update(item.id, i => ({ ...i, state: 'synced' }));
+  const history = await store.all<Item>('history'), before = metrics(history, [], 'UTC'), analysis = practiceAnalysis(history, 'UTC');
+  await store.remove('items', item.id);
+  const restarted = new Store(name); expect(await restarted.all('items')).toHaveLength(0);
+  const after = await restarted.all<Item>('history'); expect(after[0]?.submission.code).toBe(''); expect(after[0]?.approval).toBeNull();
+  expect(metrics(after, [], 'UTC')).toEqual(before); expect(practiceAnalysis(after, 'UTC')).toEqual(analysis);
+  const restored = await captureItem(make(), restarted); expect(restored.state).toBe('synced'); expect(restored.submission.code).toBe(fixture.code);
+  expect(await restarted.all('history')).toHaveLength(1);
+  await expect(captureItem({ ...make(), code: 'tampered immutable record' }, restarted)).rejects.toThrow('Immutable');
+});
+it('backfills v2 records transactionally and excludes code and full write plans from permanent metadata', async () => {
+  const source = await captureItem(make(), new Store(crypto.randomUUID())), name = crypto.randomUUID();
+  await new Promise<void>((resolve, reject) => {
+    const open = indexedDB.open(name, 2);
+    open.onupgradeneeded = () => { for (const store of ['items', 'captures', 'operations']) open.result.createObjectStore(store, { keyPath: 'id' }); };
+    open.onsuccess = () => { const db = open.result, tx = db.transaction('items', 'readwrite'); tx.objectStore('items').put(source); tx.oncomplete = () => { db.close(); resolve(); }; tx.onerror = () => reject(tx.error); }; open.onerror = () => reject(open.error);
+  });
+  const store = new Store(name); expect(await store.all('history')).toEqual([historyEntry(source)]);
+  expect((await store.all<Item>('items'))[0]?.submission.code).toBe(fixture.code);
+  await store.clear(); expect(await store.all('history')).toEqual([]);
+});
+it('exhausted and expired captures release active slots and support scoped retry, expiry and discard', async () => {
+  const store = new Store(crypto.randomUUID()), now = Date.now();
+  const jobs: CaptureJob[] = Array.from({ length: 50 }, (_, n) => ({ id: String(n), submissionId: String(n + 1), accountKey: 'a', slug: null, observedAt: new Date(now).toISOString(), attempts: 10, nextAttemptAt: now, diagnostic: 'exhausted' }));
+  for (const job of jobs) await store.put('captures', job);
+  expect(jobs.filter(j => captureState(j, now) === 'pending')).toHaveLength(0);
+  await recoverCapture(store, 'a', '0', 'retry', now);
+  expect(captureState((await store.get<CaptureJob>('captures', '0'))!, now)).toBe('pending');
+  await expect(recoverCapture(store, 'other', '0', 'discard', now)).rejects.toThrow('outside selected account');
+  await recoverCapture(store, 'a', '0', 'expire', now); expect(captureState((await store.get<CaptureJob>('captures', '0'))!, now)).toBe('expired');
+  await recoverCapture(store, 'a', '0', 'discard', now); expect(await store.get('captures', '0')).toBeUndefined();
+  expect(captureState({ ...jobs[0]!, attempts: 0, observedAt: new Date(now - 86_400_001).toISOString() }, now)).toBe('expired');
+});
+it('metadata history pagination is bounded and scoped, and never includes retained source bytes', async () => {
+  const store = new Store(crypto.randomUUID());
+  for (let n = 1; n <= 55; n++) await captureItem(make(String(n)), store);
+  const first = await store.page<Item>('history', 0, 50, i => i.submission.accountKey === 'fixture-user');
+  expect(first.total).toBe(55); expect(first.rows).toHaveLength(50); expect(first.rows.every(i => i.submission.code === '')).toBe(true);
+  const next = await store.page<Item>('history', 50, 50); expect(next.rows).toHaveLength(5); expect(new Set([...first.rows, ...next.rows].map(i => i.id)).size).toBe(55);
+  expect((await store.page<Item>('history', 0, 50, i => i.submission.accountKey === 'other')).total).toBe(0);
+  await expect(store.page('history', 0, 500)).rejects.toThrow('Invalid page');
+});
+
+it('reconciliation adopts modified files only through an exact review and never carries accepted provenance onto edited code', async () => {
+  const { Remote, destination } = await import('../fixtures/git-remote');
+  const { GitHub } = await import('../../src/services/github');
+  const { planSolution, approvalDigest } = await import('../../src/core/planner');
+  const { planReconciliation, repositoryIssues, operationDigest, planRollback } = await import('../../src/core/operations');
+  const { executeOperation, loadOperationFiles } = await import('../../src/services/operations');
+  const remote = new Remote(), client = new GitHub(destination, 'test-token', remote.fetch), item = await captureItem(make(), new Store(crypto.randomUUID()));
+  item.classification.topicId = 'hashing'; item.classification.approachId = 'hash-map';
+  const initial = await planSolution(item, destination, await client.snapshot(), { allowAppend: true, approveUnknown: false }); await client.commit(initial, await approvalDigest(initial));
+  const external = item.submission.code + '\n// external revision'; remote.addFile(initial.solution.path, external);
+  await expect(client.snapshot()).rejects.toThrow('Indexed solution changed');
+  const snapshot = await client.snapshot(item.submission.problemKey, true); await loadOperationFiles(client, snapshot, [initial.solution.path]);
+  expect(repositoryIssues(snapshot)[0]?.status).toBe('modified'); const writes = remote.writes;
+  const plan = await planReconciliation(destination, snapshot, [{ solutionId: initial.solution.id, action: 'adopt' }], 'gitcat/reconcile-test', true);
+  expect(remote.writes).toBe(writes); expect(plan.writes.every(w => !w.path.endsWith('.cpp'))).toBe(true);
+  const main = remote.head; await executeOperation(client, plan, await operationDigest(plan), async () => {}); expect(remote.head).toBe(main);
+  const target = client.atBranch(plan.branch), after = await target.snapshot(); expect(repositoryIssues(after)).toEqual([]);
+  expect(after.index.solutions[0]).toMatchObject({ acceptedAt: null, provenance: 'legacy-import', approachId: 'manual-review', runtimeMs: null, memoryBytes: null, complexity: { basis: 'unknown', time: null, space: null } });
+  expect(after.index.solutions[0]?.submissionId).toMatch(/^external:/);
+  const count = remote.commitsCreated; await executeOperation(client, plan, await operationDigest(plan), async () => {}); expect(remote.commitsCreated).toBe(count);
+  await loadOperationFiles(target, after, plan.writes.map(w => w.path));
+  const rollback = await planRollback(plan, target.destination, after, 'gitcat/reconcile-undo', false);
+  expect(rollback.allowInconsistentResult).toBe(true); await executeOperation(target, rollback, await operationDigest(rollback), async () => {});
+  await expect(client.atBranch(rollback.branch).snapshot()).rejects.toThrow('Indexed solution changed');
+  const restored = await client.atBranch(rollback.branch).snapshot(undefined, true); expect(restored.index.solutions[0]?.exactHash).toBe(initial.solution.exactHash);
+  expect(await client.blob(restored.files.get(initial.solution.path)!.sha)).toBe(external);
+});
+it('reconciliation finds exact renames, can forget missing records, and rejects stale or incomplete repairs', async () => {
+  const { Remote, destination } = await import('../fixtures/git-remote');
+  const { GitHub } = await import('../../src/services/github');
+  const { planSolution, approvalDigest } = await import('../../src/core/planner');
+  const { planReconciliation, repositoryIssues, operationDigest } = await import('../../src/core/operations');
+  const { executeOperation, loadOperationFiles } = await import('../../src/services/operations');
+  const remote = new Remote(), client = new GitHub(destination, 'test-token', remote.fetch), item = await captureItem(make(), new Store(crypto.randomUUID()));
+  item.classification.topicId = 'hashing'; item.classification.approachId = 'hash-map';
+  const initial = await planSolution(item, destination, await client.snapshot(), { allowAppend: true, approveUnknown: false }); await client.commit(initial, await approvalDigest(initial));
+  const renamed = initial.solution.path.replace('hash-map.cpp', 'renamed.cpp'); remote.addFile(renamed, item.submission.code);
+  remote.trees.get(remote.commits.get(remote.head)!.tree)!.delete(initial.solution.path);
+  const snapshot = await client.snapshot(item.submission.problemKey, true); await loadOperationFiles(client, snapshot, [renamed]);
+  expect(repositoryIssues(snapshot)[0]?.renamedPaths).toEqual([renamed]);
+  await expect(planReconciliation(destination, snapshot, [], 'gitcat/empty', true)).rejects.toThrow('Choose');
+  await expect(planReconciliation(destination, snapshot, [{ solutionId: initial.solution.id, action: 'rename', path: 'other.cpp' }], 'gitcat/wrong', true)).rejects.toThrow('inspected');
+  const plan = await planReconciliation(destination, snapshot, [{ solutionId: initial.solution.id, action: 'rename', path: renamed }], 'gitcat/renamed', true);
+  const record = JSON.parse(plan.writes.find(w => w.path === '.gitcat/index.json')!.after!).solutions[0];
+  expect(record.path).toBe(renamed); expect(record.exactHash).toBe(initial.exactHash); expect(record.provenance).toBe(initial.solution.provenance);
+  remote.addFile('unrelated.txt', 'racing work'); const writes = remote.writes;
+  await expect(executeOperation(client, plan, await operationDigest(plan), async () => {})).rejects.toThrow('advanced'); expect(remote.writes).toBe(writes);
+  const forgotten = await planReconciliation(destination, snapshot, [{ solutionId: initial.solution.id, action: 'remove-record' }], 'gitcat/forget', true);
+  expect(JSON.parse(forgotten.writes.find(w => w.path === '.gitcat/index.json')!.after!).solutions).toHaveLength(0);
+  expect(forgotten.writes.every(w => w.after !== null && !w.path.endsWith('.cpp'))).toBe(true);
+});
+it('automatic retention and explicit cleanup share the same policy and preserve unresolved source records', async () => {
+  const { pruneFinishedSources } = await import('../../src/services/retention');
+  const store = new Store(crypto.randomUUID()), item = await captureItem(make(), store), now = Date.now();
+  await store.update(item.id, i => ({ ...i, submission: { ...i.submission, observedAt: new Date(now - 2 * 86400000).toISOString() } }));
+  expect(await pruneFinishedSources(store, 1, now)).toBe(0);
+  await store.update(item.id, i => ({ ...i, state: 'skipped' }));
+  const stats = metrics(await store.all<Item>('history'), [], 'UTC'); expect(await pruneFinishedSources(store, 1, now)).toBe(1);
+  expect(metrics(await store.all<Item>('history'), [], 'UTC')).toEqual(stats); expect(await pruneFinishedSources(store, 1, now)).toBe(0);
+});
+
+it('capture throttling survives worker reconstruction and bounds tabs without blocking recovery after a minute', () => {
+  let state: Record<string, number[]> = {};
+  for (let n = 0; n < 20; n++) state = throttleCapture(state, 7, 100_000 + n);
+  expect(() => throttleCapture(JSON.parse(JSON.stringify(state)), 7, 100_050)).toThrow('paused');
+  expect(throttleCapture(state, 8, 100_050)['8']).toHaveLength(1);
+  expect(throttleCapture(state, 7, 160_100)['7']).toHaveLength(1);
+  const full = Object.fromEntries(Array.from({ length: 100 }, (_, n) => [String(n), [100_000]]));
+  expect(() => throttleCapture(full, 101, 100_050)).toThrow('Too many');
+});

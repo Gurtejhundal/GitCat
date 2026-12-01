@@ -39,3 +39,10 @@ it('refuses a browser account switch while immutable source is being retrieved',
   }) as typeof fetch;
   await expect(fetchAccepted(context, fetcher)).rejects.toThrow('account changed during capture');
 });
+it('shared adapter contract exposes only the independently implemented experimental provider', async () => {
+  const { leetcodeAdapter } = await import('../../src/adapters/leetcode');
+  const { platformAvailability } = await import('../../src/adapters/platform');
+  expect(leetcodeAdapter.id).toBe('leetcode'); expect(leetcodeAdapter.version).toBeTruthy(); expect(leetcodeAdapter.normalize(detail, context).problemKey).toBe('leetcode:1');
+  expect(platformAvailability).toEqual({ leetcode: 'experimental', codeforces: 'unavailable', codechef: 'unavailable', hackerrank: 'unavailable' });
+  expect(() => leetcodeAdapter.normalize({ ...detail, statusCode: 11 }, context)).toThrow(RejectedSubmission);
+});

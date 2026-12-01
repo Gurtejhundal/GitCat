@@ -17,7 +17,7 @@ export function parseIndex(raw: string | null): RemoteIndex {
     const events = new Set<string>();
     for (const raw of index.activity) {
       const e = object(raw), id = text(e.operationId, 'activity operation ID', 100);
-      invariant(!events.has(id) && typeof e.at === 'string' && /^\d{4}-\d{2}-\d{2}T/.test(e.at) && Number.isFinite(Date.parse(e.at)) && new Date(e.at).toISOString() === e.at && ['solution', 'migration', 'update', 'move'].includes(String(e.kind)), 'Invalid sync activity event');
+      invariant(!events.has(id) && typeof e.at === 'string' && /^\d{4}-\d{2}-\d{2}T/.test(e.at) && Number.isFinite(Date.parse(e.at)) && new Date(e.at).toISOString() === e.at && ['solution', 'migration', 'update', 'move', 'reconcile'].includes(String(e.kind)), 'Invalid sync activity event');
       events.add(id);
     }
   }
@@ -44,6 +44,9 @@ export function parseIndex(raw: string | null): RemoteIndex {
     invariant(['submission-detail', 'manual-declaration', 'legacy-import'].includes(String(s.provenance)), 'Invalid source provenance');
   }
   return index as unknown as RemoteIndex;
+}
+export function assertIndexedFiles(index: RemoteIndex, files: Snapshot['files']): void {
+  for (const solution of index.solutions) invariant(files.get(solution.path)?.mode === '100644' && files.get(solution.path)?.sha === solution.blobSha1, `Indexed solution changed or missing: ${solution.path}; reconcile manually`);
 }
 export class GitHub {
   private root: string;
@@ -107,7 +110,7 @@ export class GitHub {
     const bytes = Uint8Array.from(atob(raw.content.replace(/\s/g, '')), c => c.charCodeAt(0));
     return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
   }
-  async snapshot(problemKey?: string): Promise<Snapshot> {
+  async snapshot(problemKey?: string, allowInconsistent = false): Promise<Snapshot> {
     const ref = await this.request(`/git/ref/heads/${encodeURIComponent(this.destination.branch)}`);
     const head = sha(object(ref.object).sha);
     const commit = await this.request(`/git/commits/${head}`), tree = sha(object(commit.tree).sha);
@@ -132,9 +135,9 @@ export class GitHub {
     invariant(schema === null || indexText !== null, 'Remote schema has no index');
     const index = parseIndex(indexText);
     invariant(schemaVersion === null || schemaVersion === index.schemaVersion, 'Schema marker/index version mismatch');
-    for (const solution of index.solutions) invariant(files.get(solution.path)?.mode === '100644' && files.get(solution.path)?.sha === solution.blobSha1, `Indexed solution changed or missing: ${solution.path}; reconcile manually`);
+    if (!allowInconsistent) assertIndexedFiles(index, files);
     await read('README.md'); await read('.gitcat/activity.svg');
-    for (const path of new Set(index.solutions.filter(s => !problemKey || s.problemKey === problemKey).map(s => s.path.slice(0, s.path.lastIndexOf('/')) + '/README.md'))) await read(path);
+    for (const path of new Set(index.solutions.filter(s => problemKey && s.problemKey === problemKey).map(s => s.path.slice(0, s.path.lastIndexOf('/')) + '/README.md'))) await read(path);
     return { head, tree, files, index, contents };
   }
   async verifyOperation(plan: Plan, snapshot: Snapshot): Promise<boolean> {

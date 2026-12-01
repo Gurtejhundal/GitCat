@@ -4,7 +4,7 @@ import { problems as catalogProblems, snapshotDate, sourceSha256, recordCount, s
 import { invariant, type Candidate } from './domain';
 export const topics = taxonomyData.topics;
 export const problems = catalogProblems;
-export const registryVersion = `${snapshotDate}:${sourceSha256.slice(0, 12)}`;
+export const registryVersion = `${snapshotDate}:${sourceSha256.slice(0, 12)}:${seed.registryVersion}`;
 export function metadataTopics(tags: string[]): string[] {
   const normalized = tags.map(tag => tag.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''));
   return topics.filter(topic => topic.tagAliases.some(alias => normalized.includes(alias))).map(topic => topic.id);

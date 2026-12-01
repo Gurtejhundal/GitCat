@@ -23,7 +23,7 @@
         {
           "topicId": "arrays",
           "approachId": "brute-force",
-          "time": "O(n\u00b2)",
+          "time": "O(n²)",
           "space": "O(1)",
           "basis": "rule-estimate",
           "status": "candidate"
@@ -94,7 +94,7 @@
         {
           "topicId": "hashing",
           "approachId": "brute-force",
-          "time": "O(n\u00b2) average",
+          "time": "O(n²) average",
           "space": "O(min(n,k))",
           "basis": "rule-estimate",
           "status": "candidate"
@@ -150,7 +150,7 @@
         {
           "topicId": "two-pointers",
           "approachId": "expand-center",
-          "time": "O(n\u00b2)",
+          "time": "O(n²)",
           "space": "O(1)",
           "basis": "rule-estimate",
           "status": "candidate"
@@ -158,8 +158,8 @@
         {
           "topicId": "dynamic-programming",
           "approachId": "tabulation",
-          "time": "O(n\u00b2)",
-          "space": "O(n\u00b2)",
+          "time": "O(n²)",
+          "space": "O(n²)",
           "basis": "rule-estimate",
           "status": "candidate"
         }
@@ -291,7 +291,7 @@
         {
           "topicId": "arrays",
           "approachId": "brute-force",
-          "time": "O(n\u00b2)",
+          "time": "O(n²)",
           "space": "O(1)",
           "basis": "rule-estimate",
           "status": "candidate"
@@ -370,7 +370,7 @@
         {
           "topicId": "two-pointers",
           "approachId": "sort-two-pointers",
-          "time": "O(n\u00b2)",
+          "time": "O(n²)",
           "space": "implementation-dependent",
           "basis": "rule-estimate",
           "status": "candidate"
@@ -378,7 +378,7 @@
         {
           "topicId": "hashing",
           "approachId": "pair-complement",
-          "time": "O(n\u00b2) average",
+          "time": "O(n²) average",
           "space": "O(n)",
           "basis": "rule-estimate",
           "status": "candidate"
@@ -401,7 +401,7 @@
         {
           "topicId": "backtracking",
           "approachId": "backtracking",
-          "time": "O(n\u00b74^n)",
+          "time": "O(n·4^n)",
           "space": "O(n)",
           "basis": "rule-estimate",
           "status": "candidate"
@@ -511,7 +511,7 @@
         {
           "topicId": "backtracking",
           "approachId": "backtracking",
-          "time": "O(n\u00b7Catalan(n))",
+          "time": "O(n·Catalan(n))",
           "space": "O(n)",
           "basis": "rule-estimate",
           "status": "candidate"
@@ -785,7 +785,7 @@
         {
           "topicId": "backtracking",
           "approachId": "backtracking",
-          "time": "O(n\u00b7n!)",
+          "time": "O(n·n!)",
           "space": "O(n)",
           "basis": "rule-estimate",
           "status": "candidate"
@@ -808,7 +808,7 @@
         {
           "topicId": "arrays",
           "approachId": "transpose-reverse",
-          "time": "O(n\u00b2)",
+          "time": "O(n²)",
           "space": "O(1)",
           "basis": "rule-estimate",
           "status": "candidate"
@@ -871,7 +871,7 @@
         {
           "topicId": "arrays",
           "approachId": "brute-force",
-          "time": "O(n\u00b2)",
+          "time": "O(n²)",
           "space": "O(1)",
           "basis": "rule-estimate",
           "status": "candidate"
@@ -926,7 +926,7 @@
         {
           "topicId": "dynamic-programming",
           "approachId": "tabulation",
-          "time": "O(n\u00b2)",
+          "time": "O(n²)",
           "space": "O(n)",
           "basis": "rule-estimate",
           "status": "candidate"
@@ -1145,7 +1145,7 @@
         {
           "topicId": "backtracking",
           "approachId": "backtracking",
-          "time": "O(n\u00b72^n)",
+          "time": "O(n·2^n)",
           "space": "O(n)",
           "basis": "rule-estimate",
           "status": "candidate"
@@ -1153,7 +1153,7 @@
         {
           "topicId": "bit-manipulation",
           "approachId": "bitmask",
-          "time": "O(n\u00b72^n)",
+          "time": "O(n·2^n)",
           "space": "O(n)",
           "basis": "rule-estimate",
           "status": "candidate"
@@ -1458,7 +1458,7 @@
         {
           "topicId": "dynamic-programming",
           "approachId": "tabulation",
-          "time": "O(n\u00b2)",
+          "time": "O(n²)",
           "space": "O(1)",
           "basis": "rule-estimate",
           "status": "candidate"
@@ -1489,7 +1489,7 @@
         {
           "topicId": "arrays",
           "approachId": "brute-force",
-          "time": "O(n\u00b2)",
+          "time": "O(n²)",
           "space": "O(1)",
           "basis": "rule-estimate",
           "status": "candidate"
@@ -1892,7 +1892,7 @@
         {
           "topicId": "graphs",
           "approachId": "union-find",
-          "time": "O(mn \u03b1(mn))",
+          "time": "O(mn α(mn))",
           "space": "O(mn)",
           "basis": "rule-estimate",
           "status": "candidate"
@@ -1979,7 +1979,7 @@
           "topicId": "trees",
           "approachId": "trie",
           "time": "O(L) per operation",
-          "space": "O(total characters\u00b7alphabet size)",
+          "space": "O(total characters·alphabet size)",
           "basis": "rule-estimate",
           "status": "candidate"
         }
@@ -2019,7 +2019,7 @@
         {
           "topicId": "arrays",
           "approachId": "brute-force",
-          "time": "O(n\u00b2)",
+          "time": "O(n²)",
           "space": "O(1)",
           "basis": "rule-estimate",
           "status": "candidate"
@@ -2205,6 +2205,14 @@
           "space": "O(n)",
           "basis": "rule-estimate",
           "status": "candidate"
+        },
+        {
+          "topicId": "two-pointers",
+          "approachId": "swap-compaction",
+          "time": "O(n)",
+          "space": "O(1)",
+          "basis": "rule-estimate",
+          "status": "candidate"
         }
       ],
       "classificationStatus": "metadata-candidates-only",
@@ -2225,7 +2233,7 @@
         {
           "topicId": "dynamic-programming",
           "approachId": "tabulation",
-          "time": "O(n\u00b2)",
+          "time": "O(n²)",
           "space": "O(n)",
           "basis": "rule-estimate",
           "status": "candidate"
@@ -2256,7 +2264,7 @@
         {
           "topicId": "dynamic-programming",
           "approachId": "tabulation",
-          "time": "O(amount\u00b7k)",
+          "time": "O(amount·k)",
           "space": "O(amount)",
           "basis": "rule-estimate",
           "status": "candidate"
@@ -2264,7 +2272,7 @@
         {
           "topicId": "dynamic-programming",
           "approachId": "memoization",
-          "time": "O(amount\u00b7k)",
+          "time": "O(amount·k)",
           "space": "O(amount)",
           "basis": "rule-estimate",
           "status": "candidate"
@@ -2521,7 +2529,7 @@
         {
           "topicId": "arrays",
           "approachId": "brute-force",
-          "time": "O(n\u00b2)",
+          "time": "O(n²)",
           "space": "O(1)",
           "basis": "rule-estimate",
           "status": "candidate"
@@ -2755,7 +2763,7 @@
         {
           "topicId": "arrays",
           "approachId": "brute-force",
-          "time": "O(n\u00b2)",
+          "time": "O(n²)",
           "space": "O(1)",
           "basis": "rule-estimate",
           "status": "candidate"
@@ -2856,7 +2864,7 @@
         {
           "topicId": "arrays",
           "approachId": "brute-force",
-          "time": "O(n\u00b2)",
+          "time": "O(n²)",
           "space": "O(1)",
           "basis": "rule-estimate",
           "status": "candidate"
