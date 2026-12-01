@@ -87,7 +87,7 @@ export function App({ compact = false }: { compact?: boolean }) {
     {compact && <footer><button onClick={() => void openDashboard()}>Open workspace <span>↗</span></button></footer>}
     {streakPrompt}
     {share && <ShareCard initial={share} close={() => setShare(null)}/>}
-    {selectedOperation && !compact && <OperationReview key={selectedOperation.id} job={selectedOperation} busy={busy} run={run} error={error} close={() => setOperationId(null)} />}
+    {selectedOperation && !compact && <OperationReview key={selectedOperation.id} job={selectedOperation} settings={() => setPage('Settings')} busy={busy} run={run} error={error} close={() => setOperationId(null)} />}
     {selected && !compact && <Review key={selected.id} error={error} item={selected} config={state.config} connected={state.connected} busy={busy} run={run} openOperation={setOperationId} close={() => setSelectedId(null)} />}
   </div>;
 }

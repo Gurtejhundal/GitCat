@@ -23,3 +23,11 @@ The default solution action preserves a distinct variant. **Update** explicitly 
 ## Empty repositories
 
 Connecting is read-only. For an empty repository, Settings offers **Preview initial README**. Approve that exact README first. GitHub's Contents API creates the initial commit; the git-data API cannot initialize an empty Git database. No solution is included. A solution requires its own later review. Retry verifies the uniquely marked README instead of making another initial commit. Never overwrite a repository that has acquired files during setup.
+
+## Organization feedback and access recovery (0.3.3)
+
+The file globe routes decorative file icons toward actual proposed category folders, with source counts and amber review labels. It uses no simulated percentage, introduces no classification and publishes nothing during scanning or planning. All exact changes remain in the review even when the illustration groups overflow folders. OS and Settings reduced motion keep the static folder map. A failed push stops the animation and reports the rejected request.
+
+A successful read-only connection does not prove the token can create refs or write contents. For HTTP 401/403, follow the specific token/SSO/repository-rule guidance and **Fix GitHub access**. Reconnect in Settings after correcting access, then regenerate and approve a fresh preview; reconnect revokes pending approvals. Rate limits keep their retry window. Never grant Administration merely to repair a Contents permission error. Published commits remain recorded when only PR creation fails; use **Review remaining PR step** after reconnecting rather than duplicating the migration. See the [access recovery guide](INSTALL-TEST-PUBLISH.md#a-connected-repository-still-returns-http-403-when-pushing).
+
+The orbit groups by the actual primary category folder from the taxonomy (Arrays, Linked-Lists, Stacks, Queues, Heaps, Hashing, Trees, Graphs and other registered approaches). Counts cover the current scan page or exact planned source writes, not the entire account. Empty outline folders are decorative; no solved counts are invented. Eight visible slots group overflow, with every destination still present in the exact review. Category choices and approach-based routing remain editable and never fall back to a problem's metadata tags as definitive classification.

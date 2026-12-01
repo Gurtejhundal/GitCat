@@ -1,24 +1,24 @@
 {
   "date": "2026-12-01",
-  "completedAtUtc": "2026-12-01T04:20:38.183023+00:00",
+  "completedAtUtc": "2026-12-01T04:52:59.817655+00:00",
   "build": "local evaluation; production gates open",
   "checks": {
     "lint": "passed",
     "strictTypecheck": "passed",
     "vitest": {
-      "passed": 80
+      "passed": 87
     },
     "pythonImporter": {
       "passed": 5
     },
     "chromiumExtension": {
-      "passed": 22,
+      "passed": 23,
       "browser": "Chrome 155.0.8059.84 via DevTools Extensions.loadUnpacked",
       "hostConsent": "test-only pre-granted manifest for API tests; production optional-host manifest separately verified"
     },
     "productionBuild": "passed",
     "packagedPermissionCspIconChecks": "passed",
-    "npmAuditKnownVulnerabilities": "0 in 2026-11-30 audit; dependencies unchanged through 0.3.2",
+    "npmAuditKnownVulnerabilities": "0 in 2026-11-30 audit; dependencies unchanged through 0.3.3",
     "archiveCrcAndByteComparison": "passed",
     "websiteBrowser": {
       "passed": 2,
@@ -32,12 +32,12 @@
       "requests": "zero non-GET requests in consent simulation"
     },
     "githubActions": {
-      "conclusion": "0.3.2 CI not yet run at local packaging time; check published main separately",
+      "conclusion": "0.3.3 CI not yet run at local packaging time; check published main separately",
       "workflow": "https://github.com/Gurtejhundal/GitCat/actions/workflows/check.yml"
     }
   },
-  "artifact": "dist/gitcat-0.3.2-local-evaluation.zip",
-  "artifactSha256": "17d9d84dfd1e8ebd0e78bcd0fac49c62587553dfa895528d7df7247d5291cc81",
+  "artifact": "dist/gitcat-0.3.3-local-evaluation.zip",
+  "artifactSha256": "85776c5e142a025a1fe87c7d66d1d34b96972804179a5911187e1556346c2264",
   "liveLeetCodeVerified": false,
   "liveGitHubWriteVerified": false,
   "releaseApproved": false,
@@ -48,9 +48,9 @@
   "artifactPublication": "local-only ignored archive; not a published release",
   "publicCatalogueRecords": 104,
   "localOnlySnapshotRecords": 3511,
-  "sourcePublication": "Local 0.3.2 verification snapshot; main push and CI results checked separately during delivery.",
+  "sourcePublication": "Local 0.3.3 verification snapshot; main push and CI results checked separately during delivery.",
   "pagesActivation": "public URL HTTP 404 on 2026-11-30; administration capability unavailable",
-  "version": "0.3.2",
+  "version": "0.3.3",
   "implementedMilestones": [
     "selected legacy migration, optional deletion, backup/review refs, draft PR and inverse rollback",
     "explicit update/reclassification move",
@@ -65,9 +65,10 @@
     "immediate connection loading/success/error status and validated GitHub repository URL normalization",
     "editable aggregate user cards with actual PNG/SVG exports and bundled OFL notices",
     "native WorkerGlobalScope fetch receiver fix; nearby capture/connection feedback and viewport-pinned errors; explicit token permission steps",
-    "migration Scan/select-all/topic summaries/exact review/push result; connected destination button state; unique recorded local problem total"
+    "migration Scan/select-all/topic summaries/exact review/push result; connected destination button state; unique recorded local problem total",
+    "category-based orbital file organization animation with actual scan/plan source counts and safe GitHub 403 recovery guidance"
   ],
   "liveCheckBlocker": "Browser attachment requires a network policy; no own-account identity/token supplied. No live acceptance or solution push fabricated.",
   "nativeFetchRegression": "Pre-fix client-method Illegal invocation reproduced in Chrome; background connect tested with native fetch receiver enforcement and local metadata data URLs. No live credential/repository request in regression test.",
-  "migrationUXVerification": "Held scan read promise verifies pending animation and zero writes; bounded bulk selection, unresolved identity blocking, original/README note preservation, reviewed push, fresh rescan branches, 400px fit and reduced motion passed."
+  "migrationUXVerification": "Held scan read verifies pending cloud motion and unknown count; actual approach-based Arrays/Hashing/Bit-Manipulation categories and file-flight transforms; category preview, 400px fit, OS/manual reduced motion, denied approved ref write with stopped animation and Settings recovery, preserved originals/base and zero pre-approval writes passed. Synthetic integration also routes files into all eight requested categories. One orbital screenshot visually inspected; no live user-repository write verified."
 }

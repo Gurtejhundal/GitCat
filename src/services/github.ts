@@ -3,8 +3,8 @@ import { approvalDigest, type Snapshot } from '../core/planner';
 import { validateDestination, validateRepoPath } from '../core/paths';
 export const githubApiVersion = '2026-03-10';
 export class GitHubError extends Error {
-  constructor(public status: number, public retryAt: number, public kind: 'auth_required' | 'retryable' | 'conflict' | 'failed', reason?: 'network' | 'timeout') {
-    super(status === 0 ? reason === 'timeout' ? 'GitHub did not respond within 25 seconds. Check your connection or proxy/VPN, then retry.' : 'No response received from GitHub. Check your internet connection, proxy/VPN and GitHub site access in Chrome, then retry. Token validity and rate limits could not be checked.' : `GitHub HTTP ${status}: ${kind === 'auth_required' ? 'check repository token and permissions' : kind === 'conflict' ? 'branch changed or write is protected; review again' : kind === 'retryable' ? 'temporarily unavailable or rate limited' : 'request failed'}`);
+  constructor(public status: number, public retryAt: number, public kind: 'auth_required' | 'retryable' | 'conflict' | 'failed', reason?: 'network' | 'timeout', detail = '') {
+    super(status === 0 ? reason === 'timeout' ? 'GitHub did not respond within 25 seconds. Check your connection or proxy/VPN, then retry.' : 'No response received from GitHub. Check your internet connection, proxy/VPN and GitHub site access in Chrome, then retry. Token validity and rate limits could not be checked.' : `GitHub HTTP ${status}: ${kind === 'auth_required' ? 'check repository token and permissions' : kind === 'conflict' ? 'branch changed or write is protected; review again' : kind === 'retryable' ? 'temporarily unavailable or rate limited' : 'request failed'}` + (detail ? ` ${detail}` : ''));
   }
 }
 const sha = (value: unknown): string => { const s = text(value, 'Git object hash', 64); invariant(/^[a-f0-9]{40,64}$/.test(s), 'Invalid Git object hash'); return s; };
@@ -60,9 +60,25 @@ export class GitHub {
       const retry = response.headers.get('Retry-After');
       const reset = response.headers.get('X-RateLimit-Reset');
       const retryAt = retry ? (/^[0-9]+$/.test(retry) ? Date.now() + Number(retry) * 1000 : Date.parse(retry)) : reset ? Number(reset) * 1000 : Date.now() + 60_000;
-      const rateLimited = response.status === 429 || response.status === 403 && (response.headers.get('X-RateLimit-Remaining') === '0' || retry !== null);
-      const kind = rateLimited || response.status >= 500 ? 'retryable' : [401, 403].includes(response.status) ? 'auth_required' : [409, 422].includes(response.status) ? 'conflict' : 'failed';
-      throw new GitHubError(response.status, Number.isFinite(retryAt) ? retryAt : Date.now() + 60_000, kind);
+      let message = '';
+      try { const raw = await response.text(); if (raw.length <= 16_000) { const data = JSON.parse(raw) as { message?: unknown }; if (typeof data.message === 'string') message = data.message; } } catch { /* The status/headers remain useful if the error body is unavailable. */ }
+      const rateLimited = response.status === 429 || response.status === 403 && (response.headers.get('X-RateLimit-Remaining') === '0' || retry !== null || /secondary rate limit|rate limit exceeded/i.test(message));
+      const policy = /repository rule|protected branch|organization policy|blocked by.*policy/i.test(message);
+      const kind = rateLimited || response.status >= 500 ? 'retryable' : policy && response.status === 403 ? 'conflict' : [401, 403].includes(response.status) ? 'auth_required' : [409, 422].includes(response.status) ? 'conflict' : 'failed';
+      const endpoint = path.split('?')[0]!.replace(/\/(heads|commits|trees|blobs)\/.+$/, '/$1/{id}');
+      let detail = `Request: ${method} ${endpoint || '/repository'}.`;
+      if (rateLimited) detail += ' GitHub rate limit reached; wait until the retry time before trying again.';
+      else if ([401, 403].includes(response.status)) {
+        if (/saml|single.sign.on|sso/i.test(message)) detail += ' GitHub requires organization SSO authorization for this token.';
+        else if (policy) detail += ' GitHub reported a repository or organization rule restriction. Review the repository rules and allowed review-branch names; GitCat will not bypass them.';
+        else if (/resource not accessible/i.test(message)) detail += ' GitHub reports that this token cannot access this operation.';
+        else detail += ' GitHub refused access. This response does not establish which permission or policy is responsible.';
+        if (!policy) detail += path.startsWith('/pulls') ? ' For draft PRs, add Pull requests: Read and write for this repository.' : ` Select ${this.destination.owner}/${this.destination.repo} on the token and set Contents: Read and write. Organization-owned repositories may require token approval.`;
+        detail += ' Reconnect in GitCat Settings after updating access. Administration permission is not required.';
+      }
+      const requestId = response.headers.get('X-GitHub-Request-Id');
+      if (requestId && /^[A-Za-z0-9:-]{1,100}$/.test(requestId)) detail += ` GitHub request ID: ${requestId}.`;
+      throw new GitHubError(response.status, Number.isFinite(retryAt) ? retryAt : Date.now() + 60_000, kind, undefined, detail);
     }
     invariant(Number(response.headers.get('content-length') ?? 0) <= 10_000_000, 'GitHub payload too large');
     const raw = await response.text(); invariant(raw.length <= 10_000_000, 'GitHub payload too large');

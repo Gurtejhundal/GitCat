@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.3 — 2026-12-01 (local evaluation)
+
+- Replace summary-only migration motion with a branded file globe and outward file-to-folder paths, real category-folder counts grouped by the primary approach-based taxonomy (Arrays, Linked-Lists, Stack, Queue, Heap, Hashing, Trees, Graphs and other registered categories), overflow aggregation and explicit unverified labels. Scan, preview, approved publishing, published and blocked states remain distinct; no simulated progress or classification is introduced. Mobile labels and both reduced-motion controls remain usable.
+- Explain rejected GitHub writes with the failed method/endpoint, safe request ID and canonical token, SSO, repository-rule or rate-limit guidance. Raw error bodies, source and tokens are not echoed. Secondary rate-limit responses retain their retry state.
+- Stop the orbit on failed publication and offer Fix GitHub access for access/rule errors. Reconnect revokes prior approval; users must review and approve a new preview. No broader permissions, automatic retry/push or branch-rule bypass is added.
+
 ## 0.3.2 — 2026-12-01 (local evaluation)
 
 - Simplify migration to Scan → review organized changes → approve push, with real pending states, animated topic summaries, collapsed per-source editing and a sticky selection/review toolbar.

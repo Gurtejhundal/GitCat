@@ -2,7 +2,7 @@
 
 ## Automated checks
 
-Latest completed verification: 80 Vitest tests and 5 Python importer tests passed; the browser suite is also required separately. Final browser counts are recorded in `verification.json`.
+Latest completed verification: 87 Vitest tests and 5 Python importer tests passed; the browser suite is also required separately. Final browser counts are recorded in `verification.json`.
 
 Run `npm run check` for lint, strict typecheck, Vitest, Python importer tests, production build and packaged-output assertions. Run `npm run test:e2e` separately after installing Playwright Chromium. Development environment: Node 24.21.0, npm 11.19.0, Python 3.14.4, WXT 0.21.5, Chrome 155.0.8059.84. Exact dependency versions/integrities are in `package-lock.json`.
 
@@ -65,3 +65,12 @@ Browser cases cover permission denial/pending capture setup, enabled username/id
 Browser tests hold the actual scan promise open to verify pending animation and zero writes, then verify topic groups from real fixture sources, mixed/select-all/clear states, current-page bounds (50 then 1), missing-identity blocking, off-by-default source removal, existing README note preservation in the prepared diff, explicit approve/push gating, publication result/compare link, fresh rescan branches, 400px layout without horizontal overflow and reduced-motion fallbacks. Unknown manual classifications are explicitly warned in the reviewed plan. Cancelling a prepared review writes nothing.
 
 Connection tests verify Connected after validation and reload, Update connection on destination/token edits and preservation of the previous connection after an unsuccessful replacement. Instrument tests assert the unique local problem total after duplicate observations, alongside the unchanged streak dial and popup fit checks.
+
+## Orbital organization and denied writes (0.3.3)
+
+- Canonical HTTP 403 diagnostics distinguish token access, draft-PR permission, SSO, repository rules and secondary rate limits. Tests assert failed request context/request ID, correct retry/conflict states and exclusion of token/source text supplied in an untrusted error body.
+- Static rendering verifies eight-folder overflow aggregation retains the real total and unverified status; an in-progress scan has an unknown count rather than fabricated zero/progress.
+- Real Chrome fixture tests hold scan reads open, verify cloud motion, sample different file-flight transforms, check actual folder labels/counts, reduced-motion stopping, 400px layout and explicit approval before writes. One orbital screenshot is captured for visual review.
+- A mocked migration read succeeds and the first approved ref write returns 403. The operation becomes auth_required, the orbit stops, specific guidance appears and Fix GitHub access opens Settings. Main remains unchanged. This verifies error handling, not the user's live token or repository policy.
+
+The category regression uses existing synthetic repository files to verify Arrays, Linked-Lists, Stack, Queue, Heap, Hashing, Trees and Graphs paths, exact source bytes, retained originals and an unchanged base head. Browser fixtures show the same Two Sum problem routed into Arrays or Hashing according to distinct implementations, in both scan and exact-review category counts.

@@ -1,6 +1,6 @@
 # Phase status — 2026-12-01
 
-Version 0.3.2 is a **local evaluation build**. Executable milestones and fixture tests are complete for the LeetCode-first workflow below. The whole product's live release gates remain open; passing mocks does not establish platform compatibility.
+Version 0.3.3 is a **local evaluation build**. Executable milestones and fixture tests are complete for the LeetCode-first workflow below. The whole product's live release gates remain open; passing mocks does not establish platform compatibility.
 
 | Phase | Implemented and independently tested | Remaining gate |
 |---|---|---|
@@ -31,3 +31,7 @@ GitHub is optional. A saved coding account completes local setup; no token or re
 No live submission, private solution-repository write, stable release or Chrome Web Store publication is claimed. Browser attachment failed in this environment with “Browser attachment requires a network policy”; the connected browser could not be used for the account checks. No account identity/token was supplied for those checks.
 
 Source publication to `Gurtejhundal/GitCat` main is authorized separately. GitHub Pages still returned HTTP 404 on 2026-11-30; deployment is not verified. See [verification record](verification.json), [test evidence](TESTING.md), [migration guide](MIGRATION.md) and [release checklist](RELEASE.md).
+
+## Migration feedback (0.3.3)
+
+The orbital preview uses actual proposed category folders/counts and preserves unknown classification. File motion is illustrative, never a percentage or proof of publication. Access failures stop motion and open a recovery path to Settings; canonical diagnostics retain method/endpoint and safe request ID without raw server response content. Read-only connection success cannot establish token write permissions. Reconnect revokes pending approvals and requires a fresh reviewed operation. Actual user-repository write access remains unverified.

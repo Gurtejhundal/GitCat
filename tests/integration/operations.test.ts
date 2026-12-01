@@ -102,3 +102,21 @@ it('organizes user-confirmed problems outside the seed catalogue and includes th
   expect(after.index.solutions[0]).toMatchObject({ problemKey: custom.problemKey, acceptedAt: null, nativeDifficulty: null, provenance: 'legacy-import' });
   await expect(planMigration(destination, snapshot, 'fixture-user', [{ ...custom, manualProblem: { ...custom.manualProblem, slug: '../bad' } }], { allowAppend: true, branch: 'gitcat/bad', createPr: false })).rejects.toThrow('Unsafe');
 });
+
+
+it('existing repository sources migrate into all eight requested category folders after exact approval', async () => {
+  const remote = new Remote(), client = new GitHub(destination, 'test-session-token', remote.fetch);
+  const categories = [['arrays', 'Arrays'], ['linked-lists', 'Linked-Lists'], ['stack', 'Stack'], ['queue', 'Queue'], ['heap', 'Heap'], ['hashing', 'Hashing'], ['trees', 'Trees'], ['graphs', 'Graphs']] as const;
+  const choices: MigrationChoice[] = categories.map(([topicId], n) => ({ path: `old/fixture-${n}.cpp`, problemKey: `leetcode:${900001 + n}`, manualProblem: { frontendId: String(900001 + n), slug: `fixture-${n}`, title: `Fixture ${n}` }, topicId, approachId: 'manual-review', language: 'cpp', removeOriginal: false, confirmIdentity: true }));
+  for (const [n, c] of choices.entries()) remote.addFile(c.path, `// synthetic legacy fixture\nint fixture${n}() { return ${n}; }\n`);
+  const snapshot = await client.snapshot(); await loadOperationFiles(client, snapshot, choices.map(c => c.path));
+  const plan = await planMigration(destination, snapshot, 'fixture-user', choices, { allowAppend: true, branch: 'gitcat/category-test', createPr: false });
+  expect(remote.writes).toBe(0);
+  for (const [n, [, folder]] of categories.entries()) expect(plan.writes.find(w => w.path === `${folder}/LeetCode/${900001 + n}-fixture-${n}/manual-review.cpp`)?.after).toBe(snapshot.contents.get(choices[n]!.path));
+  await executeOperation(client, plan, await operationDigest(plan), guard);
+  const after = await client.atBranch(plan.branch).snapshot();
+  expect(remote.head).toBe(snapshot.head);
+  expect(after.index.solutions.map(s => s.path.split('/')[0]).sort()).toEqual(categories.map(([, folder]) => folder).sort());
+  for (const c of choices) expect(after.files.has(c.path)).toBe(true);
+  expect(after.index.solutions.every(s => s.acceptedAt === null && s.approachId === 'manual-review')).toBe(true);
+});

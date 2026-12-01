@@ -154,3 +154,24 @@ it('reads schema 1 without writes and upgrades it only in a reviewed atomic comm
   remote.addFile('.gitcat/schema-version.json', '{"schemaVersion":1}\n');
   await expect(client.snapshot()).rejects.toThrow('version mismatch');
 });
+
+
+it.each([
+  ['/git/refs', 'Resource not accessible by personal access token', 'auth_required', 'Contents: Read and write'],
+  ['/pulls', 'Resource not accessible by personal access token', 'auth_required', 'Pull requests: Read and write'],
+  ['/git/refs', 'Repository rule violations found', 'conflict', 'will not bypass'],
+  ['/git/refs', 'SAML SSO authorization required', 'auth_required', 'SSO authorization'],
+  ['/git/refs', 'You have exceeded a secondary rate limit', 'retryable', 'wait until the retry time'],
+] as const)('403 diagnostics identify %s without exposing response content (%s)', async (path, message, kind, guidance) => {
+  const client = new GitHub(destination, 'secret-token', async () => new Response(JSON.stringify({ message: message + ' secret-token private source text' }), { status: 403, headers: { 'X-GitHub-Request-Id': 'ABCD:1234' } }));
+  try { await client.request(path, 'POST'); throw new Error('expected failure'); }
+  catch (error) {
+    expect(error).toBeInstanceOf(GitHubError);
+    expect(error).toMatchObject({ status: 403, kind });
+    const diagnostic = (error as Error).message;
+    expect(diagnostic).toContain('Request: POST ' + path);
+    expect(diagnostic).toContain(guidance);
+    expect(diagnostic).toContain('ABCD:1234');
+    expect(diagnostic).not.toContain('secret-token'); expect(diagnostic).not.toContain('private source text');
+  }
+});

@@ -117,13 +117,13 @@ test('large legacy repositories scan in pages and support explicit identities ou
   expect(await worker.evaluate(() => (globalThis as unknown as { mock: { writes: number } }).mock.writes)).toBe(0);
 });
 
-test('scan groups actual sources, bulk selection is reversible, and unknown identities block push review', async ({ page, worker, extensionId }) => {
+test('scan groups actual sources, bulk selection is reversible, and unknown identities block push review', async ({ page, worker, extensionId }, testInfo) => {
   await page.goto(`chrome-extension://${extensionId}/dashboard.html`); await installMock(worker);
   await worker.evaluate(detail => {
     const s = (globalThis as unknown as { mock: { head: string; blobs: Record<string, string>; trees: Record<string, Record<string, { sha: string; mode: string }>>; commits: Record<string, { tree: string }> } }).mock;
     const tree = s.trees[s.commits[s.head]!.tree]!;
     s.blobs['9'.padStart(40, '0')] = '# My existing notes\nKeep these words exactly.\n'; tree['README.md'] = { sha: '9'.padStart(40, '0'), mode: '100644' };
-    for (const [path, code, n] of [['0136-single-number/a.cpp', 'int singleNumber(vector<int>& nums) { int result=0; for(int n:nums) result^=n; return result; }', '3'], ['1-two-sum/b.cpp', detail.code, '4'], ['old/unknown.cpp', 'int solve() { return 1; }', '5']]) {
+    for (const [path, code, n] of [['0136-single-number/a.cpp', 'int singleNumber(vector<int>& nums) { int result=0; for(int n:nums) result^=n; return result; }', '3'], ['1-two-sum/b.cpp', detail.code, '4'], ['1-two-sum/pairs.cpp', 'class Solution { public: vector<int> twoSum(vector<int>& nums, int target) { for(int i=0;i<nums.size();i++){ for(int j=i+1;j<nums.size();j++){ if(nums[i]+nums[j]==target) return {i,j}; } } return {}; } };', '6'], ['old/unknown.cpp', 'int solve() { return 1; }', '5']]) {
       const sha = n!.padStart(40, '0'); s.blobs[sha] = code!; tree[path!] = { sha, mode: '100644' };
     }
     const fetcher = globalThis.fetch; let release!: () => void; const pending = new Promise<void>(resolve => { release = resolve; });
@@ -134,10 +134,25 @@ test('scan groups actual sources, bulk selection is reversible, and unknown iden
   await page.getByRole('button', { name: 'Scan', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Scanning…', exact: true })).toBeDisabled();
   await expect(page.locator('.migration-status')).toContainText('Reading repository files');
+  await expect(page.locator('.orbit-reading')).toBeVisible();
+  await expect(page.locator('.orbit-counter')).toHaveText('SCAN');
+  await expect(page.locator('.orbit-source-cloud')).toHaveCSS('animation-name', 'orbit-turn');
   expect(await worker.evaluate(() => (globalThis as unknown as { mock: { writes: number } }).mock.writes)).toBe(0);
   await worker.evaluate(() => (globalThis as unknown as { finishScan: () => void }).finishScan());
   await expect(page.getByRole('list', { name: 'Proposed topic groups' })).toContainText('Bit-Manipulation');
   await expect(page.getByRole('list', { name: 'Proposed topic groups' })).toContainText('Approach needs review');
+  await expect(page.locator('.orbit-counter')).toHaveText('4');
+  await expect(page.getByRole('list', { name: 'Category folder destinations' })).toContainText('Bit-Manipulation');
+  await expect(page.getByRole('list', { name: 'Category folder destinations' })).toContainText('Hashing');
+  await expect(page.getByRole('list', { name: 'Category folder destinations' })).toContainText('Arrays');
+  await expect(page.getByRole('list', { name: 'Category folder destinations' })).not.toContainText('Single Number');
+  await page.locator('.organizer-orbit').screenshot({ path: testInfo.outputPath('organizer-orbit.png') });
+  const travel = page.locator('.orbit-travel-file').first();
+  const positions = await travel.evaluate(e => {
+    const animation = e.getAnimations()[0]!; animation.pause(); animation.currentTime = 650;
+    const first = getComputedStyle(e).transform; animation.currentTime = 1900;
+    return [first, getComputedStyle(e).transform];
+  }); expect(positions[0]).not.toBe(positions[1]);
   const all = page.getByLabel('Select all sources on this page', { exact: true });
   await all.check(); for (const source of await page.getByLabel('Include this source').all()) await expect(source).toBeChecked();
   await expect(page.getByRole('button', { name: 'Review organized changes', exact: true })).toBeDisabled();
@@ -150,6 +165,8 @@ test('scan groups actual sources, bulk selection is reversible, and unknown iden
   for (const deletion of await page.getByLabel('Remove this original only').all()) await expect(deletion).not.toBeChecked();
   await page.getByRole('button', { name: 'Review organized changes', exact: true }).click();
   await expect(page.getByRole('dialog')).toContainText('Bit-Manipulation/LeetCode/0136-single-number');
+  await expect(page.getByRole('dialog').getByRole('list', { name: 'Category folder destinations' })).toContainText('Arrays');
+  await expect(page.getByRole('dialog').getByRole('list', { name: 'Category folder destinations' })).toContainText('Hashing');
   await expect(page.getByRole('button', { name: 'Approve & push migration', exact: true })).toBeDisabled();
   const reviewed = (await jobs(page))[0]!.plan;
   expect(reviewed.writes.every(w => w.after !== null)).toBe(true);
@@ -157,8 +174,39 @@ test('scan groups actual sources, bulk selection is reversible, and unknown iden
   expect(await worker.evaluate(() => (globalThis as unknown as { mock: { writes: number } }).mock.writes)).toBe(0);
   await page.keyboard.press('Escape'); expect(await worker.evaluate(() => (globalThis as unknown as { mock: { writes: number } }).mock.writes)).toBe(0);
   await page.emulateMedia({ reducedMotion: 'reduce' }); await expect(page.locator('.migration-group').first()).toHaveCSS('animation-name', 'none');
+  await expect(page.locator('.orbit-travel-file').first()).toHaveCSS('display', 'none');
+  await expect(page.locator('.orbit-source-cloud')).toHaveCSS('animation-name', 'none');
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.evaluate(() => { document.documentElement.dataset.reducedMotion = 'true'; });
+  await expect(page.locator('.orbit-travel-file').first()).toHaveCSS('display', 'none');
   const previousBranch = await page.getByLabel('Review branch', { exact: true }).inputValue();
   await page.getByRole('button', { name: 'Scan', exact: true }).click();
   await expect(page.getByLabel('Review branch', { exact: true })).not.toHaveValue(previousBranch);
   expect(await worker.evaluate(() => (globalThis as unknown as { mock: { writes: number } }).mock.writes)).toBe(0);
+});
+
+test('a denied migration write pauses the orbit and guides fresh access without changing main', async ({ page, worker, extensionId }) => {
+  await page.goto(`chrome-extension://${extensionId}/dashboard.html`); await installMock(worker);
+  await worker.evaluate(() => {
+    const s = (globalThis as unknown as { mock: { head: string; blobs: Record<string, string>; trees: Record<string, Record<string, { sha: string; mode: string }>>; commits: Record<string, { tree: string }> } }).mock;
+    const hash = '3'.padStart(40, '0'); s.blobs[hash] = 'int singleNumber(vector<int>& nums) { int result=0; for(int n:nums) result^=n; return result; }';
+    s.trees[s.commits[s.head]!.tree]!['0136-single-number/solution.cpp'] = { sha: hash, mode: '100644' };
+    const fetcher = globalThis.fetch;
+    globalThis.fetch = async (input, init) => String(input).endsWith('/git/refs') && init?.method === 'POST' ? new Response(JSON.stringify({ message: 'Resource not accessible by personal access token' }), { status: 403 }) : fetcher(input, init);
+  });
+  await connect(page); await page.getByRole('button', { name: '05 Migration' }).click();
+  await page.getByRole('button', { name: 'Scan', exact: true }).click();
+  await page.getByLabel('Select all sources on this page', { exact: true }).check();
+  await page.getByRole('button', { name: 'Review organized changes', exact: true }).click();
+  await approve(page); await expect.poll(async () => (await jobs(page))[0]?.state).toBe('auth_required');
+  const dialog = page.getByRole('dialog');
+  await expect(dialog.getByRole('alert')).toContainText('Request: POST /git/refs');
+  await expect(dialog.getByRole('alert')).toContainText('Contents: Read and write');
+  await expect(dialog.locator('.orbit-blocked')).toBeVisible();
+  await expect(dialog.locator('.orbit-source-cloud')).toHaveCSS('animation-name', 'none');
+  await expect(dialog.getByRole('button', { name: 'Retry approved operation' })).toHaveCount(0);
+  expect(await worker.evaluate(() => (globalThis as unknown as { mock: { head: string; writes: number } }).mock)).toMatchObject({ head: '1'.padStart(40, '0'), writes: 0 });
+  await dialog.getByRole('button', { name: 'Fix GitHub access' }).click();
+  await expect(dialog).not.toBeVisible();
+  await expect(page.getByRole('heading', { name: 'GitHub connection · optional' })).toBeVisible();
 });
