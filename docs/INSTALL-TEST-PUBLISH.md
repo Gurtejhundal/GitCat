@@ -11,7 +11,7 @@ npm run check
 
 Open `chrome://extensions`, enable **Developer mode**, choose **Load unpacked** and select `.output/chrome-mv3`. Pin GitCat in Chrome's Extensions menu and click its cat icon: the practice cockpit opens as a toolbar popup. Its settings button opens the Settings page in the full workspace.
 
-Alternatively run `npm run package:local`, extract `dist/gitcat-0.3.5-local-evaluation.zip`, and load the extracted folder containing `manifest.json`. Chrome does not install this ZIP directly. To upgrade, replace the built files in the **same folder** and press **Reload** on GitCat's extension card; retaining the folder keeps Chrome's unpacked identity and local history. Removing the extension clears its local data.
+Alternatively run `npm run package:local`, extract `dist/gitcat-0.3.6-local-evaluation.zip`, and load the extracted folder containing `manifest.json`. Chrome does not install this ZIP directly. To upgrade, replace the built files in the **same folder** and press **Reload** on GitCat's extension card; retaining the folder keeps Chrome's unpacked identity and local history. Removing the extension clears its local data.
 
 ## Connect and try it
 
@@ -60,19 +60,19 @@ Source is already on GitHub. Store distribution is a separate publication.
 4. Complete Store listing, Privacy and Distribution: accurate purpose/features, app icon, actual screenshots, support contact and an accessible privacy-policy URL. Explain storage, alarms, scripting, optional LeetCode/GitHub hosts and handling of code/session credentials. Don't claim live verification or capabilities that have not passed. Resolve the website/Pages deployment before relying on it as a privacy URL.
 5. Start with private testing distribution, install that store-built package, repeat the own-account capture/review/branch workflow, and record results. Provide clear reviewer test instructions. Submit for Google's review and publish after approval when the release gates are satisfied. [Official publishing guide](https://developer.chrome.com/docs/webstore/publish) · [distribution options](https://developer.chrome.com/docs/webstore/cws-dashboard-distribution).
 
-No stable store release has been published. Version 0.3.5 remains a local evaluation build until the documented live and distribution gates pass.
+No stable store release has been published. Version 0.3.6 remains a local evaluation build until the documented live and distribution gates pass.
 
 ## When connection fails
 
 Feedback stays beside the action and scrolls into view; other errors remain visible in a viewport-pinned notice. A capture button labelled **Enabled for @name** is already configured and deliberately disabled until you change the name or disable capture.
 
-**No response received** means no HTTP response arrived; it does not prove the token is wrong or that a rate limit was reached. Check connectivity, proxy/VPN and Chrome’s GitHub site access, then retry. A distinct timeout message reports the 25-second request limit. Real HTTP 401/403 means check token/repository permissions or expiry; a real rate-limit response retains its retry timing. The native fetch binding bug in builds before 0.3.1 could itself cause the no-response error; its fix is included in 0.3.5. Update in the same folder and Reload before retrying. No additional Administration permission fixes a failed native request.
+**No response received** means no HTTP response arrived; it does not prove the token is wrong or that a rate limit was reached. Check connectivity, proxy/VPN and Chrome’s GitHub site access, then retry. A distinct timeout message reports the 25-second request limit. Real HTTP 401/403 means check token/repository permissions or expiry; a real rate-limit response retains its retry timing. The native fetch binding bug in builds before 0.3.1 could itself cause the no-response error; its fix is included in 0.3.6. Update in the same folder and Reload before retrying. No additional Administration permission fixes a failed native request.
 
 When the saved repository and browser-session token are already connected, Settings shows a disabled **Connected ✓** button and the destination. Editing the destination or pasting a replacement token changes it to **Update connection**. **Total problems solved** counts unique problems in GitCat’s local accepted records, including manual declarations; it is not a full-account LeetCode total. Migrated legacy source has no verified historical accepted verdict and does not create solve days.
 
 ### A connected repository still returns HTTP 403 when pushing
 
-Connected means GitCat completed read-only checks. Your GitHub account may have repository write access while the selected token does not. In 0.3.5 the error identifies the failed request and gives canonical guidance; an old saved operation may still contain its older generic diagnostic.
+Connected means GitCat completed read-only checks. Your GitHub account may have repository write access while the selected token does not. In 0.3.6 the error identifies the failed request and gives canonical guidance; an old saved operation may still contain its older generic diagnostic.
 
 For a denied `POST /git/refs` or Git-data write, open GitHub token settings, select the correct resource owner and existing repository, and set **Repository permissions → Contents → Read and write**. Add **Pull requests → Read and write** only for draft PRs. **Administration is not required.** If GitHub reports organization approval/SSO or repository rules, resolve that requirement with the owner; GitCat does not bypass it. Rate-limit errors instead show retry timing. See [GitHub ref permissions](https://docs.github.com/en/rest/git/refs) and [GitHub error troubleshooting](https://docs.github.com/en/rest/using-the-rest-api/troubleshooting-the-rest-api).
 
@@ -82,8 +82,13 @@ Migration's file globe shows actual proposed category folders and counts. Amber 
 
 ### A migration reports a verification mismatch after pushing
 
-Do not start another migration immediately. The review branch may already contain the approved commit. Upgrade the same extension folder to 0.3.5, click Reload, reconnect if needed, open **Migration → Repository operations**, open the existing conflict/failed operation, then choose **Verify published files**. The button shows **Verifying…** while it performs read-only checks. It validates the saved digest, repository, operation receipt, exact after-images and file modes. It never creates a commit, updates a branch or merges. A real mismatch remains blocked.
+Do not start another migration immediately. The review branch may already contain the approved commit. Upgrade the same extension folder to 0.3.6, click Reload, reconnect if needed, open **Migration → Repository operations**, open the existing conflict/failed operation, then choose **Verify published files**. The button shows **Verifying…** while it performs read-only checks. It validates the saved digest, repository, operation receipt, exact after-images and file modes. It never creates a commit, updates a branch or merges. A real mismatch remains blocked.
 
 When verification succeeds, the existing branch commit is recorded locally. If a requested draft PR is still missing, choose **Review remaining PR step** and approve it separately; source is not recommitted. Otherwise **Migration pushed** identifies the verified review branch. Inspect the comparison and merge manually when ready. If there is no receipt/published operation, prepare a fresh exact review after inspecting the branch state.
 
 Very unrecognized/ambiguous implementations remain under **Uncategorized/LeetCode/.../manual-review**, with unknown complexity. Problem identity must still be confirmed; the app does not invent an ID or acceptance history.
+
+
+### Remove the old folders after an earlier migration
+
+Reload this build in the same extension folder. Select the **merged main** branch, open **Migration → Scan**, confirm/select the original sources, check **Move selected originals**, then **Review organized changes**. Use **Show changes → Delete** to inspect every removal. Old problem README notes are archived under `.gitcat/legacy-notes/` when the folder can be emptied safely. Approve the exact operation and merge its review branch yourself. This also refreshes the generated root README to the compact category layout. No rescan or upgrade changes GitHub automatically.

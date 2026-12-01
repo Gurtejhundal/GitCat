@@ -165,6 +165,7 @@ test('scan groups actual sources, bulk selection is reversible, and unknown iden
   for (const deletion of await page.getByLabel('Remove this original only').all()) await expect(deletion).not.toBeChecked();
   await page.getByRole('button', { name: 'Review organized changes', exact: true }).click();
   await expect(page.getByRole('dialog')).toContainText('Bit-Manipulation/LeetCode/0136-single-number');
+  await page.getByRole('dialog').getByText('Animated category map', { exact: true }).click();
   await expect(page.getByRole('dialog').getByRole('list', { name: 'Category folder destinations' })).toContainText('Arrays');
   await expect(page.getByRole('dialog').getByRole('list', { name: 'Category folder destinations' })).toContainText('Hashing');
   await expect(page.getByRole('button', { name: 'Approve & push migration', exact: true })).toBeDisabled();
@@ -202,6 +203,7 @@ test('a denied migration write pauses the orbit and guides fresh access without 
   const dialog = page.getByRole('dialog');
   await expect(dialog.getByRole('alert')).toContainText('Request: POST /git/refs');
   await expect(dialog.getByRole('alert')).toContainText('Contents: Read and write');
+  await dialog.getByText('Animated category map', { exact: true }).click();
   await expect(dialog.locator('.orbit-blocked')).toBeVisible();
   await expect(dialog.locator('.orbit-source-cloud')).toHaveCSS('animation-name', 'none');
   await expect(dialog.getByRole('button', { name: 'Retry approved operation' })).toHaveCount(0);
@@ -231,7 +233,7 @@ test('nineteen legacy sources populate eight approach categories instead of Unca
   await expect(legend).not.toContainText('Uncategorized');
   await page.getByLabel('Select all sources on this page', { exact: true }).check();
   await page.getByRole('button', { name: 'Review organized changes', exact: true }).click();
-  const dialog = page.getByRole('dialog'); await expect(dialog.locator('.orbit-counter')).toHaveText('19');
+  const dialog = page.getByRole('dialog'); await dialog.getByText('Animated category map', { exact: true }).click(); await expect(dialog.locator('.orbit-counter')).toHaveText('19');
   await expect(dialog).toContainText('Prefix-Sum/LeetCode/1480-running-sum-of-1d-array/output-prefix.cpp');
   await expect(dialog).toContainText('Dynamic-Programming/LeetCode/0053-maximum-subarray/kadane.java');
   await expect(dialog).not.toContainText('Uncategorized/');
@@ -276,4 +278,39 @@ for (const needsPr of [false, true]) test(`read-only recovery of an old false co
     await approve(page); await expect.poll(async () => (await jobs(page))[0]?.state).toBe('synced');
     expect(await worker.evaluate(() => (globalThis as unknown as { mock: { refs: number } }).mock.refs)).toBe(1);
   } else await expect(page.getByRole('heading', { name: 'Migration pushed' })).toBeVisible();
+});
+
+
+test('clean review filters exact deletions, archives legacy notes and stays usable on narrow screens', async ({ page, worker, extensionId }, testInfo) => {
+  await page.goto(`chrome-extension://${extensionId}/dashboard.html`); await installMock(worker);
+  await worker.evaluate(() => {
+    const s = (globalThis as unknown as { mock: { head: string; blobs: Record<string, string>; trees: Record<string, Record<string, { sha: string; mode: string }>>; commits: Record<string, { tree: string }> } }).mock;
+    const tree = s.trees[s.commits[s.head]!.tree]!;
+    for (const [n, path, code] of [['3', '0136-single-number/solution.cpp', 'int singleNumber(vector<int>& nums) { int result=0; for(int n:nums) result^=n; return result; }'], ['4', '0136-single-number/README.md', '# Old notes\nKeep this explanation.']]) {
+      const sha = n!.padStart(40, '0'); s.blobs[sha] = code!; tree[path!] = { sha, mode: '100644' };
+    }
+  });
+  await connect(page); await page.getByRole('button', { name: '05 Migration' }).click(); await page.getByRole('button', { name: 'Scan', exact: true }).click();
+  await page.getByLabel('Select all sources on this page', { exact: true }).check();
+  await expect(page.getByLabel('Move selected originals')).not.toBeChecked(); await page.getByLabel('Move selected originals').check();
+  await page.getByRole('button', { name: 'Review organized changes', exact: true }).click();
+  const dialog = page.getByRole('dialog'); await expect(dialog.locator('.operation-overview')).toContainText('2 removed');
+  await expect(dialog.locator('.organizer-orbit')).not.toBeVisible();
+  await dialog.getByLabel('Show changes').selectOption('Delete'); await expect(dialog.locator('.change-files button')).toHaveCount(2);
+  await dialog.locator('.change-files button').filter({ hasText: 'README.md' }).click();
+  await expect(dialog.locator('.change-detail')).toContainText('Keep this explanation.'); await expect(dialog.locator('.change-detail')).toContainText('(deleted file)');
+  await dialog.getByLabel('Show changes').selectOption('all'); await dialog.getByLabel('Find a file').fill('legacy-notes');
+  await expect(dialog.locator('.change-files button')).toHaveCount(1); await expect(dialog.locator('.change-detail')).toContainText('Keep this explanation.');
+  await dialog.getByLabel('Find a file').fill('');
+  await expect(dialog.getByRole('button', { name: 'Approve & push migration' })).toBeDisabled();
+  await page.setViewportSize({ width: 1280, height: 900 }); await dialog.locator('.review-body').evaluate(e => { e.scrollTop = 0; }); await dialog.screenshot({ path: testInfo.outputPath('clean-operation-review.png') });
+  await page.setViewportSize({ width: 400, height: 800 }); expect(await dialog.evaluate(e => e.scrollWidth <= e.clientWidth)).toBe(true);
+  await dialog.locator('.review-body').evaluate(e => { e.scrollTop = e.scrollHeight; }); await expect(dialog.getByRole('heading', { name: 'Review migration', exact: true })).toBeVisible(); await expect(dialog.getByRole('button', { name: 'Approve & push migration' })).toBeVisible();
+  await page.emulateMedia({ reducedMotion: 'reduce' }); await expect(dialog.locator('.operation-overview')).toHaveCSS('animation-name', 'none');
+  await page.evaluate(() => { document.documentElement.dataset.theme = 'light'; });
+  await dialog.getByLabel('Show changes').selectOption('Delete'); await expect(dialog.locator('.change-files button')).toHaveCount(2);
+  expect(await worker.evaluate(() => (globalThis as unknown as { mock: { writes: number } }).mock.writes)).toBe(0);
+  const plan = (await jobs(page))[0]!.plan;
+  expect(plan.writes.find(w => w.path === '.gitcat/legacy-notes/0136-single-number/README.md')?.after).toBe('# Old notes\nKeep this explanation.');
+  await page.keyboard.press('Escape'); await expect(dialog).not.toBeVisible();
 });

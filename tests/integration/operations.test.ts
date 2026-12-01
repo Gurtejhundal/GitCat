@@ -3,6 +3,7 @@ import { resolve } from 'node:path';
 import { classify, initializeCpp } from '../../src/core/classification';
 import { expect, it } from 'vitest';
 import { Remote, destination } from '../fixtures/git-remote';
+import { rootReadme, managedBlock } from '../../src/core/readme';
 import { GitHub } from '../../src/services/github';
 import { Store } from '../../src/services/storage';
 import { operationDigest, planMigration, planRollback, planInitialization, type MigrationChoice, type OperationJob } from '../../src/core/operations';
@@ -175,4 +176,62 @@ it('unsupported implementations keep Uncategorized/manual-review paths and unkno
   expect(plan.warnings.some(w => w.includes('unverified'))).toBe(true); expect(remote.writes).toBe(0);
   await executeOperation(client, plan, await operationDigest(plan), guard);
   expect((await client.atBranch(plan.branch).snapshot()).index.solutions[0]).toMatchObject({ path, complexity: { time: null, space: null, basis: 'unknown' } });
+});
+
+
+it('keeps portfolio size bounded with category navigation and five latest implementations', async () => {
+  const { plan } = await setup();
+  const original = JSON.parse(plan.writes.find(w => w.path === '.gitcat/index.json')!.after!).solutions[0];
+  const solutions = Array.from({ length: 2000 }, (_, n) => ({ ...original, id: String(n), problemKey: `leetcode:${n}`, title: `Problem ${n}`, path: `Bit-Manipulation/LeetCode/${n}-problem/xor.cpp` }));
+  const text = rootReadme(solutions, [], '2026-12-01T12:00:00Z');
+  expect(text).toContain('**2000 problems**'); expect(text).toContain('[Bit-Manipulation](Bit-Manipulation/) | 2000 | 2000');
+  expect(text.match(/\| \[Problem /g)).toHaveLength(5); expect(text.length).toBeLessThan(4000);
+  expect(text).not.toContain('unavailable'); expect(text).not.toContain('### Solutions'); expect(text).toContain('.gitcat/index.json');
+  expect(managedBlock('# Personal notes\n<!-- gitcat:start -->\nold\n<!-- gitcat:end -->\nKeep this footer', text, false)).toBe(`# Personal notes\n<!-- gitcat:start -->\n${text}\n<!-- gitcat:end -->\nKeep this footer`);
+});
+
+it('cleans previously organized originals and archives their exact notes with a reversible reviewed commit', async () => {
+  const { client, remote, plan, digest } = await setup();
+  await executeOperation(client, plan, digest, guard);
+  remote.head = remote.refs.get(plan.branch)!; // Simulate the owner merging the reviewed branch.
+  const notes = '# Original problem notes\r\nPersonal explanation stays byte-for-byte.\r\n';
+  remote.addFile('0136-single-number/README.md', notes);
+  const snapshot = await client.snapshot(); await loadOperationFiles(client, snapshot, [choice.path, '0136-single-number/README.md']);
+  const cleanup = await planMigration(destination, snapshot, 'fixture-user', [{ ...choice, removeOriginal: true }], { branch: 'gitcat/cleanup', createPr: false, allowAppend: true });
+  expect(cleanup.writes.find(w => w.path === choice.path)).toMatchObject({ after: null });
+  expect(cleanup.writes.find(w => w.path === '0136-single-number/README.md')).toMatchObject({ before: notes, after: null });
+  expect(cleanup.writes.find(w => w.path === '.gitcat/legacy-notes/0136-single-number/README.md')?.after).toBe(notes);
+  expect(cleanup.writes.filter(w => w.after !== null && w.path.endsWith('.cpp'))).toHaveLength(0);
+  const main = remote.head; await executeOperation(client, cleanup, await operationDigest(cleanup), guard);
+  expect(remote.head).toBe(main); expect(remote.refs.get(cleanup.backupBranch!)).toBe(main);
+  const target = client.atBranch(cleanup.branch), after = await target.snapshot();
+  expect(after.index.solutions).toHaveLength(1); expect([...after.files.keys()].some(p => p.startsWith('0136-single-number/'))).toBe(false);
+  await loadOperationFiles(target, after, cleanup.writes.map(w => w.path));
+  const rollback = await planRollback(cleanup, target.destination, after, 'gitcat/cleanup-rollback', false);
+  await executeOperation(target, rollback, await operationDigest(rollback), guard);
+  const restored = await client.atBranch(rollback.branch).snapshot(); await loadOperationFiles(client.atBranch(rollback.branch), restored, ['0136-single-number/README.md']);
+  expect(restored.contents.get('0136-single-number/README.md')).toBe(notes); expect(restored.files.has(choice.path)).toBe(true);
+});
+
+it('retains unrelated folder files and rejects changed organized copies or conflicting archived notes', async () => {
+  const { client, remote, plan, digest } = await setup(); await executeOperation(client, plan, digest, guard); remote.head = remote.refs.get(plan.branch)!;
+  remote.addFile('0136-single-number/README.md', 'notes'); remote.addFile('0136-single-number/explanation.txt', 'keep');
+  let snapshot = await client.snapshot(); await loadOperationFiles(client, snapshot, [choice.path, '0136-single-number/README.md']);
+  const opts = { branch: 'gitcat/cleanup', createPr: false, allowAppend: true };
+  const cleanup = await planMigration(destination, snapshot, 'fixture-user', [{ ...choice, removeOriginal: true }], opts);
+  expect(cleanup.writes.some(w => w.path === '0136-single-number/README.md')).toBe(false);
+  const organized = snapshot.index.solutions[0]!.path; snapshot.files.delete(organized);
+  await expect(planMigration(destination, snapshot, 'fixture-user', [{ ...choice, removeOriginal: true }], opts)).rejects.toThrow('Organized copy changed or missing');
+  snapshot = await client.snapshot(); snapshot.files.delete('0136-single-number/explanation.txt'); await loadOperationFiles(client, snapshot, [choice.path, '0136-single-number/README.md']);
+  snapshot.files.set('.gitcat/legacy-notes/0136-single-number/README.md', { mode: '100644', sha: 'a'.repeat(40) }); snapshot.contents.set('.gitcat/legacy-notes/0136-single-number/README.md', 'different notes');
+  await expect(planMigration(destination, snapshot, 'fixture-user', [{ ...choice, removeOriginal: true }], opts)).rejects.toThrow('Archived notes differ');
+});
+
+it('deduplicates two selected equal sources while moving both originals safely', async () => {
+  const { client, remote } = await setup();
+  remote.addFile('0136-single-number/second.cpp', remote.blobs.get(remote.trees.get(remote.commits.get(remote.head)!.tree)!.get(choice.path)!.sha)!);
+  const snapshot = await client.snapshot(); await loadOperationFiles(client, snapshot, [choice.path, '0136-single-number/second.cpp']);
+  const plan = await planMigration(destination, snapshot, 'fixture-user', [choice, { ...choice, path: '0136-single-number/second.cpp' }].map(c => ({ ...c, removeOriginal: true })), { branch: 'gitcat/duplicates', createPr: false, allowAppend: true });
+  expect(plan.writes.filter(w => w.after === null)).toHaveLength(2);
+  expect(plan.writes.filter(w => w.after !== null && w.path.endsWith('.cpp'))).toHaveLength(1);
 });

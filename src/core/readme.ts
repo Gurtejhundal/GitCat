@@ -1,6 +1,7 @@
 import { invariant, type Solution, type SyncEvent } from './domain';
 import { syncActivity } from './activity';
 import { platforms } from './paths';
+import { topics } from './registry';
 const START = '<!-- gitcat:start -->', END = '<!-- gitcat:end -->';
 export function markdown(value: string): string {
   return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/[\\`*_{}[\]()#!|]/g, '\\$&').replace(/[\r\n]/g, ' ');
@@ -22,26 +23,21 @@ export function relativeLink(fromDirectory: string, target: string): string {
 }
 const complexity = (s: Solution): string => `${markdown(s.complexity.time ?? 'unknown')} / ${markdown(s.complexity.space ?? 'unknown')} (${s.complexity.basis})`;
 export function rootReadme(solutions: Solution[], activity: SyncEvent[], asOf: string): string {
-  const sorted = [...solutions].sort((a, b) => a.problemKey.localeCompare(b.problemKey, 'en') || a.path.localeCompare(b.path, 'en'));
-  const lines = ['## GitCat portfolio', '', 'Counts include verified synced files only. Legacy imports do not verify an accepted verdict or original solve date. Topic problem counts can overlap.', '', '| Platform | Unique problems | Active solutions |', '|---|---:|---:|'];
-  for (const [id, name] of Object.entries(platforms)) {
-    const rows = sorted.filter(s => s.platform === id);
-    lines.push(`| ${name} | ${new Set(rows.map(s => s.problemKey)).size} | ${rows.length} |`);
+  const unique = new Set(solutions.map(s => s.problemKey)).size;
+  const lines = ['## GitCat portfolio', '', `**${unique} problems** · **${solutions.length} implementations** · **${new Set(solutions.map(s => s.language)).size} languages**`, '',
+    'Synced files only. Legacy imports do not verify acceptance or original solve dates.', '', '### Browse by category', '', '| Category | Problems | Implementations |', '|---|---:|---:|'];
+  for (const topic of topics) {
+    const rows = solutions.filter(s => s.topicId === topic.id);
+    if (rows.length) lines.push(`| [${markdown(topic.folder)}](${encodeURIComponent(topic.folder)}/) | ${new Set(rows.map(s => s.problemKey)).size} | ${rows.length} |`);
   }
-  lines.push('', '### Solutions', '', '| Topic | Problem / approach | Language | TC / SC | Runtime | Memory |', '|---|---|---|---|---|---|');
-  for (const s of sorted) lines.push(`| ${markdown(s.topicId)} | [${markdown(s.title)} · ${markdown(s.approachId)}](${s.path.split('/').map(encodeURIComponent).join('/')}) | ${markdown(s.language)} | ${complexity(s)} | ${s.runtimeMs === null ? 'unavailable' : s.runtimeMs + ' ms'} | ${s.memoryBytes === null ? 'unavailable' : s.memoryBytes + ' bytes'} |`);
-  const counts = (values: string[]) => [...new Set(values)].sort().map(v => `${markdown(v)}: ${values.filter(x => x === v).length}`).join(' · ') || 'none';
-  lines.push('', '### Languages', '', counts(sorted.map(s => s.language)), '', '### Native difficulty / rating');
-  for (const [id, name] of Object.entries(platforms)) {
-    const unique = [...new Map(sorted.filter(s => s.platform === id).map(s => [s.problemKey, s])).values()];
-    lines.push('', `${name}: ${counts(unique.map(s => s.nativeDifficulty ?? (s.nativeRating === null ? 'unavailable' : `rating ${s.nativeRating}`)))}`);
-  }
-  lines.push('', '### Topics and approaches', '', counts(sorted.map(s => s.topicId)), '', counts(sorted.filter(s => s.approachId !== 'manual-review').map(s => s.approachId)), '', '### Synced commit days (UTC)', '', counts(sorted.map(s => s.pushedAt.slice(0, 10))));
+  if (!solutions.length) lines.push('| No synced solutions yet | 0 | 0 |');
+  lines.push('', 'Open a category, then a problem folder for every approach, language and available performance detail. Category problem counts may overlap.', '', '[Full machine-readable index](.gitcat/index.json)', '');
   const streak = syncActivity(activity, asOf);
-  lines.push('', '### Sync streak and activity snake', '', `Streak at last sync (${streak.asOf} UTC): **${streak.current} days** · longest recorded: **${streak.longest} days**.`, '', '![GitCat recorded sync activity and animated snake](.gitcat/activity.svg)', '', 'The grid counts recorded GitCat sync operations, including migration. It refreshes only after an approved write. Original legacy solve dates are unknown; this is not the GitHub account contribution graph.', '', '### Recent solutions', '');
-  for (const s of [...sorted].sort((a, b) => b.pushedAt.localeCompare(a.pushedAt) || a.path.localeCompare(b.path)).slice(0, 10)) lines.push(`- ${s.pushedAt.slice(0, 10)} · [${markdown(s.title)}](${s.path.split('/').map(encodeURIComponent).join('/')})`);
+  lines.push('### Sync streak and activity snake', '', `Streak at last sync (${streak.asOf} UTC): **${streak.current} days** · longest recorded: **${streak.longest} days**.`, '', '![GitCat recorded sync activity and animated snake](.gitcat/activity.svg)', '', 'Recorded GitCat sync operations, including migration. Refreshes after an approved write; this is not solve history or the GitHub account contribution graph.', '', '### Latest additions', '', '| Problem | Category · approach | Language |', '|---|---|---|');
+  for (const s of [...solutions].sort((a, b) => b.pushedAt.localeCompare(a.pushedAt) || a.path.localeCompare(b.path)).slice(0, 5)) lines.push(`| [${markdown(s.title)}](${relativeLink('', s.path)}) | ${markdown(topics.find(t => t.id === s.topicId)?.folder ?? s.topicId)} · ${markdown(s.approachId)} | ${markdown(s.language)} |`);
   return lines.join('\n');
 }
+
 export function problemReadme(solutions: Solution[], directory: string): string {
   const first = solutions[0]!;
   const lines = [`## ${markdown(first.frontendId)} — ${markdown(first.title)}`, '', `[Problem on ${platforms[first.platform]}](${first.url})`, '', '| Approach | Language | TC / SC | Runtime | Memory |', '|---|---|---|---|---|'];

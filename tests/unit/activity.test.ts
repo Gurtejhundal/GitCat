@@ -29,3 +29,10 @@ it('preserves previous sync events without fabricating a legacy solve date; reje
   expect(() => parseIndex(JSON.stringify({ schemaVersion: 2, solutions: [], activity: [event('a', 'invalid')] }))).toThrow('Invalid sync');
   expect(() => parseIndex(JSON.stringify({ schemaVersion: 2, solutions: [], activity: [event('a', '2026-11-30'), event('a', '2026-11-30')] }))).toThrow('Invalid sync');
 });
+
+it('animates the first real sync date without fabricating a snake route or additional active days', () => {
+  const svg = activitySvg([event('a', '2026-11-30')], '2026-11-30T12:00:00Z');
+  expect(svg).toContain('attributeName="r"'); expect(svg).not.toContain('animateMotion');
+  expect(svg.match(/: 1 GitCat sync operations/g)).toHaveLength(1);
+  expect(svg).toContain('.snake{display:none}');
+});

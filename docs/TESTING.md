@@ -2,7 +2,7 @@
 
 ## Automated checks
 
-Latest completed verification: 145 Vitest tests and 5 Python importer tests passed; the browser suite is also required separately. Final browser counts are recorded in `verification.json`.
+Latest completed verification: 150 Vitest tests and 5 Python importer tests passed; the browser suite is also required separately. Final browser counts are recorded in `verification.json`.
 
 Run `npm run check` for lint, strict typecheck, Vitest, Python importer tests, production build and packaged-output assertions. Run `npm run test:e2e` separately after installing Playwright Chromium. Development environment: Node 24.21.0, npm 11.19.0, Python 3.14.4, WXT 0.21.5, Chrome 155.0.8059.84. Exact dependency versions/integrities are in `package-lock.json`.
 
@@ -88,3 +88,12 @@ A real Chrome MV3 fixture scan contains nineteen independently authored files re
 - Classify an unsupported C++ implementation with misleading Array/Hash Table tags, then migrate its exact bytes under Uncategorized/manual-review. Confirm unknown TC/SC and retained unverified warning.
 - Browser fixtures seed an old false-conflict job around a genuinely published mock commit. Verify recovery with and without an unfinished PR: existing commit preserved, no verification writes, unchanged main/ref count, and a fresh explicit PR approval before any remaining PR write.
 - Independently inspect the actual public migration commit/receipt: 40 SHA-256 after-images match and 19 original Git blobs remain unchanged. This read-only audit does not prove the user's Chrome cache caused the original error or complete live extension recovery.
+
+
+## Compact portfolio and safe cleanup (0.3.6)
+
+Integration checks cover a 2,000-solution bounded root README with five recent implementations and category links; managed-block outside text stays exact. The complete `.gitcat/index.json` and each problem README remain available. A one-day activity marker pulses only at the actual recorded day; no additional dates or snake route are fabricated.
+
+Cleanup after an already-merged migration verifies the organized Git blob against the selected original, produces no duplicate solution, archives exact old README bytes, and removes the old numeric folder only when all its other files are explicitly moved. Unrelated notes/assets retain their folder. Conflicting archived notes or missing/changed organized copies stop planning. A tested inverse commit restores both sources and old README bytes. Identical sources selected in one batch deduplicate safely. Existing race, permission, suspension and exact approval checks continue to apply.
+
+Browser checks exercise the separate opt-in Move checkbox, two exact deletions plus archived notes, file search/type filters and selected before/after views, collapsed technical/map sections, approval disabled before consent, Escape with zero writes, 400px layout, light theme and reduced motion. These use fixture GitHub data; no live cleanup or rollback of the user's repository is performed by this verification.

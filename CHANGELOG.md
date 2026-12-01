@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.6 — 2026-12-01 (local evaluation)
+
+- Replace the long migration review with destination/change counts, searchable file navigation, type filters and one exact before/after view; technical notes and animated category map are expandable. Preserve explicit consent and reduced motion.
+- Add separate bulk Move opt-in. Reuse and byte-verify already-organized copies; archive old numeric-folder README notes when every source is explicitly moved, preserve unrelated files and reject conflicting archives. Backup/review branches and exact inverse rollback remain required.
+- Bound generated root portfolios to category links, totals, real sync activity and five latest implementations. Full details remain in problem READMEs/index; personal managed-block surroundings are preserved.
+- Animate the actual first recorded sync-day marker without inventing historical solves or inactive-date snake routes.
+
+
 ## 0.3.5 — 2026-12-01 (local evaluation)
 
 - Bypass the browser HTTP cache for GitHub requests so post-write verification does not reuse an earlier branch head. Add a deterministic cached-ref regression. Genuine byte/index changes still fail closed.

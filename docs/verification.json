@@ -1,24 +1,24 @@
 {
   "date": "2026-12-01",
-  "completedAtUtc": "2026-12-01T05:35:02.302108+00:00",
+  "completedAtUtc": "2026-12-01T05:56:27.642969+00:00",
   "build": "local evaluation; production gates open",
   "checks": {
     "lint": "passed",
     "strictTypecheck": "passed",
     "vitest": {
-      "passed": 145
+      "passed": 150
     },
     "pythonImporter": {
       "passed": 5
     },
     "chromiumExtension": {
-      "passed": 26,
+      "passed": 27,
       "browser": "Chrome 155.0.8059.84 via DevTools Extensions.loadUnpacked",
       "hostConsent": "test-only pre-granted manifest for API tests; production optional-host manifest separately verified"
     },
     "productionBuild": "passed",
     "packagedPermissionCspIconChecks": "passed",
-    "npmAuditKnownVulnerabilities": "0 in 2026-11-30 audit; dependency versions unchanged through 0.3.5",
+    "npmAuditKnownVulnerabilities": "0 in 2026-11-30 audit; dependency versions unchanged through 0.3.6",
     "archiveCrcAndByteComparison": "passed",
     "websiteBrowser": {
       "passed": 2,
@@ -32,12 +32,12 @@
       "requests": "zero non-GET requests in consent simulation"
     },
     "githubActions": {
-      "conclusion": "0.3.5 CI not yet run at local packaging time; check published main separately",
+      "conclusion": "0.3.6 CI pending at local packaging time; published main verified separately during delivery",
       "workflow": "https://github.com/Gurtejhundal/GitCat/actions/workflows/check.yml"
     }
   },
-  "artifact": "dist/gitcat-0.3.5-local-evaluation.zip",
-  "artifactSha256": "5622506710dca11811abbfc208fb8d0d5df5cd1cafcfaa82a4ba21eef8bedbfe",
+  "artifact": "dist/gitcat-0.3.6-local-evaluation.zip",
+  "artifactSha256": "ae5b1b8401e6edd925fbd5365b29aae7610a31b7b771c6cfc0688712677e0600",
   "liveLeetCodeVerified": false,
   "liveGitHubWriteVerified": false,
   "releaseApproved": false,
@@ -48,9 +48,9 @@
   "artifactPublication": "local-only ignored archive; not a published release",
   "publicCatalogueRecords": 104,
   "localOnlySnapshotRecords": 3511,
-  "sourcePublication": "Local 0.3.5 verification snapshot; main push and CI results checked separately during delivery.",
+  "sourcePublication": "Local 0.3.6 verification snapshot; source main push and CI checked separately during delivery.",
   "pagesActivation": "public URL HTTP 404 on 2026-11-30; administration capability unavailable",
-  "version": "0.3.5",
+  "version": "0.3.6",
   "implementedMilestones": [
     "selected legacy migration, optional deletion, backup/review refs, draft PR and inverse rollback",
     "explicit update/reclassification move",
@@ -68,7 +68,8 @@
     "migration Scan/select-all/topic summaries/exact review/push result; connected destination button state; unique recorded local problem total",
     "category-based orbital file organization animation with actual scan/plan source counts and safe GitHub 403 recovery guidance",
     "17 complete-program C++ shapes and independently parsed Java Kadane; all 19 supplied public repository sources verified read-only across eight categories",
-    "uncached GitHub verification and read-only recovery of persisted published conflicts; unfinished PR needs fresh approval; unrecognized-code Uncategorized fallback regression"
+    "uncached GitHub verification and read-only recovery of persisted published conflicts; unfinished PR needs fresh approval; unrecognized-code Uncategorized fallback regression",
+    "compact searchable exact file review, bounded root portfolio and real first-day activity pulse; explicit bulk move with already-indexed copy verification, archived legacy README notes and tested inverse rollback"
   ],
   "liveCheckBlocker": "Browser attachment requires a network policy; no own-account identity/token supplied. No live acceptance or solution push fabricated.",
   "nativeFetchRegression": "Pre-fix client-method Illegal invocation reproduced in Chrome; background connect tested with native fetch receiver enforcement and local metadata data URLs. No live credential/repository request in regression test.",
@@ -115,5 +116,19 @@
     "originalBrowserCacheInstrumented": false,
     "fullLocalRecoveryVerifiedOnUsersBrowser": false
   },
-  "recoveryVerification": "Cached-ref fixture passes with no-store. Two browser recovery cases preserve the existing commit and main/ref count, make zero verification writes, and require fresh PR approval when applicable. Missing receipts, changed source and tampered digests fail closed. Unsupported code with misleading tags migrates only through the reviewed Uncategorized/manual-review path with unknown complexity."
+  "recoveryVerification": "Cached-ref fixture passes with no-store. Two browser recovery cases preserve the existing commit and main/ref count, make zero verification writes, and require fresh PR approval when applicable. Missing receipts, changed source and tampered digests fail closed. Unsupported code with misleading tags migrates only through the reviewed Uncategorized/manual-review path with unknown complexity.",
+  "cleanupVerification": {
+    "fixtureTests": "already-merged source cleanup, exact CRLF note preservation, backup/base protection, no duplicate solution, inverse restoration, unrelated-file retention, changed-copy and archive-conflict rejection, equal source batch dedupe",
+    "browserTests": "opt-in Move, exact deletion filter and before/after details, archived notes, path search, collapsed map/technical details, fixed review header/footer, 400px/light/reduced-motion and Escape/zero writes",
+    "rootReadme": "2000 solutions remain below 4000 characters with category links and five latest implementations; all details retained in problem folders/index",
+    "liveCleanupVerified": false,
+    "visualInspection": "one final desktop review capture inspected; no external image generation"
+  },
+  "mergedRepositoryInspection": {
+    "repo": "Gurtejhundal/leetCode",
+    "main": "85d04e63e327a2729820b5c5ac81370dd2864b3c",
+    "retainedOriginalSources": 19,
+    "legacyProblemFolders": 18,
+    "agentWrites": 0
+  }
 }

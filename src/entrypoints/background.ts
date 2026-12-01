@@ -253,6 +253,10 @@ export default defineBackground(() => {
         return { ...(manualProblem ? { manualProblem } : {}), path: text(c.path, 'source path'), problemKey: text(c.problemKey, 'problem key'), language: text(c.language, 'source language'), topicId: text(c.topicId, 'topic'), approachId: text(c.approachId, 'approach'), removeOriginal: c.removeOriginal, confirmIdentity: true } satisfies MigrationChoice;
       });
       const paths = choices.map(c => c.path);
+      for (const c of choices.filter(c => c.removeOriginal)) {
+        const directory = c.path.slice(0, c.path.lastIndexOf('/'));
+        if (/^[0-9]+-[a-z0-9-]+$/.test(directory)) paths.push(`${directory}/README.md`, `.gitcat/legacy-notes/${directory}/README.md`);
+      }
       for (const c of choices) {
         const p = problems.find(p => p.problemKey === c.problemKey) ?? c.manualProblem, topic = topics.find(t => t.id === c.topicId);
         invariant(p && topic, 'Choose a known problem and topic');

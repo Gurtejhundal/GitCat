@@ -75,8 +75,22 @@ export async function planMigration(destination: Destination, snapshot: Snapshot
     } else warnings.push(`Exact implementation already indexed at ${target}; no second active solution.`);
     if (c.removeOriginal && c.path !== target) {
       invariant(!snapshot.index.solutions.some(s => s.path === c.path), 'Cannot delete a currently indexed source through legacy migration');
+      if (duplicate && !writes.some(w => w.path === duplicate.path && w.after === code)) invariant(snapshot.files.get(duplicate.path)?.mode === '100644' && snapshot.files.get(duplicate.path)?.sha === await gitBlobSha(code) && duplicate.blobSha1 === await gitBlobSha(code), `Organized copy changed or missing: ${duplicate.path}`);
       writes.push({ path: c.path, before: code, after: null });
     }
+  }
+  // Archive notes only when every source in a legacy problem folder is explicitly moved.
+  const removed = new Set(writes.filter(w => w.after === null).map(w => w.path));
+  for (const directory of new Set([...removed].map(path => path.slice(0, path.lastIndexOf('/'))).filter(path => /^[0-9]+-[a-z0-9-]+$/.test(path)))) {
+    const note = `${directory}/README.md`;
+    const siblings = [...snapshot.files.keys()].filter(path => path.startsWith(directory + '/'));
+    if (!siblings.every(path => removed.has(path) || path === note) || !snapshot.files.has(note)) continue;
+    const code = read(note)!;
+    const archive = `.gitcat/legacy-notes/${note}`, existing = read(archive);
+    invariant(existing === null || existing === code, `Archived notes differ: ${archive}; preserve and reconcile manually`);
+    if (existing === null) writes.push({ path: archive, before: null, after: code });
+    writes.push({ path: note, before: code, after: null });
+    warnings.push(`Preserve original notes at ${archive}; remove the now-empty legacy folder only in this review branch.`);
   }
   invariant(writes.length > 0, 'Selected sources are already indexed; nothing to migrate');
   const add = (path: string, after: string) => { const before = read(path); if (before !== after) writes.push({ path, before, after }); };

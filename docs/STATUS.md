@@ -1,6 +1,6 @@
 # Phase status — 2026-12-01
 
-Version 0.3.5 is a **local evaluation build**. Executable milestones and fixture tests are complete for the LeetCode-first workflow below. The whole product's live release gates remain open; passing mocks does not establish platform compatibility.
+Version 0.3.6 is a **local evaluation build**. Executable milestones and fixture tests are complete for the LeetCode-first workflow below. The whole product's live release gates remain open; passing mocks does not establish platform compatibility.
 
 | Phase | Implemented and independently tested | Remaining gate |
 |---|---|---|
@@ -37,3 +37,8 @@ Source publication to `Gurtejhundal/GitCat` main is authorized separately. GitHu
 The orbital preview uses actual proposed category folders/counts and preserves unknown classification. File motion is illustrative, never a percentage or proof of publication. Access failures stop motion and open a recovery path to Settings; canonical diagnostics retain method/endpoint and safe request ID without raw server response content. Read-only connection success cannot establish token write permissions. Reconnect revokes pending approvals and requires a fresh reviewed operation. Actual user-repository write access remains unverified.
 
 The 0.3.5 read-only check classifies all 19 source blobs from the supplied public repository into eight approach categories; this does not verify live capture or permission to write that repository. See [classification evidence](REPOSITORY-CLASSIFICATION-CHECK.md).
+
+
+## Compact migration review and portfolio (0.3.6)
+
+Implemented: searchable file review with one exact diff at a time and prominent removal counts; expandable technical details/map; separately selected bulk original removal; archived legacy README notes and already-indexed copy verification; bounded root portfolio/category navigation; first-day real activity pulse. Live repository cleanup/merge and physical-device accessibility remain unverified. Existing exact approval and backup/branch boundaries are unchanged.
