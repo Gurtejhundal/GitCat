@@ -34,10 +34,12 @@ test('connection gives immediate loading, success and error feedback and accepts
     globalThis.fetch = (input, init) => String(input).startsWith('https://api.github.com/') ? Promise.resolve(new Response('{}', { status: 401 })) : fetcher(input, init);
   });
   await page.getByLabel('Session token (optional)', { exact: true }).fill('expired-token');
-  await page.getByRole('button', { name: 'Validate & connect' }).click();
+  await page.getByRole('button', { name: 'Update connection' }).click();
   await expect(page.locator('.connection-feedback[role="alert"]')).toContainText('GitHub HTTP 401');
-  await expect(page.getByRole('button', { name: 'Validate & connect' })).toBeEnabled();
+  await expect(page.getByRole('button', { name: 'Connected ✓', exact: true })).toBeDisabled();
   await expect(page.getByLabel('Session token (optional)', { exact: true })).toHaveValue('');
+  await page.reload(); await expect(page.getByRole('button', { name: 'Connected ✓', exact: true })).toBeDisabled();
+  await page.getByLabel('Repository', { exact: true }).fill('another-repo'); await expect(page.getByRole('button', { name: 'Update connection', exact: true })).toBeEnabled();
 });
 
 test('capture actions give nearby progress, denial and persisted enabled/disabled feedback', async ({ page, extensionId }) => {

@@ -61,6 +61,7 @@ export async function planMigration(destination: Destination, snapshot: Snapshot
       warnings.push(`Problem ${p.frontendId} identity is user-confirmed, outside the shipped catalogue.`);
     }
     invariant(metadata, 'Choose a catalogue problem or explicitly confirm its frontend ID, slug and title');
+    if (c.topicId === 'uncategorized' || c.approachId === 'manual-review') warnings.push(`${c.path}: approach is unverified; retain this source under its displayed manual-review classification.`);
     const code = read(c.path); invariant(code !== null && code.length <= 512_000 && code.isWellFormed() && !code.includes('\0'), 'Invalid legacy source');
     const hash = await sha256(code);
     const classification = userClassification(c.topicId, c.approachId, null, null, [], { topicId: 'uncategorized', approachId: 'manual-review', secondaryTopics: [], confidence: 'low', evidence: [], complexity: { time: null, space: null, basis: 'unknown', assumptions: [] }, classifierVersion: 'migration-user-review-1' });

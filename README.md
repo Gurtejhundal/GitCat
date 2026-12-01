@@ -10,7 +10,7 @@
 
 **Solve. Sync. Commit.** A local-first Manifest V3 extension that captures your accepted LeetCode submission, classifies its actual approach, and asks before every GitHub push.
 
-This is a working **local evaluation build**, not a production-complete release. Version **0.3.1** includes the classifier/importer, experimental exact-ID LeetCode adapter, durable review inbox, explicit approval, dedupe, atomic sync, managed READMEs, reviewed update/move actions, migration/rollback branches, optional draft PRs, a generated README activity snake and the activity/repository dashboard. Other platform adapters stay disabled until their independent live acceptance gates pass. See [phase status](docs/STATUS.md) for every open gate. No live submission or solution-repository transaction has been tested. Publishing this source repository is separate from testing the extension’s sync.
+This is a working **local evaluation build**, not a production-complete release. Version **0.3.2** includes the classifier/importer, experimental exact-ID LeetCode adapter, durable review inbox, explicit approval, dedupe, atomic sync, managed READMEs, reviewed update/move actions, migration/rollback branches, optional draft PRs, a generated README activity snake and the activity/repository dashboard. Other platform adapters stay disabled until their independent live acceptance gates pass. See [phase status](docs/STATUS.md) for every open gate. No live submission or solution-repository transaction has been tested. Publishing this source repository is separate from testing the extension’s sync.
 
 ## Run
 
@@ -48,7 +48,7 @@ Same problem/language/exact bytes cannot be pushed twice. A different implementa
 
 ## Toolbar popup
 
-Click the pinned GitCat icon for the broad carbon/lime instrument cluster. Before setup it shows only onboarding. Save your LeetCode account and continue **without GitHub** for local capture, classification, streak goals and PNG/SVG share cards. After your first recorded solve, choose a **7, 15 or 30 day streak commitment**; this drives the main dial. Completing 30 days offers a fresh 45/60/90-day challenge. Side instruments show today’s unique implementations, active days and local sync confirmations; the odometer shows unique problems. Startup sweeps full → zero → actual progress and respects both reduced-motion controls. GitHub connection is optional; Settings explains exactly how to create a repository-scoped session token. Every repository write still needs exact review and permission. [Setup and token guide](docs/INSTALL-TEST-PUBLISH.md).
+Click the pinned GitCat icon for the broad carbon/lime instrument cluster. Before setup it shows only onboarding. Save your LeetCode account and continue **without GitHub** for local capture, classification, streak goals and PNG/SVG share cards. After your first recorded solve, choose a **7, 15 or 30 day streak commitment**; this drives the main dial. Completing 30 days offers a fresh 45/60/90-day challenge. Side instruments show today’s unique implementations, active days and local sync confirmations; the Total problems solved parameter shows unique recorded local problems. Startup sweeps full → zero → actual progress and respects both reduced-motion controls. GitHub connection is optional; Settings explains exactly how to create a repository-scoped session token. Every repository write still needs exact review and permission. [Setup and token guide](docs/INSTALL-TEST-PUBLISH.md).
 
 ## Migration and dashboard
 
@@ -110,3 +110,5 @@ Publishing setup and verification: [website operations](docs/WEBSITE.md).
 Read [architecture](docs/ARCHITECTURE.md), [privacy and permissions](docs/PRIVACY.md), [phase status](docs/STATUS.md) and [sources/licenses](docs/SOURCES.md). The original product, registry and design specifications are preserved in [`mds/GitCat-Codex-Build-Kit/GitCat`](mds/GitCat-Codex-Build-Kit/GitCat).
 
 Known limits include experimental capture API compatibility; narrow automatic C++ rule coverage; manual classification for other algorithms/languages; unverified own-account live capture/sync and real migration/PR recovery; and no Codeforces, CodeChef, HackerRank or AI integration. No placeholder adapter is presented as connected or complete.
+
+Migration now starts with **Scan**, shows proposed topic groups, and supports **Select all sources on this page**. Review the organized source/README changes, then approve the push. Unknown identities require input and unknown approaches remain marked for review; publication uses a review branch with a compare link. Existing notes and original files are preserved by default.

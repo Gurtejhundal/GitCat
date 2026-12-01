@@ -13,7 +13,7 @@ async function connect(page: import('@playwright/test').Page) {
 async function approve(page: import('@playwright/test').Page) {
   await page.getByLabel('I have permission to publish/migrate').check();
   await page.getByLabel('I reviewed every file').check();
-  await page.getByRole('button', { name: 'Approve exact operation' }).click();
+  await page.getByRole('button', { name: /Approve exact operation|Approve & push migration/ }).click();
 }
 test('migration UI gates all writes, publishes a review branch/PR, and offers an exact rollback', async ({ page, worker, extensionId }) => {
   await page.goto(`chrome-extension://${extensionId}/dashboard.html`); await installMock(worker);
@@ -23,21 +23,24 @@ test('migration UI gates all writes, publishes a review branch/PR, and offers an
     s.trees[s.commits[s.head]!.tree]!['0136-single-number/solution.cpp'] = { sha: hash, mode: '100644' };
   });
   await connect(page); await page.getByRole('button', { name: '05 Migration' }).click();
-  await page.getByRole('button', { name: 'Scan selected branch' }).click();
-  await page.getByLabel('Include this source').check();
+  await page.getByRole('button', { name: 'Scan', exact: true }).click();
+  await page.getByLabel('Include this source').check(); await page.getByText('Review identity & approach', { exact: true }).click();
   await expect(page.getByLabel('Primary topic')).toHaveValue('bit-manipulation');
   await expect(page.getByLabel('Approach ID', { exact: true })).toHaveValue('xor');
   await page.getByLabel('Primary topic').selectOption('bit-manipulation');
   await page.getByLabel('Approach ID', { exact: true }).fill('xor');
+  await page.getByText('More options · branch, README, PR and dry run', { exact: true }).click();
   await page.getByLabel('Review branch', { exact: true }).fill('gitcat/migration-fixture');
   await page.getByLabel('Also create a draft pull request').check();
-  await page.getByRole('button', { name: 'Preview exact migration changes' }).click();
+  await page.getByRole('button', { name: 'Review organized changes', exact: true }).click();
   await expect(page.getByRole('dialog')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Approve exact operation' })).toBeDisabled();
+  await expect(page.getByRole('button', { name: /Approve exact operation|Approve & push migration/ })).toBeDisabled();
   expect(await worker.evaluate(() => (globalThis as unknown as { mock: { writes: number } }).mock.writes)).toBe(0);
   await page.keyboard.press('Escape'); await expect(page.getByRole('dialog')).not.toBeVisible();
   await page.getByRole('button', { name: /migration · review pending/ }).click();
   await approve(page); await expect.poll(async () => (await jobs(page))[0]?.state).toBe('synced');
+  await expect(page.getByRole('heading', { name: 'Migration pushed', exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Compare organized changes', exact: false })).toBeVisible();
   const published = (await jobs(page))[0]!; expect(published.prUrl).toBe('https://github.com/fixture/solutions/pull/1');
   expect(await worker.evaluate(() => (globalThis as unknown as { mock: { head: string } }).mock.head)).toBe('1'.padStart(40, '0'));
   await page.getByRole('button', { name: 'Close operation review' }).click();
@@ -77,7 +80,7 @@ test('a solution review branch needs fresh approval and dashboard views expose a
   await page.getByLabel('Include a draft pull request').check();
   await page.getByRole('button', { name: 'Preview branch operation' }).click();
   await expect(page.getByRole('heading', { name: 'Review solution', exact: true })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Approve exact operation' })).toBeDisabled();
+  await expect(page.getByRole('button', { name: /Approve exact operation|Approve & push migration/ })).toBeDisabled();
   expect(await worker.evaluate(() => (globalThis as unknown as { mock: { writes: number } }).mock.writes)).toBe(0);
   await approve(page); await expect.poll(async () => (await jobs(page))[0]?.state).toBe('synced');
   expect(await worker.evaluate(() => (globalThis as unknown as { mock: { head: string } }).mock.head)).toBe('1'.padStart(40, '0'));
@@ -102,13 +105,60 @@ test('large legacy repositories scan in pages and support explicit identities ou
     const sha = '3'.padStart(40, '0'); s.blobs[sha] = 'int solve() { return 1; }';
     for (let n = 0; n < 51; n++) s.trees[s.commits[s.head]!.tree]![`old/solution-${String(n).padStart(2, '0')}.cpp`] = { sha, mode: '100644' };
   });
-  await connect(page); await page.getByRole('button', { name: '05 Migration' }).click(); await page.getByRole('button', { name: 'Scan selected branch' }).click();
-  await expect(page.getByLabel('Include this source')).toHaveCount(50); await page.getByRole('button', { name: 'Scan next 50 files', exact: false }).click();
-  await expect(page.getByLabel('Include this source')).toHaveCount(1); await page.getByLabel('Include this source').check();
+  await connect(page); await page.getByRole('button', { name: '05 Migration' }).click(); await page.getByRole('button', { name: 'Scan', exact: true }).click();
+  await expect(page.getByLabel('Include this source')).toHaveCount(50); await page.getByLabel('Select all sources on this page', { exact: true }).check(); await page.getByRole('button', { name: 'Scan next 50 files', exact: false }).click();
+  await expect(page.getByLabel('Include this source')).toHaveCount(1); await expect(page.getByLabel('Select all sources on this page', { exact: true })).not.toBeChecked(); await page.getByLabel('Include this source').check(); await page.getByText('Review identity & approach', { exact: true }).click();
   await page.getByLabel('Verified problem').selectOption('manual');
   await page.getByLabel('Public frontend problem ID').fill('999999'); await page.getByLabel('Problem slug', { exact: true }).fill('confirmed-problem'); await page.getByLabel('Problem title', { exact: true }).fill('Confirmed problem');
-  await page.getByRole('button', { name: 'Preview exact migration changes' }).click();
+  await page.getByRole('button', { name: 'Review organized changes', exact: true }).click();
   await expect(page.getByRole('dialog')).toContainText('identity is user-confirmed');
+  await expect(page.getByRole('dialog')).toContainText('approach is unverified');
   await expect(page.getByRole('dialog')).toContainText('.gitcat/activity.svg');
+  expect(await worker.evaluate(() => (globalThis as unknown as { mock: { writes: number } }).mock.writes)).toBe(0);
+});
+
+test('scan groups actual sources, bulk selection is reversible, and unknown identities block push review', async ({ page, worker, extensionId }) => {
+  await page.goto(`chrome-extension://${extensionId}/dashboard.html`); await installMock(worker);
+  await worker.evaluate(detail => {
+    const s = (globalThis as unknown as { mock: { head: string; blobs: Record<string, string>; trees: Record<string, Record<string, { sha: string; mode: string }>>; commits: Record<string, { tree: string }> } }).mock;
+    const tree = s.trees[s.commits[s.head]!.tree]!;
+    s.blobs['9'.padStart(40, '0')] = '# My existing notes\nKeep these words exactly.\n'; tree['README.md'] = { sha: '9'.padStart(40, '0'), mode: '100644' };
+    for (const [path, code, n] of [['0136-single-number/a.cpp', 'int singleNumber(vector<int>& nums) { int result=0; for(int n:nums) result^=n; return result; }', '3'], ['1-two-sum/b.cpp', detail.code, '4'], ['old/unknown.cpp', 'int solve() { return 1; }', '5']]) {
+      const sha = n!.padStart(40, '0'); s.blobs[sha] = code!; tree[path!] = { sha, mode: '100644' };
+    }
+    const fetcher = globalThis.fetch; let release!: () => void; const pending = new Promise<void>(resolve => { release = resolve; });
+    (globalThis as unknown as { finishScan: () => void }).finishScan = release;
+    globalThis.fetch = async (input, init) => { if (String(input).includes('/git/blobs/')) await pending; return fetcher(input, init); };
+  }, fixture);
+  await connect(page); await page.getByRole('button', { name: '05 Migration' }).click();
+  await page.getByRole('button', { name: 'Scan', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Scanning…', exact: true })).toBeDisabled();
+  await expect(page.locator('.migration-status')).toContainText('Reading repository files');
+  expect(await worker.evaluate(() => (globalThis as unknown as { mock: { writes: number } }).mock.writes)).toBe(0);
+  await worker.evaluate(() => (globalThis as unknown as { finishScan: () => void }).finishScan());
+  await expect(page.getByRole('list', { name: 'Proposed topic groups' })).toContainText('Bit-Manipulation');
+  await expect(page.getByRole('list', { name: 'Proposed topic groups' })).toContainText('Approach needs review');
+  const all = page.getByLabel('Select all sources on this page', { exact: true });
+  await all.check(); for (const source of await page.getByLabel('Include this source').all()) await expect(source).toBeChecked();
+  await expect(page.getByRole('button', { name: 'Review organized changes', exact: true })).toBeDisabled();
+  await page.getByLabel('Include this source').first().uncheck(); expect(await all.evaluate((e: HTMLInputElement) => e.indeterminate)).toBe(true);
+  await page.getByRole('button', { name: 'Clear selection', exact: true }).click();
+  for (const source of await page.getByLabel('Include this source').all()) await expect(source).not.toBeChecked();
+  await all.check(); await page.locator('section.panel').filter({ has: page.getByRole('heading', { name: 'old/unknown.cpp', exact: true }) }).getByLabel('Include this source').uncheck();
+  await expect(page.getByRole('button', { name: 'Review organized changes', exact: true })).toBeEnabled();
+  await page.setViewportSize({ width: 400, height: 800 }); expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  for (const deletion of await page.getByLabel('Remove this original only').all()) await expect(deletion).not.toBeChecked();
+  await page.getByRole('button', { name: 'Review organized changes', exact: true }).click();
+  await expect(page.getByRole('dialog')).toContainText('Bit-Manipulation/LeetCode/0136-single-number');
+  await expect(page.getByRole('button', { name: 'Approve & push migration', exact: true })).toBeDisabled();
+  const reviewed = (await jobs(page))[0]!.plan;
+  expect(reviewed.writes.every(w => w.after !== null)).toBe(true);
+  expect(reviewed.writes.find(w => w.path === 'README.md')?.after).toContain('# My existing notes\nKeep these words exactly.\n');
+  expect(await worker.evaluate(() => (globalThis as unknown as { mock: { writes: number } }).mock.writes)).toBe(0);
+  await page.keyboard.press('Escape'); expect(await worker.evaluate(() => (globalThis as unknown as { mock: { writes: number } }).mock.writes)).toBe(0);
+  await page.emulateMedia({ reducedMotion: 'reduce' }); await expect(page.locator('.migration-group').first()).toHaveCSS('animation-name', 'none');
+  const previousBranch = await page.getByLabel('Review branch', { exact: true }).inputValue();
+  await page.getByRole('button', { name: 'Scan', exact: true }).click();
+  await expect(page.getByLabel('Review branch', { exact: true })).not.toHaveValue(previousBranch);
   expect(await worker.evaluate(() => (globalThis as unknown as { mock: { writes: number } }).mock.writes)).toBe(0);
 });

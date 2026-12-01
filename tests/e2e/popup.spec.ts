@@ -36,6 +36,8 @@ test('broad cluster tracks the chosen streak commitment; full-reset-settle start
   await page.setViewportSize({ width: 720, height: 590 }); await page.goto(`chrome-extension://${extensionId}/popup.html`); await configure(page, worker); await capture(page);
   const main = page.getByRole('meter', { name: 'Streak commitment', exact: true }); await expect(main).toHaveAttribute('aria-valuenow', '1'); await expect(main).toHaveAttribute('aria-valuemax', '30');
   await expect(page.getByRole('meter', { name: 'Today', exact: true })).toHaveAttribute('aria-valuenow', '2');
+  await expect(page.getByRole('group', { name: 'Total problems solved', exact: true })).toContainText('2');
+  await expect(page.getByRole('group', { name: 'Total problems solved', exact: true })).toContainText('Recorded locally');
   await expect(page.getByRole('meter', { name: 'Active week', exact: true })).toHaveAttribute('aria-valuenow', '1');
   await page.waitForFunction(() => !!document.querySelector('.main-dial .instrument-needle')?.getAnimations().length);
   const samples = await page.locator('.main-dial .instrument-needle').evaluate(e => {

@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.2 — 2026-12-01 (local evaluation)
+
+- Simplify migration to Scan → review organized changes → approve push, with real pending states, animated topic summaries, collapsed per-source editing and a sticky selection/review toolbar.
+- Add page-scoped Select all, Clear selection, mixed checkbox state and selected count. Missing identities block preview; original deletion remains an individual, off-by-default choice. Unknown approaches remain explicitly unverified.
+- Prepare managed README additions in the dry-run preview by default, preserving existing notes; the exact write set still needs final approval. Advanced branch/README/PR/export choices remain available. New scans generate fresh review-branch names.
+- Show Migration pushed plus a compare link after successful publication to the review branch. Base-branch merge remains a user action.
+- Show Connected when the saved GitHub destination is connected, and Update connection when destination fields or a replacement token change. Keep the state after reload.
+- Add Total problems solved to the instrument parameters and dashboard, scoped to unique recorded local accepted problems (including labelled manual declarations), with duplicate exclusion inherited from existing metrics.
+
 ## 0.3.1 — 2026-12-01 (local evaluation)
 
 - Fix GitHub's native browser fetch receiver: invoking it as a client method caused WorkerGlobalScope Illegal invocation before any request. Native-browser regression now preserves the native receiver check instead of relying solely on arrow-function mocks.

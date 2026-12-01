@@ -11,7 +11,7 @@ npm run test:site
 npm run package:local
 ```
 
-If using installed Chrome instead, prefix browser commands with `GITCAT_CHROME=/usr/bin/google-chrome`. `package:local` builds, checks permissions/CSP/icons, verifies manifest/package versions, creates a deterministic ZIP and compares every archived byte/CRC with the build. It writes `dist/gitcat-0.3.1-local-evaluation.zip` and its `.sha256` file. These are ignored local artifacts, not a public stable release.
+If using installed Chrome instead, prefix browser commands with `GITCAT_CHROME=/usr/bin/google-chrome`. `package:local` builds, checks permissions/CSP/icons, verifies manifest/package versions, creates a deterministic ZIP and compares every archived byte/CRC with the build. It writes `dist/gitcat-0.3.2-local-evaluation.zip` and its `.sha256` file. These are ignored local artifacts, not a public stable release.
 
 Extract the ZIP, open Chrome **Extensions**, enable **Developer mode**, choose **Load unpacked**, and select the extracted folder containing `manifest.json`. Alternatively load `.output/chrome-mv3` after building. Chrome does not install this ZIP directly. Reload the extension after updating, then reload enabled LeetCode tabs. Existing IndexedDB v1 captures are preserved during upgrade to v2; schema 2 repositories require this client version or newer.
 
