@@ -1,11 +1,11 @@
 # Phase status — 2026-12-01
 
-Version 0.3.3 is a **local evaluation build**. Executable milestones and fixture tests are complete for the LeetCode-first workflow below. The whole product's live release gates remain open; passing mocks does not establish platform compatibility.
+Version 0.3.4 is a **local evaluation build**. Executable milestones and fixture tests are complete for the LeetCode-first workflow below. The whole product's live release gates remain open; passing mocks does not establish platform compatibility.
 
 | Phase | Implemented and independently tested | Remaining gate |
 |---|---|---|
 | Foundation | Strict TypeScript, React/WXT/MV3, pinned lockfile, bundled fonts/parser, dark/light design tokens, keyboard dialogs, reduced motion, permission/CSP/icon checks | Final brand approval and distribution provenance/sign-off |
-| Classification/data | Universal taxonomy, metadata importer, public 104-problem authored seed, exact hashes, manual overrides, five conservative C++ rules: three Two Sum patterns, Single Number XOR, Binary Search interval halving | Broader rules and language parsers require positive/negative structural fixtures. Unknown code stays unknown. Local 3,511-row snapshot is not redistributed |
+| Classification/data | Universal taxonomy, metadata importer, public 104-problem authored seed, exact hashes, manual overrides, five earlier C++ rules plus 17 complete-program shapes and one independently parsed Java Kadane shape | Unmatched program shapes and additional languages require independent positive/negative fixtures. Unknown code stays unknown. Local 3,511-row snapshot is not redistributed |
 | LeetCode capture | Passive exact submit-ID observation, immutable detail retrieval, account check before and after retrieval, owner/verdict/slug validation, bounded durable retries, manual-declaration fallback | Own-account live payload, native host prompts, SPA/XHR and session changes on actual LeetCode |
 | Review and dedupe | Every before/after file, exact source, approach/topic, TC/SC basis, available metrics, destination/visibility, commit message, secret warning, digest-bound explicit approval; Skip/Later make no writes | Live accessibility/screen-reader checks; no secret detector guarantees |
 | GitHub and README | Atomic code/index/README transactions, exact dedupe, variants/languages preserved, explicit update or reclassification move, safe managed blocks, recorded sync streak/grid/snake SVG, races/lost-response reconciliation, read-only connection, separately approved empty-repo README initialization | Explicit own-repository live transaction, real branch protection and real network loss |
@@ -32,6 +32,8 @@ No live submission, private solution-repository write, stable release or Chrome 
 
 Source publication to `Gurtejhundal/GitCat` main is authorized separately. GitHub Pages still returned HTTP 404 on 2026-11-30; deployment is not verified. See [verification record](verification.json), [test evidence](TESTING.md), [migration guide](MIGRATION.md) and [release checklist](RELEASE.md).
 
-## Migration feedback (0.3.3)
+## Migration feedback (0.3.4)
 
 The orbital preview uses actual proposed category folders/counts and preserves unknown classification. File motion is illustrative, never a percentage or proof of publication. Access failures stop motion and open a recovery path to Settings; canonical diagnostics retain method/endpoint and safe request ID without raw server response content. Read-only connection success cannot establish token write permissions. Reconnect revokes pending approvals and requires a fresh reviewed operation. Actual user-repository write access remains unverified.
+
+The 0.3.4 read-only check classifies all 19 source blobs from the supplied public repository into eight approach categories; this does not verify live capture or permission to write that repository. See [classification evidence](REPOSITORY-CLASSIFICATION-CHECK.md).

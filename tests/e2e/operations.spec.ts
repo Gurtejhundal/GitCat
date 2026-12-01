@@ -210,3 +210,30 @@ test('a denied migration write pauses the orbit and guides fresh access without 
   await expect(dialog).not.toBeVisible();
   await expect(page.getByRole('heading', { name: 'GitHub connection · optional' })).toBeVisible();
 });
+
+test('nineteen legacy sources populate eight approach categories instead of Uncategorized', async ({ page, worker, extensionId }) => {
+  const { programs, cppProgram, javaKadane } = await import('../fixtures/structural-programs');
+  const rows = programs.map(([key, slug, , , body]) => ({ path: `${key}-${slug}/solution.cpp`, code: cppProgram(body) }));
+  rows.push({ path: '0136-single-number/second.cpp', code: '// distinct exact bytes\n' + cppProgram(programs[1][4]) });
+  rows.push({ path: '53-maximum-subarray/solution.java', code: javaKadane });
+  await page.goto(`chrome-extension://${extensionId}/dashboard.html`); await installMock(worker);
+  await worker.evaluate(rows => {
+    const s = (globalThis as unknown as { mock: { head: string; blobs: Record<string, string>; trees: Record<string, Record<string, { sha: string; mode: string }>>; commits: Record<string, { tree: string }> } }).mock;
+    rows.forEach((row, n) => { const sha = String(300 + n).padStart(40, '0'); s.blobs[sha] = row.code; s.trees[s.commits[s.head]!.tree]![row.path] = { sha, mode: '100644' }; });
+  }, rows);
+  await connect(page); await page.getByRole('button', { name: '05 Migration' }).click(); await page.getByRole('button', { name: 'Scan', exact: true }).click();
+  await expect(page.locator('.orbit-counter')).toHaveText('19');
+  const legend = page.getByRole('list', { name: 'Category folder destinations' });
+  await expect(legend.getByRole('listitem')).toHaveCount(8);
+  for (const [category, count] of [['Arrays', '8'], ['Sorting', '2'], ['Bit-Manipulation', '2'], ['Two-Pointers', '2'], ['Dynamic-Programming', '2'], ['Strings', '1'], ['Prefix-Sum', '1'], ['Trees', '1']]) {
+    const item = legend.getByRole('listitem').filter({ has: page.getByText(category!, { exact: true }) }); await expect(item.locator('strong')).toHaveText(count!);
+  }
+  await expect(legend).not.toContainText('Uncategorized');
+  await page.getByLabel('Select all sources on this page', { exact: true }).check();
+  await page.getByRole('button', { name: 'Review organized changes', exact: true }).click();
+  const dialog = page.getByRole('dialog'); await expect(dialog.locator('.orbit-counter')).toHaveText('19');
+  await expect(dialog).toContainText('Prefix-Sum/LeetCode/1480-running-sum-of-1d-array/output-prefix.cpp');
+  await expect(dialog).toContainText('Dynamic-Programming/LeetCode/0053-maximum-subarray/kadane.java');
+  await expect(dialog).not.toContainText('Uncategorized/');
+  expect(await worker.evaluate(() => (globalThis as unknown as { mock: { writes: number } }).mock.writes)).toBe(0);
+});

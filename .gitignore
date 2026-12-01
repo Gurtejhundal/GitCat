@@ -10,3 +10,6 @@ __pycache__/
 *.pyc
 .env*
 !\.env.example
+
+# Rebuilt from the pinned installed grammar package during npm prepare.
+/public/parser/tree-sitter-java.wasm

@@ -3,15 +3,25 @@ import { Language, Parser, type Node } from 'web-tree-sitter';
 import { invariant, type Classification, type ClassificationResult, type Submission } from './domain';
 import { candidatesFor, metadataTopics, registryVersion, topics } from './registry';
 import { safeSegment } from './paths';
+import { matchStructuralShape } from './structuralShapes';
 
-export const classifierVersion = `cpp-structural-2:${registryVersion}`;
+export const classifierVersion = `structural-3:${registryVersion}`;
 let parser: Parser | undefined;
+let javaParser: Parser | undefined;
+let javaInitialization: Promise<void> | undefined;
 let initialization: Promise<void> | undefined;
 export function initializeCpp(runtimeWasm: string, grammarWasm: string): Promise<void> {
   return initialization ??= (async () => {
     await Parser.init({ locateFile: () => runtimeWasm });
     const language = await Language.load(grammarWasm);
     parser = new Parser(); parser.setLanguage(language);
+  })();
+}
+export function initializeJava(runtimeWasm: string, grammarWasm: string): Promise<void> {
+  return javaInitialization ??= (async () => {
+    await Parser.init({ locateFile: () => runtimeWasm });
+    const language = await Language.load(grammarWasm);
+    javaParser = new Parser(); javaParser.setLanguage(language);
   })();
 }
 const compact = (node: Node | null | undefined): string => node?.text.replace(/\s+/g, '') ?? '';
@@ -142,14 +152,15 @@ export function classify(submission: Pick<Submission, 'problemKey' | 'slug' | 'l
     evidence: ['Metadata provides candidates only; select the technique used by this implementation.'],
     complexity: { time: null, space: null, basis: 'unknown', assumptions: [] }, classifierVersion,
   };
-  if (!['cpp', 'cpp17', 'cpp20', 'cpp23'].includes(submission.language) || !parser) return { classification: { ...unknown, evidence: ['Language parser unavailable or unsupported; manual classification required.'] }, candidates };
+  const language = submission.language === 'java' ? 'java' : 'cpp', selectedParser = submission.language === 'java' ? javaParser : ['cpp', 'cpp17', 'cpp20', 'cpp23'].includes(submission.language) ? parser : undefined;
+  if (!selectedParser) return { classification: { ...unknown, evidence: ['Language parser unavailable or unsupported; manual classification required.'] }, candidates };
   const started = performance.now();
-  const tree = parser.parse(submission.code, null, { progressCallback: () => performance.now() - started > 200 });
-  if (!tree) parser.reset();
+  const tree = selectedParser.parse(submission.code, null, { progressCallback: () => performance.now() - started > 200 });
+  if (!tree) selectedParser.reset();
   if (!tree) return { classification: unknown, candidates };
   try {
-    if (tree.rootNode.hasError) return { classification: { ...unknown, evidence: ['C++ parse contains errors; no structural classification asserted.'] }, candidates };
-    const matched = submission.problemKey === 'leetcode:1' && submission.slug === 'two-sum' ? twoSumRule(tree.rootNode) : additionalRule(tree.rootNode, submission.problemKey, submission.slug);
+    if (tree.rootNode.hasError) return { classification: { ...unknown, evidence: ['Source parse contains errors; no structural classification asserted.'] }, candidates };
+    const matched = matchStructuralShape(tree.rootNode, submission.problemKey, submission.slug, language, selectedParser) ?? (language === 'cpp' ? submission.problemKey === 'leetcode:1' && submission.slug === 'two-sum' ? twoSumRule(tree.rootNode) : additionalRule(tree.rootNode, submission.problemKey, submission.slug) : null);
     if (!matched) return { classification: unknown, candidates };
     const candidate = candidates.find(c => c.topicId === matched.topicId && c.approachId === matched.approachId);
     if (!candidate) return { classification: unknown, candidates };

@@ -107,6 +107,7 @@ test.describe('unavailable local parser', () => {
   test('keeps the inbox usable and falls back to explicit manual classification', async ({ page, extensionId }) => {
     await page.goto(`chrome-extension://${extensionId}/dashboard.html`);
     await expect(page.getByText(/C\+\+ parser unavailable/)).toBeVisible();
+    await expect(page.getByText(/Java parser unavailable/)).toBeVisible();
     await configure(page); expect((await manual(page)).ok).toBe(true);
     expect((await state(page)).items[0]?.classification.topicId).toBe('uncategorized');
     expect((await state(page)).items[0]?.classification.complexity.basis).toBe('unknown');

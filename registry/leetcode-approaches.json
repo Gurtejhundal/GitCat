@@ -2088,6 +2088,14 @@
           "space": "O(1)",
           "basis": "rule-estimate",
           "status": "candidate"
+        },
+        {
+          "topicId": "prefix-sum",
+          "approachId": "output-prefix",
+          "time": "O(n)",
+          "space": "O(1)",
+          "basis": "rule-estimate",
+          "status": "candidate"
         }
       ]
     },

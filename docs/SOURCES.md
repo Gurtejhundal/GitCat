@@ -43,3 +43,11 @@ LeetCode query shapes remain explicitly experimental. No unofficial endpoint is 
 ## Presentation
 
 The website and README workflow illustrations are authored SVG/HTML/CSS, not generated screenshots of live platform behavior. Website fonts duplicate the licensed local app subsets with their OFL texts. `docs/media/gitcat-popup.png` is an actual local empty-state extension screenshot with no account or token. No new project-wide license is assigned by this presentation task.
+
+## Java grammar and repository regression (0.3.4)
+
+Java WASM is copied unchanged from the existing `@repomix/tree-sitter-wasms@0.1.17` distribution, which declares `tree-sitter-java ^0.23.5`. The [upstream MIT license](https://github.com/tree-sitter/tree-sitter-java/blob/master/LICENSE), copyright 2017 Ayman Nadeem, was reviewed and is included as `public/licenses/tree-sitter-java-MIT.txt`. Binary SHA-256: `84e70408b5f5e693f77768930ee0f56dd1a21f40b4bd63b16c39d477fceea60c`. Package integrity remains pinned; exact resolved grammar-source revision is not recorded by the binary wrapper, so the existing release provenance gate also covers Java. No dependency upgrade was made.
+
+The user supplied their public solutions repository for diagnosis. All 19 source files were read and blob-verified locally at the documented commit; no source file or third-party problem statement is redistributed in this project. New algorithm fixtures/shapes are authored locally. The evidence document contains only public file paths/blob hashes, approach labels and verification boundaries. No GitHub solution-repository write occurred.
+
+The Java binary is generated into ignored `public/parser/tree-sitter-java.wasm` during `npm prepare` from the pinned installed package, so a fresh `npm ci` supplies the same grammar before WXT types/build run. The ZIP bundles it and the MIT notice.

@@ -21,6 +21,11 @@ async function walk(path) {
   }
 }
 await walk(root);
+for (const grammar of ['cpp', 'java']) {
+  const bytes = await readFile(join(root, `parser/tree-sitter-${grammar}.wasm`));
+  assert.equal(bytes.readUInt32LE(0), 0x6d736100, `Invalid ${grammar} WASM`);
+  assert((await readFile(join(root, `licenses/tree-sitter-${grammar}-MIT.txt`), 'utf8')).includes('MIT'));
+}
 for (const size of [16, 32, 48, 128]) {
   const bytes = await readFile(join(root, `icons/${size}.png`));
   assert.equal(bytes.readUInt32BE(16), size); assert.equal(bytes.readUInt32BE(20), size);

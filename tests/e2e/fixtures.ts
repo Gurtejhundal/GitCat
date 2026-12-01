@@ -16,7 +16,7 @@ export const test = base.extend<{ context: BrowserContext; extensionId: string; 
       await cp(path, temporary, { recursive: true }); path = temporary;
       const manifest = JSON.parse(await readFile(join(path, 'manifest.json'), 'utf8'));
       if (grantedHosts) manifest.host_permissions = manifest.optional_host_permissions;
-      if (parserUnavailable) await rm(join(path, 'parser/tree-sitter-cpp.wasm'));
+      if (parserUnavailable) for (const grammar of ['cpp', 'java']) await rm(join(path, `parser/tree-sitter-${grammar}.wasm`));
       await writeFile(join(path, 'manifest.json'), JSON.stringify(manifest));
     }
     const context = await chromium.launchPersistentContext('', {

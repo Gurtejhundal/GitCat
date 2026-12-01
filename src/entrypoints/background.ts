@@ -1,6 +1,6 @@
 import { defineBackground } from 'wxt/utils/define-background';
 import { browser } from 'wxt/browser';
-import { classify, initializeCpp, userClassification } from '../core/classification';
+import { classify, initializeCpp, initializeJava, userClassification } from '../core/classification';
 import { canonical, defaultConfig, invariant, object, text, type Config, type Destination, type Item } from '../core/domain';
 import { chooseGoal, currentGoal, recordGoalDays } from '../core/streak-goal';
 import { findDuplicate } from '../core/dedupe';
@@ -36,7 +36,9 @@ export default defineBackground(() => {
     await browser.storage.session.setAccessLevel({ accessLevel: 'TRUSTED_CONTEXTS' });
     validateRegistry();
     try { await initializeCpp(browser.runtime.getURL('/parser/web-tree-sitter.wasm'), browser.runtime.getURL('/parser/tree-sitter-cpp.wasm')); }
-    catch { parserDiagnostic = 'C++ parser unavailable; automatic classification disabled. Select a topic and approach manually.'; }
+    catch { parserDiagnostic = 'C++ parser unavailable; C++ automatic classification disabled. Select a topic and approach manually.'; }
+    try { await initializeJava(browser.runtime.getURL('/parser/web-tree-sitter.wasm'), browser.runtime.getURL('/parser/tree-sitter-java.wasm')); }
+    catch { parserDiagnostic = [parserDiagnostic, 'Java parser unavailable; Java classification requires manual review.'].filter(Boolean).join(' '); }
     await browser.alarms.create('gitcat-work', { periodInMinutes: 1 });
   })();
   async function badge(): Promise<void> {

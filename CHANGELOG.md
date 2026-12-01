@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.4 — 2026-12-01 (local evaluation)
+
+- Fix the all-Uncategorized result for the inspected legacy repository: add 17 conservative C++ whole-program shapes with per-function variable normalization and a separately parsed Java Kadane shape. Match every call, operator, bound and return; reject altered or extra work rather than route by problem tags. Old broader structural rules remain available.
+- Add the distinct output-prefix running-sum candidate instead of calling an output-building implementation in-place. Complexity remains a rule estimate with input/output, matrix, recursion and sort assumptions. Legacy migrations still invent no historical acceptance or TC/SC.
+- Bundle the Java grammar from the existing pinned binary distribution with its upstream MIT notice, optional failure diagnostics and build verification. Java support is limited to the tested Kadane shape. No dependency version, permission, platform adapter or push consent changes.
+- Verify all 19 public source blobs from the supplied repository read-only; document the eight-category result. Keep user source out of distributed fixtures and add independently authored positive, negative and browser regressions. Existing saved previews require a fresh scan.
+
 ## 0.3.3 — 2026-12-01 (local evaluation)
 
 - Replace summary-only migration motion with a branded file globe and outward file-to-folder paths, real category-folder counts grouped by the primary approach-based taxonomy (Arrays, Linked-Lists, Stack, Queue, Heap, Hashing, Trees, Graphs and other registered categories), overflow aggregation and explicit unverified labels. Scan, preview, approved publishing, published and blocked states remain distinct; no simulated progress or classification is introduced. Mobile labels and both reduced-motion controls remain usable.

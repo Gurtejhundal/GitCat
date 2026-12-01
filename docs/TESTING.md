@@ -2,7 +2,7 @@
 
 ## Automated checks
 
-Latest completed verification: 87 Vitest tests and 5 Python importer tests passed; the browser suite is also required separately. Final browser counts are recorded in `verification.json`.
+Latest completed verification: 141 Vitest tests and 5 Python importer tests passed; the browser suite is also required separately. Final browser counts are recorded in `verification.json`.
 
 Run `npm run check` for lint, strict typecheck, Vitest, Python importer tests, production build and packaged-output assertions. Run `npm run test:e2e` separately after installing Playwright Chromium. Development environment: Node 24.21.0, npm 11.19.0, Python 3.14.4, WXT 0.21.5, Chrome 155.0.8059.84. Exact dependency versions/integrities are in `package-lock.json`.
 
@@ -74,3 +74,9 @@ Connection tests verify Connected after validation and reload, Update connection
 - A mocked migration read succeeds and the first approved ref write returns 403. The operation becomes auth_required, the orbit stops, specific guidance appears and Fix GitHub access opens Settings. Main remains unchanged. This verifies error handling, not the user's live token or repository policy.
 
 The category regression uses existing synthetic repository files to verify Arrays, Linked-Lists, Stack, Queue, Heap, Hashing, Trees and Graphs paths, exact source bytes, retained originals and an unchanged base head. Browser fixtures show the same Two Sum problem routed into Arrays or Hashing according to distinct implementations, in both scan and exact-review category counts.
+
+## Existing-repository classifier regression (0.3.4)
+
+Seventeen independent C++ algorithm fixtures test complete-program recognition, renamed variables/comments, rejection of extra executable work and unrelated problem identities. Additional negatives change sorting calls, compaction writes, prefix accumulation, Kadane recurrence and recursive child traversal. Java has a separate real WASM parser test for Kadane plus wrong recurrence/call/extra work/parse-error/unsupported-language rejection. Namespace qualification is tested. Complexity is medium-confidence with explicit assumptions. The temporary own-repository audit verified all nineteen Git blob hashes and classified the actual sources without adding those source files to the project.
+
+A real Chrome MV3 fixture scan contains nineteen independently authored files representing these approaches. It verifies eight exact category counts, no Uncategorized result, separate Java and C++ paths, an output-prefix destination and zero GitHub writes before review. Standard parser-unavailable, worker restart, race, duplicate and approval regressions remain required. Build verification checks both grammar files' WASM headers and bundled MIT notices. No new screenshot is needed for this classifier-only change.

@@ -10,7 +10,7 @@
 
 **Solve. Sync. Commit.** A local-first Manifest V3 extension that captures your accepted LeetCode submission, classifies its actual approach, and asks before every GitHub push.
 
-This is a working **local evaluation build**, not a production-complete release. Version **0.3.3** includes the classifier/importer, experimental exact-ID LeetCode adapter, durable review inbox, explicit approval, dedupe, atomic sync, managed READMEs, reviewed update/move actions, migration/rollback branches, optional draft PRs, a generated README activity snake and the activity/repository dashboard. Other platform adapters stay disabled until their independent live acceptance gates pass. See [phase status](docs/STATUS.md) for every open gate. No live submission or solution-repository transaction has been tested. Publishing this source repository is separate from testing the extension’s sync.
+This is a working **local evaluation build**, not a production-complete release. Version **0.3.4** includes the classifier/importer, experimental exact-ID LeetCode adapter, durable review inbox, explicit approval, dedupe, atomic sync, managed READMEs, reviewed update/move actions, migration/rollback branches, optional draft PRs, a generated README activity snake and the activity/repository dashboard. Other platform adapters stay disabled until their independent live acceptance gates pass. See [phase status](docs/STATUS.md) for every open gate. No live submission or solution-repository transaction has been tested. Publishing this source repository is separate from testing the extension’s sync.
 
 ## Run
 
@@ -33,7 +33,7 @@ Load `.output/chrome-mv3` through Chrome's **Extensions → Developer mode → L
 
 ### Classification and organization
 
-The universal taxonomy and 104 authored seed problems supply technique candidates. The public build ships the supplied 104-problem seed, not today’s complete live problem list. A 3,511-row historical snapshot was importer-tested locally and is excluded from publication pending provenance review. Tags alone never choose a solution's folder. Five narrow bundled C++ rules recognize Two Sum pair enumeration, complement hashing and sorted original-index pairs, Single Number XOR, and Binary Search interval halving. Everything else remains reviewable with unknown complexity until the user classifies it. Other languages can be captured and manually classified; unsupported file extensions halt safely.
+The universal taxonomy and 104 authored seed problems supply technique candidates. The public build ships the supplied 104-problem seed, not today’s complete live problem list. A 3,511-row historical snapshot was importer-tested locally and is excluded from publication pending provenance review. Tags alone never choose a solution's folder. The bundled classifier retains five earlier C++ rules and adds 17 reviewed whole-program shapes plus an independently parsed Java Kadane shape. It recognizes the approaches in the supplied 19-source legacy repository; see [exact read-only results](docs/REPOSITORY-CLASSIFICATION-CHECK.md). Unmatched shapes and languages remain reviewable with unknown complexity until the user classifies them. Unsupported file extensions halt safely.
 
 ```
 Hashing/LeetCode/0001-two-sum/hash-map.cpp
